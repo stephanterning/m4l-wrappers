@@ -7,7 +7,17 @@ mgraphics.relative_coords = 0;
 mgraphics.autofill = 0;
 
 var W = 610, H = 169, SIDE = 427;
-var plot = {left:29, right:414, top:39, bottom:143};
+var normalPlot = {left:29, right:414, top:39, bottom:143};
+var compactWidth=224, compactHeight=169, brandBottom=145;
+var compactPlot = {left:9,right:215,top:51,bottom:51+(215-9)*(normalPlot.bottom-normalPlot.top)/(normalPlot.right-normalPlot.left)};
+var plot=normalPlot, compactMode=false, preDb=0, postDb=0, compensateOn=false;
+function layoutmode(v) {
+    compactMode=Number(v)===1; plot=compactMode?compactPlot:normalPlot;
+    targets=[]; drag=null; menu=null; updateMappingTargets(); mgraphics.redraw();
+}
+function driveLinkChanged(v){compensateOn=Number(v)!==0;if(compactMode)mgraphics.redraw();}
+function pretrim(v){preDb=Number(v);if(compactMode)mgraphics.redraw();}
+function posttrim(v){postDb=Number(v);if(compactMode)mgraphics.redraw();}
 function rgb(hex) {
     return [((hex >> 16)&255)/255, ((hex >> 8)&255)/255, (hex&255)/255];
 }
@@ -25,7 +35,7 @@ var titleColors = [0xeda2f8,0xe1a6fb,0xd3a9fc,0xc4adfd,0xb4b1fe,0xa1b5ff,0x8eb8f
 var types = ["Low shelf","Bell","Bell","Bell","High shelf"];
 var colorNames = ["Solid","Warm","Tube","Tape","Class B","Diode","Digital","Bit","Rectify","Half Rectify","Clean"];
 var channels = ["Stereo","Left","Right","Mid","Side"];
-var qualityNames = ["Normal","Good","Best"];
+var qualityNames = ["Normal (1x)","Good (4x)","Best (16x)"];
 var modeNames = ["Subtle","Medium","Aggressive"];
 var logSpan = Math.log(1000);
 var state = "loading", selected = 2, globalPage = false;
@@ -87,7 +97,7 @@ function setView(isGlobal, band) {
     mgraphics.redraw();
 }
 function updateMappingTargets() {
-    outlet(0, "mappingTargets", state === "ready" ? (globalPage ? 30 : selected * 6) : -1);
+    outlet(0, "mappingTargets", state === "ready" && !compactMode ? (globalPage ? 30 : selected * 6) : -1);
 }
 function pick(i) { setView(false,i); }
 
@@ -211,11 +221,11 @@ function curve(i, spectralLine, spectralFill) {
         y=yDb(clamp(bandGain(i,curveFreq[j]/freq,q,a),0,12));
         if (!j) g.move_to(x,y); else g.line_to(x,y);
     }
-    g.set_source(spectralLine); g.set_line_width(i===selected?1.7:1.15);
+    g.set_source(spectralLine); g.set_line_width(!compactMode && i===selected?1.7:1.15);
     g.stroke_preserve();
     g.line_to(plot.right,plot.bottom); g.line_to(plot.left,plot.bottom); g.close_path();
     g.set_source(spectralFill); g.fill();
-    if (i===0 || i===4) line(xBand(i),yDb(db/2),xBand(i),yBand(i),colors[i],0.9,0.66);
+    if (!compactMode && (i===0 || i===4)) line(xBand(i),yDb(db/2),xBand(i),yBand(i),colors[i],0.9,0.66);
 }
 function handle(i) {
     var x=xBand(i),y=yBand(i),c=colors[i],on=values[i*6+3]>=0.5;
@@ -347,7 +357,43 @@ function inspector() {
         chooser(base+5,"Channel",x+99,137,w-99);
     }
 }
+function compactPaint() {
+    var g=mgraphics,sz=g.size,i,f;
+    g.save();g.scale(sz[0]/compactWidth,sz[1]/compactHeight);
+    var bg=g.pattern_create_linear(0,0,0,brandBottom);
+    addStop(bg,0,P.graph,1);addStop(bg,1,P.graphBottom,1);
+    g.set_source(bg);g.rectangle(0,0,compactWidth,brandBottom);g.fill();
+    var x=10;
+    for(i=0;i<7;i++){
+        var ch="SPECTRE".charAt(i);label(ch,x,21,14,titleColors[i],0,true);
+        x+=g.text_measure(ch)[0]+1.5;
+    }
+    line(0,31,compactWidth,31,P.grid,1);
+    for(var d=10;d<=10000;d*=10)for(var m=1;m<=9;m++){
+        f=d*m;if(f<20||f>20000)continue;
+        line(xHz(f),plot.top,xHz(f),plot.bottom,m===1?P.major:P.grid,m===1?1:.7);
+    }
+    for(var db=3;db<=12;db+=3)line(plot.left,yDb(db),plot.right,yDb(db),P.grid,.8);
+    var ink=spectrum(.94),fill=spectrum(.30);
+    for(i=0;i<5;i++)curve(i,ink,fill);
+    g.set_source(ink);g.set_line_width(1);g.move_to(plot.left,plot.bottom);g.line_to(plot.right,plot.bottom);g.stroke();
+    [20,100,1000,10000].forEach(function(hz){label(hz>=1000?(hz/1000)+"k":hz,xHz(hz),plot.bottom+13,10,P.soft,hz===20?0:1);});
+    var neutral=rgb(0x484b4c),edge=rgb(0x858d8e),fg=rgb(0xe4e9e9);
+    rect(0,brandBottom,compactWidth,compactHeight-brandBottom,neutral);
+    roundRect(5,148,54,18,3,edge);roundRect(6,149,52,16,2,neutral);
+    label("Expand",32,161,10,fg,1,true);
+    var end=compactWidth-6, prefix="Pre Gain "+dBText(preDb)+"   Post Gain ";
+    var reading=dBText(postDb-(compensateOn?preDb:0)), size=10;
+    g.select_font_face("Arial","normal","normal");g.set_font_size(size);
+    var required=g.text_measure(prefix)[0]+g.text_measure(reading)[0];
+    size=Math.min(size,size*(end-64)/required);
+    g.set_font_size(size);
+    label(prefix,end-g.text_measure(reading)[0],161,size,fg,2);
+    label(reading,end,161,size,compensateOn?rgb(0xff9f40):fg,2);
+    g.restore();
+}
 function paint() {
+    if(compactMode){compactPaint();return;}
     var g=mgraphics,size=g.size,i;
     targets=[];
     g.save();g.scale(size[0]/W,size[1]/H);
@@ -395,6 +441,13 @@ function onidleout() {
 }
 function onclick(px,py,but,cmd,shift,caps,alt,ctrl,pointer) {
     if (state !== "ready") return;
+    if (compactMode) {
+        if ((pointer && ((pointer.buttons & 2) || pointer.contextModifier)) || ctrl) return;
+        var cx=px*compactWidth/mgraphics.size[0], cy=py*compactHeight/mgraphics.size[1];
+        if (cx>=4 && cx<=91 && cy>=2 && cy<30) outlet(0,"action");
+        else if (cy<brandBottom || (cx>=5 && cx<=59 && cy>=148 && cy<=166)) outlet(0,"expand");
+        return;
+    }
     var p=logical(px,py),x=p[0],y=p[1],idx=nodeAt(x,y),t;
     drag=null;
     if (pointer && ((pointer.buttons & 2) || pointer.contextModifier)) {

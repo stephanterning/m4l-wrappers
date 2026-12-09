@@ -5,8 +5,8 @@ mgraphics.init();
 mgraphics.relative_coords = 0;
 mgraphics.autofill = 0;
 
-const panelStart = Number(jsarguments[1]);
-const panelWidth = Number(jsarguments[2]);
+let panelStart = Number(jsarguments[1]);
+let panelWidth = Number(jsarguments[2]);
 let phase = "loading";
 let detail = "";
 let started = 0;
@@ -27,7 +27,12 @@ function status(value, reason) {
     mgraphics.redraw();
 }
 
-function cardSize() { return phase === "loaderror" ? [280, 76] : [218, 48]; }
+function compactview(value) {
+    panelStart = value ? 0 : Number(jsarguments[1]);
+    panelWidth = value ? 1 : Number(jsarguments[2]);
+    mgraphics.redraw();
+}
+function cardSize() { return phase === "loaderror" ? [panelWidth === 1 ? 218 : 280, 76] : [218, 48]; }
 
 function drawReason(width) {
     const g = mgraphics;
@@ -117,3 +122,13 @@ function onclick(x, y, button, cmd, shift, caps, alt, ctrl, pointer) {
 }
 
 function notifydeleted() { pulse.cancel(); }
+
+// With the Live audio scheduler stopped, also check the vendor window when the
+// pointer returns to the editor overlay. No polling while the UI is idle.
+let lastEditorProbe=0;
+function onidle() {
+    if (phase !== "editor" || Number(jsarguments[3])!==1) return;
+    const now=Date.now();
+    if(now-lastEditorProbe>=200){lastEditorProbe=now;outlet(0,"probeEditorWindow");}
+}
+onidle.local=1;

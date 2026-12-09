@@ -3,6 +3,7 @@
   "product": {
     "name": "Oxford Inflator",
     "cid": "5653544F494E546F78666F726420696E",
+    "deltaBypassParameter": "Bypass",
     "latencyParameters": [
       "Band Split",
       "Bypass"
@@ -22,14 +23,15 @@
         "Bypass",
         "Sonnox Bypass"
       ]
-    }
+    },
+    "uiQueueStartup": true
   },
   "panel": "oxford-panel-v1.js",
   "resources": {
     "oxford-transparent.js": "shared/transparent.js",
     "oxford-meter-peak.js": "shared/meter-ui.js",
     "oxford-panel-v1.js": "devices/oxford-inflator/oxford-panel-v1.js",
-    "wrapper-warning-overlay.js": "shared/warning-overlay.js",
-    "wrapper-compensation-label.js": "shared/compensation-label.js"
-  }
+    "wrapper-warning-overlay.js": "shared/warning-overlay.js"
+  },
+  "version": "2.0-b3"
 }

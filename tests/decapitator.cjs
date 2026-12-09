@@ -4,7 +4,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const root = path.join(__dirname, '..');
 const parameters = require('../devices/decapitator/parameters.json');
-const source = ['devices/decapitator/controller.js','shared/device-latency.js','shared/missing-plugin.js','shared/meter-controls.js']
+const source = ['devices/decapitator/controller.js','shared/device-latency.js','shared/editor-state.js','shared/missing-plugin.js','shared/meter-controls.js']
     .map(f => fs.readFileSync(path.join(root,f),'utf8')).join('\n');
 
 function instance(trimSource, auto, drive, trim) {
@@ -61,11 +61,13 @@ for(const origin of [0,-1,1.81,3.81]){
 }
 
 for (const enabled of [0,1]) {
-    const {ctx,emitted,scheduled}=instance(-1,enabled,2.3,-5);
+    const {ctx,emitted,messages}=instance(-1,enabled,2.3,-5);
     ctx.edited(7,enabled);
     ctx.control(10,-7.5);
     ctx.control(10,-7.25);
-    for (const task of Array.from(scheduled.keys())) task.callback();
+    const turns=messages.filter(m=>m[0]==="bankTurn");
+    assert.equal(turns.length,enabled);
+    for (const [,method] of turns) ctx[method]();
     assert.equal(emitted.filter(e=>e[1]==='snapshot').length,enabled);
 }
 
@@ -83,3 +85,20 @@ ctx.control(7,0);ctx.control(1,2);
 assert.ok(Math.abs(values.trimOrigin-3.81)<1e-6);
 assert.ok(messages.filter(m=>m[0]==='trimOrigin').every(m=>m[1]==='float'));
 console.log('Decapitator restore ordering, manual trim and automatic compensation provenance passed.');
+
+// A compact face is a read-only overview, including drag and reset gestures.
+{
+    const events=[],labels=[];
+    const graphics=new Proxy({size:[224,169],text_measure:s=>[s.length*5],show_text:s=>labels.push(s)}, {
+        get:(o,k)=>k in o?o[k]:(()=>{})
+    });
+    const panel=vm.createContext({mgraphics:graphics,outlet:(...args)=>events.push(args)});
+    vm.runInContext(fs.readFileSync(path.join(root,'devices/decapitator/decapitator-panel.js'),'utf8'),panel);
+    panel.status('ready');panel.layoutmode(1);panel.pretrim(2);panel.posttrim(-1);
+    panel.paint();
+    for(const s of ['Expand','Pre Gain +2.0 dB   Post Gain ','-1.0 dB','MIX','LOW CUT','TONE','HIGH CUT']) assert.ok(labels.includes(s),s);
+    panel.onclick(112,12,1);panel.onclick(37,54,1);panel.ondrag(37,61,1);panel.ondblclick(37,54);
+    panel.onclick(12,154,1);panel.onclick(150,154,1);
+    assert.deepEqual(events,[[0,'action'],[0,'decapLayout',0],[0,'decapLayout',0]]);
+    console.log('Compact Decapitator readouts, editor, Expand and read-only gestures passed.');
+}

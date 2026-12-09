@@ -1,0 +1,56 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const root = path.join(__dirname, '..');
+
+for (const [device, names, edits] of [
+    ['oxford-inflator', ['Input','Effect','Curve','Output','Effect In','Band Split','Clip 0 dB'],
+        [[0,.5,3],[1,.65,65],[2,.25,-25],[3,.25,-9],[4,0,0],[5,1,1],[6,0,0]]],
+    ['decapitator', ['Style','Drive','Punish','Low Cut','Tone','High Cut','Mix','AutoGain','Thump','High Cut Slope','OutputTrim'],
+        [[0,.25,1],[1,.34,3.4],[2,1,1],[3,.5,Math.sqrt(20*1000)],[4,.75,6],[10,.75,-6]]],
+]) {
+    const dir=path.join(root,'devices',device);
+    const parameters=device==='decapitator'?JSON.parse(fs.readFileSync(path.join(dir,'parameters.json'))):[];
+    const dials=new Map(), live=new Map(), turns=[], writes=[], snapshots=[];
+    parameters.forEach((p,i)=>{dials.set("param"+i,p.initial);live.set(i,p.initial);});
+    class LiveAPI {
+        constructor(_,p){this.id=p==='this_device'?1:Number(p.split(' ')[1]);}
+        get(k){
+            if(k==='parameters')return names.flatMap((_,i)=>['id',i+100]);
+            const i=this.id-100;
+            if(k==='automation_state')return i===2?1:0;
+            if(k==='name')return names[i];
+            if(k==='value')return live.get(i)??-1;
+        }
+        set(k,v){assert.equal(k,'value');live.set(this.id-100,v);writes.push(this.id-100);}
+    }
+    const ctx=vm.createContext({parameters, LiveAPI,
+        Task:class{schedule(){throw Error('audio clock used by an editor change');}cancel(){}},
+        patcher:{getnamed(n){return {getvalueof:()=>dials.get(n)??-1,message:(m,v)=>{
+            if(n==='bankTurn')turns.push(m);
+            if(m==='set'||m==='float'||m==='int')dials.set(n,v);
+        }}}},
+        outlet:(port,cmd)=>{if(port===0&&cmd==='snapshot')snapshots.push(cmd);}
+    });
+    vm.runInContext([path.join(dir,'controller.js'),...['editor-state','missing-plugin','meter-controls'].map(f=>path.join(root,'shared',f+'.js'))].map(f=>fs.readFileSync(f,'utf8')).join('\n'),ctx);
+    vm.runInContext('phase="ready";editorShowing=true',ctx);
+    for(const [i,v] of edits)ctx.edited(i,v);
+    assert.deepEqual(turns,['captureEditedBank']);
+    ctx[turns.shift()]();
+    for(const [i,,expected] of edits){
+        if(i===2)assert.ok(!writes.includes(i));
+        else assert.ok(Math.abs(live.get(i)-expected)<1e-5, names[i]+' failed to reach Live');
+    }
+    assert.equal(snapshots.length,1);
+    ctx.captureEditedBank();
+    assert.equal(snapshots.length,1);
+    assert.equal(writes.length,edits.length-1);
+    const patch=JSON.parse(fs.readFileSync(path.join(dir,'device.maxpat'))).patcher;
+    for(const [id,target] of [['hostTurn','maxHostControl'],['bankTurn','ox-ctrl']]){
+        assert.ok(patch.boxes.some(b=>b.box.id===id&&b.box.text==='deferlow'));
+        assert.ok(patch.lines.some(l=>l.patchline.source[0]===id&&l.patchline.destination[0]===target));
+    }
+    assert.equal(JSON.parse(fs.readFileSync(path.join(dir,'device.json'))).product.uiQueueStartup,true);
+    console.log(device+' editor changes reach Live and the saved bank with the audio clock stopped.');
+}

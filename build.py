@@ -11,7 +11,7 @@ import time
 from host.portable_audio import install_audio
 
 ROOT = Path(__file__).resolve().parent
-WRAPPER_VERSION = "2.0-b1"
+WRAPPER_VERSION = "2.0-b2"
 AMXD_HEADER = bytes.fromhex("616d706604000000616161616d657461040000000700000070746368")
 
 
@@ -53,7 +53,7 @@ def resources_for(config):
             continue
         text = path.read_text(encoding="utf-8")
         if name == config["panel"]:
-            text, count = re.subn(r'"v\d+\.\d+(?:-[\w.]+)?"', f'"v{WRAPPER_VERSION}"', text)
+            text, count = re.subn(r'"v\d+\.\d+(?:-[\w.]+)?"', f'"v{config.get("version", WRAPPER_VERSION)}"', text)
             if count != 1:
                 raise ValueError(f"Expected one visible version label in {name}")
         yield name, b"TEXT", text.encode("utf-8")
@@ -75,7 +75,8 @@ def build_device(device, output, decapitator_host="portable"):
         controller = "const parameters = " + json.dumps(parameters) + ";\n" + controller
     else:
         controller += '\npluginEditorMessage = "openPlugin";'
-    boxes["ctrl"]["code"] = "\n".join((controller, (ROOT / "shared/device-latency.js").read_text(encoding="utf-8"),
+    boxes["ctrl"]["code"] = "\n".join((controller, (ROOT / "shared/editor-state.js").read_text(encoding="utf-8"),
+                                      (ROOT / "shared/device-latency.js").read_text(encoding="utf-8"),
                                       (ROOT / "shared/missing-plugin.js").read_text(encoding="utf-8"),
                                       (ROOT / "shared/meter-controls.js").read_text(encoding="utf-8")))
     boxes["maxHostControl"]["code"] = ("const product = " + json.dumps(product) + ";\n"

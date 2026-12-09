@@ -2,15 +2,34 @@ let playing=false,epoch=0,transportObserver=null;
 let latestLevels=null,canMatch=[false,false,false],driveDb=0,outputDb=0;
 let driveLinked=false,lastCompensationText="";
 let matchRevision=0;
+let gainMatchSuspended=false;
 const meterParameters=[];
 let displayLevels=null,displayTicks=0;
 const rmsReferenceOffset=1.4; // Match the RMS calibration of Swiss Army Meter 5.2.
 const displaySmoothing=0.15; // About 0.6 s of visual damping for 10 Hz readings.
 const matchThreshold=0.1;
+function audition(value){
+    const active=phase==="ready"&&Number(value)===1;
+    if(active===gainMatchSuspended)return;
+    gainMatchSuspended=active;
+    outlet(0,"audition",Number(active));
+    gainChanged();
+}
+function resetAudition(){
+    patch.getnamed("deltaListen").message("set",0);
+    audition(0);
+}
+function showCompensationState(){
+    const opacity=driveLinked ? 1 : 0.55;
+    for(const name of ["compensationReadout","compensationLabel"]){
+        patch.getnamed(name).message("textcolor",0.82,0.82,0.82,opacity);
+    }
+}
 function syncGains(){
     driveDb=Number(patch.getnamed("preDrive").getvalueof());
     outputDb=Number(patch.getnamed("postOutput").getvalueof());
     driveLinked=Number(patch.getnamed("driveLink").getvalueof())!==0;
+    showCompensationState();
     outlet(0,"drive",driveDb);
     applyOutputGain();
 }
@@ -18,6 +37,7 @@ function driveLinkChanged(value){
     const linked=Number(value)!==0;
     if(driveLinked===linked)return;
     driveLinked=linked;
+    showCompensationState();
     if(driveDb!==0)gainChanged();
     applyOutputGain();
 }
@@ -108,13 +128,13 @@ function levels(token,valid,settled,il,ir,ip,ol,or,op,revision){
     const input=[il,ir,ip],output=[ol,or,op];
     latestLevels=[input,output];
     renderLevels(input,output);
-    const ready=phase==="ready"&&settled&&revision===matchRevision;
+    const ready=phase==="ready"&&!gainMatchSuspended&&settled&&revision===matchRevision;
     setMatchAvailability(input.map((value,i)=>!!(
         ready&&value>-200&&output[i]>-200&&Math.abs(value-output[i])>matchThreshold+1e-9
     )));
 }
 function gainmatch(row){
-    if(phase!=="ready"||editorShowing||!canMatch[row]||!latestLevels)return;
+    if(phase!=="ready"||editorShowing||gainMatchSuspended||!canMatch[row]||!latestLevels)return;
     const newGain=outputDb+latestLevels[0][row]-latestLevels[1][row];
     const limited=clampTrim(newGain);
     patch.getnamed("postOutput").message("float",Math.round(limited*100)/100);

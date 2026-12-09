@@ -1,4 +1,4 @@
-const pointerControls = ["preDrive", "postOutput", "driveLink"];
+const pointerControls = ["preDrive", "postOutput", "driveLink", "deltaListen"];
 const pluginName = "Wavesfactory Spectre";
 inlets = 1;
 outlets = 2;
@@ -41,11 +41,7 @@ function plugstate(data) {
     if (phase !== "ready") return;
     if (storedState() !== String(data)) patch.getnamed("bankState").message("symbol", String(data));
 }
-const snapshotTask = new Task(function () { if (phase === "ready") outlet(0, "snapshot"); }, this);
-function snapshotSoon() {
-    snapshotTask.cancel();
-    snapshotTask.schedule(375);
-}
+function editorParameterName(i) { return parameters[i].name; }
 function control(index, value) {
     if (!parameters[index]) return;
     const normalized = toPlugin(index, value);
@@ -57,13 +53,18 @@ function control(index, value) {
 }
 function param(index, normalized) {
     // Edits from the embedded panel pass through the Live parameter for automation and recall.
-    if (phase === "ready" && parameters[index]) patch.getnamed("param"+index).message(parameters[index].choices ? "int" : "float", toLive(index, normalized));
+    if (phase !== "ready" || !parameters[index]) return;
+    patch.getnamed("param"+index).message(parameters[index].choices ? "int" : "float", toLive(index, normalized));
+    pendingEditorValues.set(index,normalized);
+    snapshotSoon();
 }
 function edited(index, normalized) {
     if (phase !== "ready" || !parameters[index]) return;
     const dial = patch.getnamed("param"+index);
-    if (editorShowing && Math.abs(toPlugin(index, dial.getvalueof()) - normalized) > 1e-6)
-        dial.message("set", toLive(index, normalized));
+    if (editorShowing && Math.abs(toPlugin(index, dial.getvalueof()) - normalized) > 1e-6) {
+        dial.message("set",toLive(index,normalized));
+        pendingEditorValues.set(index,normalized);
+    }
     noteParameter(index, normalized);
     panel().message("param", index, normalized);
     if (editorShowing) snapshotSoon();
@@ -76,12 +77,17 @@ function syncPlugin() {
 const loadTimeout = new Task(function () { if (phase === "loading") loaderror("The VST3 host did not respond."); }, this);
 const warningTask = new Task(flush, this);
 function initialized() {
+    applyView(Number(patch.getnamed("spectreView").getvalueof()) === 1);
+    panel().message("driveLinkChanged",patch.getnamed("driveLink").getvalueof());
+    panel().message("pretrim",patch.getnamed("preDrive").getvalueof());
+    panel().message("posttrim",patch.getnamed("postOutput").getvalueof());
     syncGains();
     watchTransport();
     if (phase === "cold") { syncPlugin(); load(); }
     else if (phase === "ready") syncPlugin();
 }
 function load() {
+    resetAudition();
     clear(); status("loading"); loadTimeout.schedule(15000);
     loadSavedPlugin();
 }
@@ -97,6 +103,33 @@ function action() {
 function cleanup() {
     cancelRetry();
     if (transportObserver) { transportObserver.property = ""; transportObserver = null; }
-    snapshotTask.cancel(); loadTimeout.cancel(); clear();
+    resetEditorCapture(); loadTimeout.cancel(); clear();
 }
+
+
+// Presentation only. The existing face and DSP stay alive across width changes.
+let compactView = false;
+const expandedObjects = ["inputMeter","outputMeter","preDrive","postOutput","driveLink",
+    "compensateOutputLabel","compensationLabel","compensationReadout","deltaListen",
+    "match0","match1","match2","collapseButton"];
+function applyView(compact) {
+    compactView = compact;
+    const width = compact ? 224 : 948;
+    expandedObjects.forEach(name => { patch.getnamed(name).hidden = compact; });
+    panel().setboxattr("presentation_rect", compact ? [0,0,width,169] : [136,0,610,169]);
+    const overlay = patch.getnamed("warningOverlay");
+    overlay.setboxattr("presentation_rect",[0,0,width,169]);
+    overlay.message("compactview",Number(compact));
+    panel().message("layoutmode",Number(compact));
+    if (!compact) patch.bringtofront(patch.getnamed("collapseButton"));
+    patch.getnamed("init").message("setwidth",width);
+    if (!overlay.hidden) patch.bringtofront(overlay);
+}
+function changeView(compact) {
+    if (compactView === compact) return;
+    patch.getnamed("spectreView").message("int",Number(compact));
+    applyView(compact);
+}
+function spectreLayout(value) { changeView(Number(value) === 1); }
+function expand() { changeView(false); }
 

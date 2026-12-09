@@ -12,13 +12,13 @@
     "rect": [
       134.0,
       164.0,
-      1002.0,
+      948.0,
       169.0
     ],
     "openrect": [
       0.0,
       0.0,
-      1002.0,
+      948.0,
       169.0
     ],
     "openrectmode": 0,
@@ -30,7 +30,7 @@
       8.0
     ],
     "boxanimatetime": 500,
-    "devicewidth": 1002.0,
+    "devicewidth": 948.0,
     "description": "Wavesfactory Spectre VST3 stereo wrapper",
     "digest": "Spectre Wrapper",
     "tags": "VST3 Wavesfactory Spectre",
@@ -47,14 +47,15 @@
             ""
           ],
           "jsarguments": [
-            0.1334056399132321,
-            0.6616052060737527
+            0.14345991561181434,
+            0.6434599156118144,
+            1
           ],
           "presentation": 1,
           "presentation_rect": [
             0,
             0,
-            1002.0,
+            948,
             169
           ],
           "patching_rect": [
@@ -101,7 +102,7 @@
           },
           "presentation": 1,
           "presentation_rect": [
-            609,
+            582,
             67,
             32,
             28
@@ -148,7 +149,7 @@
           },
           "presentation": 1,
           "presentation_rect": [
-            666,
+            639,
             67,
             32,
             28
@@ -195,7 +196,7 @@
           },
           "presentation": 1,
           "presentation_rect": [
-            722,
+            695,
             67,
             32,
             28
@@ -242,7 +243,7 @@
           },
           "presentation": 1,
           "presentation_rect": [
-            609,
+            582,
             67,
             32,
             28
@@ -289,7 +290,7 @@
           },
           "presentation": 1,
           "presentation_rect": [
-            666,
+            639,
             67,
             32,
             28
@@ -336,7 +337,7 @@
           },
           "presentation": 1,
           "presentation_rect": [
-            722,
+            695,
             67,
             32,
             28
@@ -383,7 +384,7 @@
           },
           "presentation": 1,
           "presentation_rect": [
-            609,
+            582,
             67,
             32,
             28
@@ -430,7 +431,7 @@
           },
           "presentation": 1,
           "presentation_rect": [
-            666,
+            639,
             67,
             32,
             28
@@ -477,7 +478,7 @@
           },
           "presentation": 1,
           "presentation_rect": [
-            722,
+            695,
             67,
             32,
             28
@@ -524,7 +525,7 @@
           },
           "presentation": 1,
           "presentation_rect": [
-            609,
+            582,
             67,
             32,
             28
@@ -571,7 +572,7 @@
           },
           "presentation": 1,
           "presentation_rect": [
-            666,
+            639,
             67,
             32,
             28
@@ -618,7 +619,7 @@
           },
           "presentation": 1,
           "presentation_rect": [
-            722,
+            695,
             67,
             32,
             28
@@ -665,7 +666,7 @@
           },
           "presentation": 1,
           "presentation_rect": [
-            609,
+            582,
             67,
             32,
             28
@@ -712,7 +713,7 @@
           },
           "presentation": 1,
           "presentation_rect": [
-            666,
+            639,
             67,
             32,
             28
@@ -759,7 +760,7 @@
           },
           "presentation": 1,
           "presentation_rect": [
-            722,
+            695,
             67,
             32,
             28
@@ -806,7 +807,7 @@
           },
           "presentation": 1,
           "presentation_rect": [
-            609,
+            582,
             67,
             32,
             28
@@ -853,7 +854,7 @@
           },
           "presentation": 1,
           "presentation_rect": [
-            666,
+            639,
             67,
             32,
             28
@@ -900,7 +901,7 @@
           },
           "presentation": 1,
           "presentation_rect": [
-            722,
+            695,
             67,
             32,
             28
@@ -933,12 +934,12 @@
           "background": 1,
           "presentation": 1,
           "presentation_rect": [
-            163,
+            136,
             0,
             610,
             169
           ],
-          "annotation": "Drag a band to set frequency and gain. Alt/Option-drag adjusts Q. Cmd-drag (Ctrl on Windows) adjusts frequency only. Right-click cycles saturation type. Hold Cmd/Ctrl to cycle backward. Use the Band and Global tabs to switch between selected-band and plug-in-wide settings.",
+          "annotation": "Drag a band to set frequency and gain. Alt/Option-drag adjusts Q. Cmd-drag (Ctrl on Windows) adjusts frequency only. Right-click cycles saturation type. Hold Cmd/Ctrl to cycle backward. Use the Band and Global tabs to switch between selected-band and plug-in-wide settings. In compact view click SPECTRE for the VST3 editor, or the graph or Expand for the full device.",
           "annotation_name": "Spectre"
         }
       },
@@ -1065,7 +1066,7 @@
           ],
           "presentation": 1,
           "presentation_rect": [
-            79.0,
+            65.5,
             51.0,
             62.0,
             63.0
@@ -1129,7 +1130,7 @@
           ],
           "presentation": 1,
           "presentation_rect": [
-            796.0,
+            755.5,
             51.0,
             62.0,
             63.0
@@ -1175,6 +1176,93 @@
       },
       {
         "box": {
+          "id": "deltaListen",
+          "varname": "deltaListen",
+          "maxclass": "live.text",
+          "numinlets": 1,
+          "numoutlets": 2,
+          "outlettype": [
+            "",
+            ""
+          ],
+          "parameter_enable": 1,
+          "appearance": 0,
+          "mode": 1,
+          "fontsize": 11.0,
+          "activebgoncolor": [
+            0.278431,
+            0.411765,
+            0.694118,
+            1.0
+          ],
+          "activetextoncolor": [
+            0.094118,
+            0.129412,
+            0.2,
+            1.0
+          ],
+          "text": "Δ",
+          "texton": "Δ",
+          "patching_rect": [
+            145.0,
+            660.0,
+            23.0,
+            15.0
+          ],
+          "presentation": 1,
+          "presentation_rect": [
+            919,
+            9,
+            23,
+            15
+          ],
+          "saved_attribute_attributes": {
+            "activebgoncolor": {
+              "expression": ""
+            },
+            "activetextoncolor": {
+              "expression": ""
+            },
+            "valueof": {
+              "parameter_enum": [
+                "Off",
+                "On"
+              ],
+              "parameter_initial": [
+                0
+              ],
+              "parameter_initial_enable": 1,
+              "parameter_invisible": 2,
+              "parameter_longname": "Delta Listen",
+              "parameter_mmax": 1,
+              "parameter_shortname": "Delta Listen",
+              "parameter_type": 2
+            }
+          },
+          "annotation": "Auditions the difference between Spectre’s input and output. Post Gain controls audition level.",
+          "annotation_name": "Delta Listen"
+        }
+      },
+      {
+        "box": {
+          "id": "deltaListenCtl",
+          "maxclass": "newobj",
+          "numinlets": 1,
+          "numoutlets": 1,
+          "outlettype": [
+            ""
+          ],
+          "patching_rect": [
+            145.0,
+            687.0,
+            106.0,
+            20.0
+          ],
+          "text": "prepend audition"
+        }
+      },
+      {
+        "box": {
           "appearance": 1,
           "fontsize": 9.0,
           "id": "ox-driveLink",
@@ -1194,10 +1282,10 @@
           ],
           "presentation": 1,
           "presentation_rect": [
-            102.0,
-            128.0,
-            16.0,
-            15.0
+            88.5,
+            128,
+            16,
+            15
           ],
           "saved_attribute_attributes": {
             "valueof": {
@@ -1227,7 +1315,7 @@
         "box": {
           "id": "compensateOutputLabel",
           "varname": "compensateOutputLabel",
-          "maxclass": "jsui",
+          "maxclass": "comment",
           "numinlets": 1,
           "numoutlets": 0,
           "patching_rect": [
@@ -1238,17 +1326,28 @@
           ],
           "presentation": 1,
           "presentation_rect": [
-            57.0,
-            145.0,
-            106.0,
-            16.0
+            60.5,
+            145,
+            72,
+            16
           ],
           "annotation": "Offsets Pre Gain after the plug-in. For example, +6 dB of Pre Gain adds −6 dB after the plug-in. Post Gain stays independently adjustable.",
           "annotation_name": "Compensate output",
-          "outlettype": [],
-          "filename": "wrapper-compensation-label.js",
-          "jsarguments": [
-            "Compensate output"
+          "text": "Compensate",
+          "fontname": "Arial",
+          "fontsize": 9.0,
+          "textjustification": 1,
+          "textcolor": [
+            0.82,
+            0.82,
+            0.82,
+            1.0
+          ],
+          "bgcolor": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
           ]
         }
       },
@@ -1256,7 +1355,7 @@
         "box": {
           "id": "compensationLabel",
           "varname": "compensationLabel",
-          "maxclass": "jsui",
+          "maxclass": "comment",
           "numinlets": 1,
           "numoutlets": 0,
           "patching_rect": [
@@ -1267,17 +1366,28 @@
           ],
           "presentation": 1,
           "presentation_rect": [
-            774.0,
-            145.0,
-            106.0,
-            16.0
+            750.5,
+            145,
+            72,
+            16
           ],
           "annotation": "Shows how much gain the compensation adds after the plug-in, in addition to Post Gain. It is the opposite of Pre Gain when enabled and 0 dB when disabled.",
           "annotation_name": "Output compensation",
-          "outlettype": [],
-          "filename": "wrapper-compensation-label.js",
-          "jsarguments": [
-            "Output compensation"
+          "text": "Compensation",
+          "fontname": "Arial",
+          "fontsize": 9.0,
+          "textjustification": 1,
+          "textcolor": [
+            0.82,
+            0.82,
+            0.82,
+            0.55
+          ],
+          "bgcolor": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
           ]
         }
       },
@@ -1285,28 +1395,39 @@
         "box": {
           "id": "compensationReadout",
           "varname": "compensationReadout",
-          "maxclass": "jsui",
+          "maxclass": "comment",
           "numinlets": 1,
           "numoutlets": 0,
           "patching_rect": [
             450.0,
             196.0,
-            62.0,
+            72.0,
             16.0
           ],
           "presentation": 1,
           "presentation_rect": [
-            774.0,
-            128.0,
-            106.0,
-            16.0
+            750.5,
+            128,
+            72,
+            16
           ],
           "annotation": "Shows how much gain the compensation adds after the plug-in, in addition to Post Gain. It is the opposite of Pre Gain when enabled and 0 dB when disabled.",
           "annotation_name": "Output compensation",
-          "outlettype": [],
-          "filename": "wrapper-compensation-label.js",
-          "jsarguments": [
-            "0.0 dB"
+          "text": "0.0 dB",
+          "fontname": "Arial",
+          "fontsize": 9.0,
+          "textjustification": 1,
+          "textcolor": [
+            0.82,
+            0.82,
+            0.82,
+            0.55
+          ],
+          "bgcolor": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
           ]
         }
       },
@@ -1385,10 +1506,10 @@
           ],
           "presentation": 1,
           "presentation_rect": [
-            881.0,
-            0.0,
-            120.0,
-            169.0
+            827,
+            0,
+            120,
+            169
           ],
           "varname": "outputMeter",
           "annotation": "Short-term LUFS, RMS and sample peak (dBFS). Click to reset both meters.",
@@ -1417,10 +1538,10 @@
           ],
           "presentation": 1,
           "presentation_rect": [
-            942.0,
-            43.0,
-            54.0,
-            20.0
+            888,
+            43,
+            54,
+            20
           ],
           "text": "Gain match",
           "texton": "Gain match",
@@ -1471,10 +1592,10 @@
           ],
           "presentation": 1,
           "presentation_rect": [
-            942.0,
-            85.0,
-            54.0,
-            20.0
+            888,
+            85,
+            54,
+            20
           ],
           "text": "Gain match",
           "texton": "Gain match",
@@ -1525,10 +1646,10 @@
           ],
           "presentation": 1,
           "presentation_rect": [
-            942.0,
-            127.0,
-            54.0,
-            20.0
+            888,
+            127,
+            54,
+            20
           ],
           "text": "Gain match",
           "texton": "Gain match",
@@ -3394,7 +3515,7 @@
             22
           ],
           "text": "p postGainAndMeter",
-          "numinlets": 5,
+          "numinlets": 7,
           "numoutlets": 3
         }
       },
@@ -3411,6 +3532,188 @@
           ],
           "numinlets": 3,
           "numoutlets": 4
+        }
+      },
+      {
+        "box": {
+          "id": "sp-collapse",
+          "varname": "collapseButton",
+          "maxclass": "textbutton",
+          "numinlets": 1,
+          "numoutlets": 3,
+          "outlettype": [
+            "",
+            "",
+            "int"
+          ],
+          "mode": 0,
+          "text": "Collapse",
+          "texton": "Collapse",
+          "fontsize": 9.0,
+          "presentation": 1,
+          "presentation_rect": [
+            67,
+            8,
+            59,
+            15
+          ],
+          "patching_rect": [
+            67,
+            8,
+            59,
+            15
+          ],
+          "annotation": "Show the compact Spectre overview.",
+          "annotation_name": "Collapse",
+          "fontname": "Arial",
+          "rounded": 3.0,
+          "textcolor": [
+            0.86,
+            0.89,
+            0.89,
+            1
+          ],
+          "bgcolor": [
+            0.24,
+            0.26,
+            0.26,
+            1
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "sp-collapse-msg",
+          "maxclass": "message",
+          "text": "spectreLayout 1",
+          "numinlets": 2,
+          "numoutlets": 1,
+          "outlettype": [
+            ""
+          ],
+          "patching_rect": [
+            100,
+            340,
+            60,
+            20
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "sp-pretrim",
+          "maxclass": "newobj",
+          "text": "prepend pretrim",
+          "numinlets": 1,
+          "numoutlets": 1,
+          "outlettype": [
+            ""
+          ],
+          "patching_rect": [
+            80,
+            375,
+            110,
+            20
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "sp-posttrim",
+          "maxclass": "newobj",
+          "text": "prepend posttrim",
+          "numinlets": 1,
+          "numoutlets": 1,
+          "outlettype": [
+            ""
+          ],
+          "patching_rect": [
+            80,
+            400,
+            110,
+            20
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "sp-view-state",
+          "varname": "spectreView",
+          "maxclass": "newobj",
+          "text": "pattr spectreView @parameter_enable 1 @thru 0",
+          "numinlets": 1,
+          "numoutlets": 3,
+          "outlettype": [
+            "",
+            "",
+            ""
+          ],
+          "patching_rect": [
+            400,
+            690,
+            260,
+            20
+          ],
+          "restore": [
+            0
+          ],
+          "saved_object_attributes": {
+            "parameter_enable": 1,
+            "parameter_mappable": 0
+          },
+          "saved_attribute_attributes": {
+            "valueof": {
+              "parameter_type": 1,
+              "parameter_mmin": 0,
+              "parameter_mmax": 1,
+              "parameter_initial_enable": 1,
+              "parameter_initial": [
+                0
+              ],
+              "parameter_invisible": 1,
+              "parameter_modmode": 0,
+              "parameter_longname": "Spectre compact view",
+              "parameter_shortname": "Compact view"
+            }
+          }
+        }
+      },
+      {
+        "box": {
+          "id": "hostTurn",
+          "varname": "hostTurn",
+          "maxclass": "newobj",
+          "text": "deferlow",
+          "numinlets": 1,
+          "numoutlets": 1,
+          "outlettype": [
+            ""
+          ],
+          "patching_rect": [
+            30,
+            1470,
+            65,
+            21
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "bankTurn",
+          "varname": "bankTurn",
+          "maxclass": "newobj",
+          "text": "deferlow",
+          "numinlets": 1,
+          "numoutlets": 1,
+          "outlettype": [
+            ""
+          ],
+          "patching_rect": [
+            30,
+            1500,
+            65,
+            21
+          ]
         }
       }
     ],
@@ -4812,6 +5115,54 @@
       {
         "patchline": {
           "source": [
+            "deltaListen",
+            0
+          ],
+          "destination": [
+            "deltaListenCtl",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "deltaListenCtl",
+            0
+          ],
+          "destination": [
+            "ox-ctrl",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "driveRamp",
+            0
+          ],
+          "destination": [
+            "wrapperOutput",
+            4
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "driveRamp",
+            1
+          ],
+          "destination": [
+            "wrapperOutput",
+            5
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
             "maxHostControl",
             2
           ],
@@ -4829,7 +5180,7 @@
           ],
           "destination": [
             "wrapperOutput",
-            4
+            6
           ]
         }
       },
@@ -4868,9 +5219,122 @@
             0
           ]
         }
+      },
+      {
+        "patchline": {
+          "source": [
+            "sp-collapse",
+            0
+          ],
+          "destination": [
+            "sp-collapse-msg",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "sp-collapse-msg",
+            0
+          ],
+          "destination": [
+            "ox-ctrl",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "ox-preDrive",
+            0
+          ],
+          "destination": [
+            "sp-pretrim",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "sp-pretrim",
+            0
+          ],
+          "destination": [
+            "sp-face",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "ox-postOutput",
+            0
+          ],
+          "destination": [
+            "sp-posttrim",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "sp-posttrim",
+            0
+          ],
+          "destination": [
+            "sp-face",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "hostTurn",
+            0
+          ],
+          "destination": [
+            "maxHostControl",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "bankTurn",
+            0
+          ],
+          "destination": [
+            "ox-ctrl",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "ox-driveLinkCtl",
+            0
+          ],
+          "destination": [
+            "sp-face",
+            0
+          ]
+        }
       }
     ],
     "parameters": {
+      "deltaListen": [
+        "Delta Listen",
+        "Delta Listen",
+        0
+      ],
       "ox-bankState": [
         "Spectre state",
         "Spectre state",
@@ -5256,7 +5720,12 @@
           ]
         }
       },
-      "inherited_shortname": 1
+      "inherited_shortname": 1,
+      "sp-view-state": [
+        "Spectre compact view",
+        "Compact view",
+        0
+      ]
     },
     "latency": 0,
     "is_mpe": 0,

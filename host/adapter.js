@@ -21,7 +21,7 @@ const knownTrim = 0, automaticTrim = 1, unknownTrim = 2;
 let phase = "idle", state = "-", names = [], mapping = [], inverse = [];
 let attempts, reportedLatency = -1;
 const restoreError = "The plug-in could not restore its state from this Live Set.";
-let probeValue, probeReply, probePass;
+let probeValue, probeReply, probePass, expectedChunks;
 let readingSlot = -1, readingValue;
 let autoGainEnabled = false, lastDrive, trimDisplay, restoredAutoTrim;
 const recallTask = new Task(importAndCheck, this);
@@ -93,7 +93,7 @@ function parsePreset(bytes) {
     if (at < 48 || tag(at,4) !== "List") throw Error("Invalid VST3 directory.");
     const count = integer(at+4,4);
     if (count > (bytes.length-at-8)/20) throw Error("Incomplete VST3 directory.");
-    let component;
+    let component, controller;
     for (let i = 0; i < count; i++) {
         const ix = at + 8 + 20*i, name = tag(ix,4);
         const offset = integer(ix+4,8), length = integer(ix+12,8);
@@ -101,10 +101,13 @@ function parsePreset(bytes) {
         if (name === "Comp") {
             if (component || !length) throw Error("Invalid VST3 component state.");
             component = bytes.slice(offset, offset+length);
+        } else if (name === "Cont") {
+            if (controller) throw Error("Duplicate VST3 controller state.");
+            controller = bytes.slice(offset, offset+length);
         }
     }
     if (!component) throw Error("No VST3 component state.");
-    return {component};
+    return {component, controller};
 }
 function readFile(path) {
     const f = new File(path, "read");
@@ -126,7 +129,23 @@ function fail(detail) {
     setLatency(0);
     outlet(1, "loaderror", detail);
 }
+// Plugin lookup and preset recall can complete with the Live audio engine off.
+// deferlow runs on the UI queue even when a timed scheduler Task cannot run.
+let loadTicket = 0;
+function hostStep(which) {
+    patch.getnamed("hostTurn").message("hostTurnReady",loadTicket,which);
+}
+function hostTurnReady(ticket,which) {
+    if (ticket !== loadTicket) return;
+    if (which === "inspect" && phase === "discovering") {
+        if (loadedName()) { inspectTask.cancel(); inspect(); }
+    } else if (which === "read" && phase === "restoring") importAndCheck();
+    else if (which === "verifyPreset" && phase === "restoring" && expectedChunks) verifyImportedPreset();
+    else if (which === "finish" && phase === "restoring") finish();
+}
 function load(encoded) {
+    ++loadTicket;
+    expectedChunks = null;
     const firstLoad = phase === "idle";
     endEditorSession();
     inspectTask.cancel(); finishTask.cancel(); recallTask.cancel(); latencyTask.cancel();
@@ -151,6 +170,7 @@ function load(encoded) {
     if (!firstLoad || current !== "C74_VST3:/" + product.name)
         lookupCommand("plug_vst3", product.name);
     inspectTask.schedule(250);
+    if (product.uiQueueStartup) hostStep("inspect");
 }
 function inspect() {
     const id = loadedName();
@@ -194,14 +214,37 @@ function inspect() {
         if (state !== "-") {
             const full = state.startsWith("preset1_");
             const bytes = full ? decode(state.slice(8)) : legacyPreset(decode(state));
-            parsePreset(bytes);
+            const chunks = parsePreset(bytes);
             writeFile(presetPath, bytes);
             probePass = 0;
-            prepareReadback();
+            if (product.verifyPresetChunks) {
+                expectedChunks = chunks;
+                outlet(0,"read",presetPath);
+                hostStep("verifyPreset");
+            } else prepareReadback();
             return;
         }
     } catch (error) { fail(restoreError); return; }
-    finishTask.schedule(120);
+    if (product.uiQueueStartup) hostStep("finish"); else finishTask.schedule(120);
+}
+// With DSP stopped, Soundtoys can restore its state while Max's parameter cache
+// still reports the last host write. Verify a fresh export before using the
+// parameter probe. Compare vendor state only, since hosts may add preset metadata.
+function verifyImportedPreset() {
+    const expected = expectedChunks;
+    expectedChunks = null;
+    const equal = (a,b) => !!b && a.length === b.length && a.every((v,i)=>v===b[i]);
+    try {
+        writeFile(exportPath, []);
+        outlet(0,"write",exportPath);
+        const actual = parsePreset(readFile(exportPath));
+        if (equal(expected.component,actual.component) &&
+            (!expected.controller?.length || equal(expected.controller,actual.controller))) {
+            commitReady();
+            return;
+        }
+    } catch (error) { /* A plugin can serialize an equivalent preset differently. */ }
+    prepareReadback();
 }
 // vst~ does not return a success flag for read. While muted, change one continuous
 // parameter and verify the preset replaces it. A second marker handles a real
@@ -210,7 +253,7 @@ function inspect() {
 function prepareReadback() {
     probeValue = probePass === 0 ? 0.25 : 0.75;
     outlet(0, [mapping[restoreProbe], probeValue]);
-    recallTask.schedule(100);
+    if (product.uiQueueStartup) hostStep("read"); else recallTask.schedule(100);
 }
 function importAndCheck() {
     if (phase !== "restoring") return;
@@ -218,7 +261,7 @@ function importAndCheck() {
     outlet(0, "get", mapping[restoreProbe]);
     if (probeReply === null || Math.abs(probeReply-probeValue) > 0.01) { fail(restoreError); return; }
     outlet(0, "read", presetPath);
-    finishTask.schedule(150);
+    if (product.uiQueueStartup) hostStep("finish"); else finishTask.schedule(150);
 }
 function finish() {
     if (phase !== "restoring") return;
@@ -295,6 +338,10 @@ function observeAutoGain(slot, value) {
         showTrim(knownTrim);
     }
 }
+function updateDeltaBypass(slot, value) {
+    if (product.deltaBypassParameter && product.parameters[slot] === product.deltaBypassParameter)
+        outlet(3, "deltaBypass", Number(value >= 0.5));
+}
 function parameterChanged(index, value) {
     if (index === -10) { if (phase === "ready") setLatency(value); return; }
     const slot = inverse[index];
@@ -303,6 +350,7 @@ function parameterChanged(index, value) {
     if (phase !== "ready") return;
     if (slot === readingSlot) { readingValue = value; return; }
     observeAutoGain(slot, value);
+    updateDeltaBypass(slot, value);
     outlet(1, "edited", slot, value);
     latencyAfterEdit(slot);
 }
@@ -340,6 +388,7 @@ function param(slot, value) {
         observeAutoGain(slot, value);
     }
     outlet(0, [mapping[slot], value]);
+    updateDeltaBypass(slot, value);
     latencyAfterEdit(slot);
 }
 // v8.codebox handles "open" itself. Translate only at the vst~ outlet.
@@ -386,6 +435,7 @@ function closePlugin() {
 function drive(db) { outlet(2, "output", db); }
 function matchrevision(revision) { outlet(3, "revision", revision); }
 function output(db) { outlet(3, "output", db); }
+function audition(active) { outlet(3, "audition", active); }
 function metering(token) {
     outlet(3, "metering", token);
     if (product.restoreFromPlugin && token % 2 === 1) refreshLatency();

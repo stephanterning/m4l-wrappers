@@ -81,9 +81,9 @@ def verify(candidate, expected):
         "effectIn": "Effect In", "split": "Band Split", "clip": "Clip 0 dB",
     }
     presentation_shifts = {
-        "preDrive": 20, "postOutput": 60,
-        "input": 40, "amount": 40, "curve": 40, "output": 40,
-        "effectIn": 40, "split": 40, "clip": 40,
+        "preDrive": 6.5, "postOutput": 19.5,
+        "input": 13, "amount": 13, "curve": 13, "output": 13,
+        "effectIn": 13, "split": 13, "clip": 13,
     }
     for row in list(prior["boxes"]):
         box = row["box"]
@@ -117,10 +117,25 @@ def verify(candidate, expected):
             assert box.pop("presentation") == 1
             assert box.pop("jspainterfile") in files
             x, y, width, height = box.pop("presentation_rect")
-            assert 163 <= x < x + width <= (773 if spectre_dial else 669) and 0 <= y < y + height <= 169
+            left, right = (136, 746) if spectre_dial else (136, 642)
+            assert left <= x < x + width <= right and 0 <= y < y + height <= 169
+        if name in ("spectreView","oxfordView","decapView"):
+            attr = box["saved_attribute_attributes"]["valueof"]
+            assert product == {"spectreView":"Spectre","oxfordView":"Oxford Inflator","decapView":"Decapitator"}[name]
+            assert attr["parameter_invisible"] == 1 and not box["saved_object_attributes"]["parameter_mappable"]
+            assert attr["parameter_initial"] == box["restore"] == [0]
+            prior["boxes"].remove(row)
+            del prior["parameters"][box["id"]]
         if name == "trimOrigin":
             source = box["saved_attribute_attributes"]["valueof"]
             assert source["parameter_type"] == 0 and source["parameter_invisible"] == 3 and not source["parameter_visible_undoable"]
+            prior["boxes"].remove(row)
+            del prior["parameters"][box["id"]]
+        if name == "deltaListen":
+            attr = box["saved_attribute_attributes"]["valueof"]
+            assert box["maxclass"] == "live.text" and box["mode"] == 1
+            assert box["text"] == box["texton"] == "Δ"
+            assert attr["parameter_invisible"] == 2 and attr["parameter_initial"] == [0]
             prior["boxes"].remove(row)
             del prior["parameters"][box["id"]]
         if name == "maxLookup" or (name == "maxPlugin" and not is_native):
@@ -184,9 +199,15 @@ def verify(candidate, expected):
         assert 6 <= after["openrect"][3] - (ty + th) <= 12
         assert control["annotation"] == title["annotation"]
     assert left_title["presentation_rect"][1] == right_title["presentation_rect"][1]
-    assert left_title["jsarguments"] == ["Compensate output"]
-    assert right_title["jsarguments"] == ["Output compensation"]
-    assert value["jsarguments"] == ["0.0 dB"] and "parameter_enable" not in value
+    for title, text, dial in ((left_title, "Compensate", pre_rect), (right_title, "Compensation", post_rect),
+                              (value, "0.0 dB", post_rect)):
+        assert title["maxclass"] == "comment" and title["text"] == text
+        assert title["bgcolor"][3] == 0 and title["textjustification"] == 1
+        x, _, width, _ = title["presentation_rect"]
+        assert x + width / 2 == dial[0] + dial[2] / 2
+    assert right_title["textcolor"][3] == value["textcolor"][3] == 0.55
+    meter_x, _, meter_width, _ = boxes[names["outputMeter"]]["presentation_rect"]
+    assert boxes["deltaListen"]["presentation_rect"] == [meter_x + meter_width - 28, 9, 23, 15]
     lookup = boxes["maxLookup" if is_native else "maxPlugin"]
     assert lookup["text"].startswith("vst~ 2 2 @prefer VST3") and "@parameter_enable 1" in lookup["text"]
     if is_native:
@@ -203,7 +224,15 @@ def verify(candidate, expected):
     for stage in ("driveRamp", "wrapperOutput"):
         check_embedded_graph(boxes[stage]["patcher"])
     assert (("maxHostControl", 2), ("driveRamp", 2)) in edges
-    assert (("maxHostControl", 3), ("wrapperOutput", 4)) in edges
+    output_control = boxes["wrapperOutput"]["numinlets"] - 1
+    assert (("maxHostControl", 3), ("wrapperOutput", output_control)) in edges
+    assert output_control == 6
+    assert (("deltaListen", 0), ("deltaListenCtl", 0)) in edges
+    assert (("deltaListenCtl", 0), (names["ctrl"], 0)) in edges
+    assert (("maxHostControl", 1), ("deltaLatency", 0)) in edges
+    assert (("deltaLatency", 0), ("wrapperOutput", output_control)) in edges
+    for ch in (0, 1):
+        assert (("driveRamp", ch), ("wrapperOutput", 4 + ch)) in edges
     assert (("wrapperOutput", 2), (names["ctrl"], 0)) in edges
     for ch in (0,1):
         for edge in [((names["in"],ch),("wrapperOutput",ch)), ((names["in"],ch),("driveRamp",ch)),

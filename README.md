@@ -63,6 +63,7 @@ python3 tests/package.py dist/v2
 node tests/max-host/adapter.cjs
 node tests/decapitator.cjs
 node tests/oxford.cjs
+node tests/editor-state.cjs
 node tests/spectre.cjs "dist/v2/Spectre Wrapper V2.amxd"
 ```
 

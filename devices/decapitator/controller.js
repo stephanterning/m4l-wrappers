@@ -2,7 +2,7 @@ inlets = 1;
 outlets = 2;
 const patch = this.patcher;
 const pluginName = "Soundtoys Decapitator";
-const pointerControls = ["preDrive", "postOutput", "driveLink", "param1", "param3", "param4", "param5", "param6", "param10"];
+const pointerControls = ["preDrive", "postOutput", "driveLink", "deltaListen", "param1", "param3", "param4", "param5", "param6", "param10"];
 let phase = "cold", queue = null, key = "";
 const warningTask = new Task(flush, this);
 const loadTimeout = new Task(function () {
@@ -37,13 +37,9 @@ function plugstate(data) {
     if (phase === "ready" && storedState() !== String(data))
         patch.getnamed("bankState").message("symbol", String(data));
 }
-const saveSoon = new Task(function () {
-    if (phase === "ready") outlet(0, "snapshot");
-}, this);
-function queueSnapshot() {
-    saveSoon.cancel();
-    saveSoon.schedule(150);
-}
+function editorParameterName(i) { return parameters[i].name; }
+function toLive(i,v) { return denormalize(parameters[i],v); }
+function toPlugin(i,value) { return normalize(parameters[i],value); }
 const driveSlot = 1, punishSlot = 2, autoSlot = 7, trimSlot = 10;
 let recalling = false;
 function rememberTrimSource(index, value) {
@@ -68,13 +64,17 @@ function control(index, value) {
     values[index] = normalized;
     outlet(0, "param", index, values[index]);
     // On recall with AutoGain enabled, the vendor preset carries a manual trim.
-    if (index === trimSlot && values[autoSlot] >= 0.5) queueSnapshot();
+    if (index === trimSlot && values[autoSlot] >= 0.5) snapshotSoon();
     render();
 }
 function param(index, value) {
     const p = parameters[index];
-    if (phase === "ready" && p)
-        parameter(index).message(p.choices ? "int" : "float", denormalize(p, clamp01(value)));
+    if (phase === "ready" && p) {
+        const v=clamp01(value);
+        parameter(index).message(p.choices ? "int" : "float", denormalize(p,v));
+        pendingEditorValues.set(index,v);
+        snapshotSoon();
+    }
 }
 function edited(index, value) {
     const p = parameters[index];
@@ -83,19 +83,47 @@ function edited(index, value) {
     if (editorShowing && Math.abs(normalize(p, parameter(index).getvalueof()) - normalized) > 1e-6) {
         if (!recalling) rememberTrimSource(index, normalized);
         parameter(index).message("set", denormalize(p, normalized));
+        pendingEditorValues.set(index,normalized);
     }
     noteParameter(index, normalized);
     values[index] = normalized;
     render();
-    if (editorShowing) queueSnapshot();
+    if (editorShowing) snapshotSoon();
 }
-function initialized() {
-    for (const slot of [1, 3, 4, 5, 6, 10]) patch.bringtofront(parameter(slot));
+const expandedControls = [...pointerControls, "inputMeter", "outputMeter", "compensateOutputLabel",
+    "compensationLabel", "compensationReadout", "match0", "match1", "match2", "collapseButton"];
+let compactView = false;
+function applyView(compact) {
+    compactView = compact;
+    const width = compact ? 224 : 844;
+    for (const name of expandedControls) patch.getnamed(name).hidden = compact;
+    const face = panel(), overlay = patch.getnamed("warningOverlay");
+    face.setboxattr("presentation_rect", compact ? [0,0,width,169] : [136,0,506,169]);
+    if (!compact) for (const slot of [1,3,4,5,6,10]) patch.bringtofront(parameter(slot));
+    face.message("layoutmode",Number(compact));
+    overlay.setboxattr("presentation_rect",[0,0,width,169]);
+    overlay.message("compactview",Number(compact));
+    if (!compact) patch.bringtofront(patch.getnamed("collapseButton"));
+    patch.getnamed("init").message("setwidth",width);
+    if (!overlay.hidden) patch.bringtofront(overlay);
+}
+function decapLayout(value) {
+    const compact = Number(value) === 1;
+    if (compact === compactView) return;
+    patch.getnamed("decapView").message("int",Number(compact));
+    applyView(compact);
+}
+function initialized(){
+    applyView(Number(patch.getnamed("decapView").getvalueof()) === 1);
+    panel().message("driveLinkChanged",patch.getnamed("driveLink").getvalueof());
+    panel().message("pretrim",patch.getnamed("preDrive").getvalueof());
+    panel().message("posttrim",patch.getnamed("postOutput").getvalueof());
     syncGains();
     watchTransport();
     if (phase === "cold") { render(); load(); }
 }
 function load() {
+    resetAudition();
     clear();
     status("loading");
     loadTimeout.schedule(15000);
@@ -136,7 +164,7 @@ function action() {
 function cleanup() {
     cancelRetry();
     if (transportObserver) { transportObserver.property = ""; transportObserver = null; }
-    saveSoon.cancel();
+    resetEditorCapture();
     loadTimeout.cancel();
     clear();
 }

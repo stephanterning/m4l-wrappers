@@ -1,11 +1,14 @@
-const pointerControls = ["preDrive", "postOutput", "driveLink", "input", "amount", "curve", "output", "effectIn", "split", "clip", "editorButton"];
+const pointerControls = ["preDrive", "postOutput", "driveLink", "deltaListen", "input", "amount", "curve", "output", "effectIn", "split", "clip", "editorButton"];
 const pluginName = "Sonnox Oxford Inflator";
 inlets=1;outlets=2;
 const patch=this.patcher,names=["input","amount","curve","output","effectIn","split","clip","hostBypass"];
 const low=[-6,0,-50,-12,0,0,0,0],high=[12,100,50,0,1,1,1,1];
 let phase="cold",queue=null,key="";
-const snapshotTask=new Task(function(){if(phase==="ready")outlet(0,"snapshot");},this);
-function snapshotSoon(){snapshotTask.cancel();snapshotTask.schedule(375);}
+// Live exposes the short names for the two gain faders.
+const liveNames=["Input","Effect","Curve","Output","Effect In","Band Split","Clip 0 dB","VST3 Bypass"];
+function editorParameterName(i){return liveNames[i];}
+function toPlugin(i,value){return (value-low[i])/(high[i]-low[i]);}
+function toLive(i,v){return low[i]+Math.max(0,Math.min(1,v))*(high[i]-low[i]);}
 // Retain the existing storage key so older Live sets can restore VST3 state.
 function storedState(){
     const data=patch.getnamed("bankState").getvalueof();
@@ -36,15 +39,48 @@ function edited(i,v){
     if(phase!=="ready"||i<0||i>=8)return;
     let value=low[i]+Math.max(0,Math.min(1,v))*(high[i]-low[i]);value=Math.round(value*(i<4?100000:1))/(i<4?100000:1);
     const dial=patch.getnamed(names[i]);
-    if(editorShowing && Math.abs(Number(dial.getvalueof())-value)>(high[i]-low[i])*1e-6)dial.message("set",value);
+    if(editorShowing && Math.abs(Number(dial.getvalueof())-value)>(high[i]-low[i])*1e-6){
+        dial.message("set",value);
+        pendingEditorValues.set(i,v);
+    }
     noteParameter(i,v);update(i,value);if(editorShowing)snapshotSoon();
 }
-function initialized(){syncGains();watchTransport();if(phase==="cold")load();else if(phase==="ready")synced();}
+const expandedControls = [...pointerControls, "inputMeter", "outputMeter", "compensateOutputLabel",
+    "compensationLabel", "compensationReadout", "match0", "match1", "match2", "collapseButton"];
+let compactView = false;
+function applyView(compact) {
+    compactView = compact;
+    const width = compact ? 224 : 656;
+    for (const name of expandedControls) patch.getnamed(name).hidden = compact;
+    const face = panel(), overlay = patch.getnamed("warningOverlay");
+    face.setboxattr("presentation_rect", compact ? [0,0,width,169] : [136,0,318,169]);
+    face.ignoreclick = compact ? 0 : 1;
+    face.message("layoutmode",Number(compact));
+    overlay.setboxattr("presentation_rect",[0,0,width,169]);
+    overlay.message("compactview",Number(compact));
+    if (!compact) patch.bringtofront(patch.getnamed("collapseButton"));
+    patch.getnamed("init").message("setwidth",width);
+    if (!overlay.hidden) patch.bringtofront(overlay);
+}
+function oxfordLayout(value) {
+    const compact = Number(value) === 1;
+    if (compact === compactView) return;
+    patch.getnamed("oxfordView").message("int",Number(compact));
+    applyView(compact);
+}
+function initialized(){
+    applyView(Number(patch.getnamed("oxfordView").getvalueof()) === 1);
+    panel().message("driveLinkChanged",patch.getnamed("driveLink").getvalueof());
+    panel().message("pretrim",patch.getnamed("preDrive").getvalueof());
+    panel().message("posttrim",patch.getnamed("postOutput").getvalueof());
+    syncGains();watchTransport();if(phase==="cold")load();else if(phase==="ready")synced();
+}
 function load(){
+    resetAudition();
     clear();status("loading");loadTimeout.schedule(15000);
     loadSavedPlugin();
 }
 var pluginEditorMessage = "open";
 function action(){if(isLoadFailure(phase))retry();else if(phase==="ready")outlet(0,pluginEditorMessage);}
-function cleanup(){cancelRetry();if(transportObserver){transportObserver.property="";transportObserver=null;}snapshotTask.cancel();loadTimeout.cancel();clear();}
+function cleanup(){cancelRetry();if(transportObserver){transportObserver.property="";transportObserver=null;}resetEditorCapture();loadTimeout.cancel();clear();}
 

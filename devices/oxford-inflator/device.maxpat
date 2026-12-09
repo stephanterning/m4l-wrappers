@@ -12,13 +12,13 @@
     "rect": [
       134.0,
       164.0,
-      710.0,
+      656.0,
       169.0
     ],
     "openrect": [
       0.0,
       0.0,
-      710.0,
+      656.0,
       169.0
     ],
     "openrectmode": 0,
@@ -30,11 +30,98 @@
       8.0
     ],
     "boxanimatetime": 500,
-    "devicewidth": 710.0,
+    "devicewidth": 656.0,
     "description": "Sonnox Oxford Inflator VST3 · stereo",
     "digest": "Oxford Inflator",
     "tags": "VST3 Sonnox",
     "boxes": [
+      {
+        "box": {
+          "id": "deltaListen",
+          "varname": "deltaListen",
+          "maxclass": "live.text",
+          "numinlets": 1,
+          "numoutlets": 2,
+          "outlettype": [
+            "",
+            ""
+          ],
+          "parameter_enable": 1,
+          "appearance": 0,
+          "mode": 1,
+          "fontsize": 11.0,
+          "activebgoncolor": [
+            0.278431,
+            0.411765,
+            0.694118,
+            1.0
+          ],
+          "activetextoncolor": [
+            0.094118,
+            0.129412,
+            0.2,
+            1.0
+          ],
+          "text": "Δ",
+          "texton": "Δ",
+          "patching_rect": [
+            145.0,
+            660.0,
+            23.0,
+            15.0
+          ],
+          "presentation": 1,
+          "presentation_rect": [
+            627,
+            9,
+            23,
+            15
+          ],
+          "saved_attribute_attributes": {
+            "activebgoncolor": {
+              "expression": ""
+            },
+            "activetextoncolor": {
+              "expression": ""
+            },
+            "valueof": {
+              "parameter_enum": [
+                "Off",
+                "On"
+              ],
+              "parameter_initial": [
+                0
+              ],
+              "parameter_initial_enable": 1,
+              "parameter_invisible": 2,
+              "parameter_longname": "Delta Listen",
+              "parameter_mmax": 1,
+              "parameter_shortname": "Delta Listen",
+              "parameter_type": 2
+            }
+          },
+          "annotation": "Auditions the difference between Spectre’s input and output. Post Gain controls audition level.",
+          "annotation_name": "Delta Listen"
+        }
+      },
+      {
+        "box": {
+          "id": "deltaListenCtl",
+          "maxclass": "newobj",
+          "numinlets": 1,
+          "numoutlets": 1,
+          "outlettype": [
+            ""
+          ],
+          "patching_rect": [
+            145.0,
+            687.0,
+            106.0,
+            20.0
+          ],
+          "text": "prepend audition"
+        }
+      },
       {
         "box": {
           "id": "warning-overlay",
@@ -47,14 +134,15 @@
             ""
           ],
           "jsarguments": [
-            0.19523809523809524,
-            0.5047619047619047
+            0.2073170731707317,
+            0.4847560975609756,
+            1
           ],
           "presentation": 1,
           "presentation_rect": [
             0,
             0,
-            710.0,
+            656,
             169.0
           ],
           "patching_rect": [
@@ -88,7 +176,7 @@
           ],
           "presentation": 1,
           "presentation_rect": [
-            163.0,
+            136.0,
             0.0,
             318.0,
             169.0
@@ -117,7 +205,7 @@
           ],
           "presentation": 1,
           "presentation_rect": [
-            168.0,
+            141.0,
             29.0,
             54.0,
             132.0
@@ -200,7 +288,7 @@
           ],
           "presentation": 1,
           "presentation_rect": [
-            230.0,
+            203.0,
             29.0,
             54.0,
             132.0
@@ -282,7 +370,7 @@
           ],
           "presentation": 1,
           "presentation_rect": [
-            358.0,
+            331.0,
             29.0,
             54.0,
             132.0
@@ -365,7 +453,7 @@
           ],
           "presentation": 1,
           "presentation_rect": [
-            422.0,
+            395.0,
             29.0,
             54.0,
             132.0
@@ -453,7 +541,7 @@
           ],
           "presentation": 1,
           "presentation_rect": [
-            292.0,
+            265.0,
             130.0,
             58.0,
             26.0
@@ -529,7 +617,7 @@
           ],
           "presentation": 1,
           "presentation_rect": [
-            292.0,
+            265.0,
             98.0,
             58.0,
             26.0
@@ -605,7 +693,7 @@
           ],
           "presentation": 1,
           "presentation_rect": [
-            292.0,
+            265.0,
             66.0,
             58.0,
             26.0
@@ -734,7 +822,7 @@
           ],
           "presentation": 1,
           "presentation_rect": [
-            165.0,
+            138.0,
             2.0,
             314.0,
             23.0
@@ -869,7 +957,7 @@
           ],
           "presentation": 1,
           "presentation_rect": [
-            79.0,
+            65.5,
             51.0,
             62.0,
             63.0
@@ -933,7 +1021,7 @@
           ],
           "presentation": 1,
           "presentation_rect": [
-            504.0,
+            463.5,
             51.0,
             62.0,
             63.0
@@ -998,7 +1086,7 @@
           ],
           "presentation": 1,
           "presentation_rect": [
-            102.0,
+            88.5,
             128.0,
             16.0,
             15.0
@@ -1031,7 +1119,7 @@
         "box": {
           "id": "compensateOutputLabel",
           "varname": "compensateOutputLabel",
-          "maxclass": "jsui",
+          "maxclass": "comment",
           "numinlets": 1,
           "numoutlets": 0,
           "patching_rect": [
@@ -1042,17 +1130,28 @@
           ],
           "presentation": 1,
           "presentation_rect": [
-            57.0,
+            60.5,
             145.0,
-            106.0,
+            72,
             16.0
           ],
           "annotation": "Offsets Pre Gain after the plug-in. For example, +6 dB of Pre Gain adds −6 dB after the plug-in. Post Gain stays independently adjustable.",
           "annotation_name": "Compensate output",
-          "outlettype": [],
-          "filename": "wrapper-compensation-label.js",
-          "jsarguments": [
-            "Compensate output"
+          "text": "Compensate",
+          "fontname": "Arial",
+          "fontsize": 9.0,
+          "textjustification": 1,
+          "textcolor": [
+            0.82,
+            0.82,
+            0.82,
+            1.0
+          ],
+          "bgcolor": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
           ]
         }
       },
@@ -1060,7 +1159,7 @@
         "box": {
           "id": "compensationLabel",
           "varname": "compensationLabel",
-          "maxclass": "jsui",
+          "maxclass": "comment",
           "numinlets": 1,
           "numoutlets": 0,
           "patching_rect": [
@@ -1071,17 +1170,28 @@
           ],
           "presentation": 1,
           "presentation_rect": [
-            482.0,
+            458.5,
             145.0,
-            106.0,
+            72,
             16.0
           ],
           "annotation": "Shows how much gain the compensation adds after the plug-in, in addition to Post Gain. It is the opposite of Pre Gain when enabled and 0 dB when disabled.",
           "annotation_name": "Output compensation",
-          "outlettype": [],
-          "filename": "wrapper-compensation-label.js",
-          "jsarguments": [
-            "Output compensation"
+          "text": "Compensation",
+          "fontname": "Arial",
+          "fontsize": 9.0,
+          "textjustification": 1,
+          "textcolor": [
+            0.82,
+            0.82,
+            0.82,
+            0.55
+          ],
+          "bgcolor": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
           ]
         }
       },
@@ -1089,7 +1199,7 @@
         "box": {
           "id": "compensationReadout",
           "varname": "compensationReadout",
-          "maxclass": "jsui",
+          "maxclass": "comment",
           "numinlets": 1,
           "numoutlets": 0,
           "patching_rect": [
@@ -1100,17 +1210,28 @@
           ],
           "presentation": 1,
           "presentation_rect": [
-            482.0,
+            458.5,
             128.0,
-            106.0,
+            72,
             16.0
           ],
           "annotation": "Shows how much gain the compensation adds after the plug-in, in addition to Post Gain. It is the opposite of Pre Gain when enabled and 0 dB when disabled.",
           "annotation_name": "Output compensation",
-          "outlettype": [],
-          "filename": "wrapper-compensation-label.js",
-          "jsarguments": [
-            "0.0 dB"
+          "text": "0.0 dB",
+          "fontname": "Arial",
+          "fontsize": 9.0,
+          "textjustification": 1,
+          "textcolor": [
+            0.82,
+            0.82,
+            0.82,
+            0.55
+          ],
+          "bgcolor": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
           ]
         }
       },
@@ -1189,7 +1310,7 @@
           ],
           "presentation": 1,
           "presentation_rect": [
-            589.0,
+            535.0,
             0.0,
             120.0,
             169.0
@@ -1221,7 +1342,7 @@
           ],
           "presentation": 1,
           "presentation_rect": [
-            650.0,
+            609.5,
             43.0,
             54.0,
             20.0
@@ -1274,7 +1395,7 @@
           ],
           "presentation": 1,
           "presentation_rect": [
-            650.0,
+            609.5,
             85.0,
             54.0,
             20.0
@@ -1327,7 +1448,7 @@
           ],
           "presentation": 1,
           "presentation_rect": [
-            650.0,
+            609.5,
             127.0,
             54.0,
             20.0
@@ -1589,7 +1710,7 @@
             22
           ],
           "text": "p postGainAndMeter",
-          "numinlets": 5,
+          "numinlets": 7,
           "numoutlets": 3
         }
       },
@@ -1607,9 +1728,239 @@
           "numinlets": 3,
           "numoutlets": 4
         }
+      },
+      {
+        "box": {
+          "id": "bankTurn",
+          "varname": "bankTurn",
+          "maxclass": "newobj",
+          "text": "deferlow",
+          "numinlets": 1,
+          "numoutlets": 1,
+          "outlettype": [
+            ""
+          ],
+          "patching_rect": [
+            30,
+            1500,
+            65,
+            21
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "hostTurn",
+          "varname": "hostTurn",
+          "maxclass": "newobj",
+          "text": "deferlow",
+          "numinlets": 1,
+          "numoutlets": 1,
+          "outlettype": [
+            ""
+          ],
+          "patching_rect": [
+            30,
+            1470,
+            65,
+            21
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "ox-collapse",
+          "varname": "collapseButton",
+          "maxclass": "textbutton",
+          "numinlets": 1,
+          "numoutlets": 3,
+          "outlettype": [
+            "",
+            "",
+            "int"
+          ],
+          "mode": 0,
+          "text": "Collapse",
+          "texton": "Collapse",
+          "fontsize": 9.0,
+          "presentation": 1,
+          "presentation_rect": [
+            67,
+            8,
+            59,
+            15
+          ],
+          "patching_rect": [
+            67,
+            8,
+            59,
+            15
+          ],
+          "annotation": "Show the compact Oxford Inflator overview.",
+          "annotation_name": "Collapse",
+          "fontname": "Arial",
+          "rounded": 3.0,
+          "textcolor": [
+            0.86,
+            0.89,
+            0.89,
+            1
+          ],
+          "bgcolor": [
+            0.24,
+            0.26,
+            0.26,
+            1
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "ox-collapse-msg",
+          "maxclass": "message",
+          "text": "oxfordLayout 1",
+          "numinlets": 2,
+          "numoutlets": 1,
+          "outlettype": [
+            ""
+          ],
+          "patching_rect": [
+            100,
+            340,
+            60,
+            20
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "ox-pretrim",
+          "maxclass": "newobj",
+          "text": "prepend pretrim",
+          "numinlets": 1,
+          "numoutlets": 1,
+          "outlettype": [
+            ""
+          ],
+          "patching_rect": [
+            80,
+            375,
+            110,
+            20
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "ox-posttrim",
+          "maxclass": "newobj",
+          "text": "prepend posttrim",
+          "numinlets": 1,
+          "numoutlets": 1,
+          "outlettype": [
+            ""
+          ],
+          "patching_rect": [
+            80,
+            400,
+            110,
+            20
+          ]
+        }
+      },
+      {
+        "box": {
+          "id": "ox-view-state",
+          "varname": "oxfordView",
+          "maxclass": "newobj",
+          "text": "pattr oxfordView @parameter_enable 1 @thru 0",
+          "numinlets": 1,
+          "numoutlets": 3,
+          "outlettype": [
+            "",
+            "",
+            ""
+          ],
+          "patching_rect": [
+            400,
+            690,
+            260,
+            20
+          ],
+          "restore": [
+            0
+          ],
+          "saved_object_attributes": {
+            "parameter_enable": 1,
+            "parameter_mappable": 0
+          },
+          "saved_attribute_attributes": {
+            "valueof": {
+              "parameter_type": 1,
+              "parameter_mmin": 0,
+              "parameter_mmax": 1,
+              "parameter_initial_enable": 1,
+              "parameter_initial": [
+                0
+              ],
+              "parameter_invisible": 1,
+              "parameter_modmode": 0,
+              "parameter_longname": "Oxford compact view",
+              "parameter_shortname": "Compact view"
+            }
+          }
+        }
       }
     ],
     "lines": [
+      {
+        "patchline": {
+          "source": [
+            "deltaListen",
+            0
+          ],
+          "destination": [
+            "deltaListenCtl",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "deltaListenCtl",
+            0
+          ],
+          "destination": [
+            "ox-ctrl",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "driveRamp",
+            0
+          ],
+          "destination": [
+            "wrapperOutput",
+            4
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "driveRamp",
+            1
+          ],
+          "destination": [
+            "wrapperOutput",
+            5
+          ]
+        }
+      },
       {
         "patchline": {
           "destination": [
@@ -2292,7 +2643,7 @@
           ],
           "destination": [
             "wrapperOutput",
-            4
+            6
           ]
         }
       },
@@ -2331,9 +2682,134 @@
             0
           ]
         }
+      },
+      {
+        "patchline": {
+          "source": [
+            "bankTurn",
+            0
+          ],
+          "destination": [
+            "ox-ctrl",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "hostTurn",
+            0
+          ],
+          "destination": [
+            "maxHostControl",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "ox-collapse",
+            0
+          ],
+          "destination": [
+            "ox-collapse-msg",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "ox-collapse-msg",
+            0
+          ],
+          "destination": [
+            "ox-ctrl",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "ox-preDrive",
+            0
+          ],
+          "destination": [
+            "ox-pretrim",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "ox-pretrim",
+            0
+          ],
+          "destination": [
+            "ox-face",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "ox-postOutput",
+            0
+          ],
+          "destination": [
+            "ox-posttrim",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "ox-posttrim",
+            0
+          ],
+          "destination": [
+            "ox-face",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "ox-face",
+            0
+          ],
+          "destination": [
+            "ox-ctrl",
+            0
+          ]
+        }
+      },
+      {
+        "patchline": {
+          "source": [
+            "ox-driveLinkCtl",
+            0
+          ],
+          "destination": [
+            "ox-face",
+            0
+          ]
+        }
       }
     ],
     "parameters": {
+      "deltaListen": [
+        "Delta Listen",
+        "Delta Listen",
+        0
+      ],
       "obj-10": [
         "Effect",
         "Effect",
@@ -2420,7 +2896,12 @@
           ]
         }
       },
-      "inherited_shortname": 1
+      "inherited_shortname": 1,
+      "ox-view-state": [
+        "Oxford compact view",
+        "Compact view",
+        0
+      ]
     },
     "latency": 0,
     "is_mpe": 0,

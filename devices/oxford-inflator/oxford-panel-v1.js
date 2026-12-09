@@ -1,4 +1,4 @@
-autowatch=0;inlets=1;outlets=0;
+autowatch=0;inlets=1;outlets=1;
 mgraphics.init();mgraphics.relative_coords=0;mgraphics.autofill=0;
 var skin=null; // The builder can embed a locally supplied Oxford skin.
 var vals=[0,0,0,0,1,0,1,0], state="cold";
@@ -74,4 +74,69 @@ function paintFace(g){
     button(g,158,132,"EFFECT IN",vals[4],[.29,.80,.53]);
 
 }
-function paint(){var g=mgraphics;g.save();var size=g.size;g.scale(size[0]/W,size[1]/H);paintFace(g);g.restore();}
+var compact=false, preDb=0, postDb=0, compactW=224, headerH=24, footerY=145;
+function layoutmode(v){compact=Number(v)===1;mgraphics.redraw();}
+var compensateOn=false;
+function driveLinkChanged(v){compensateOn=Number(v)!==0;if(compact)mgraphics.redraw();}
+function pretrim(v){preDb=Number(v);if(compact)mgraphics.redraw();}
+function posttrim(v){postDb=Number(v);if(compact)mgraphics.redraw();}
+function dbText(v){return (v>=0.05?"+":"")+(Math.abs(v)<0.05?0:v).toFixed(1)+" dB";}
+function positionMark(g,cx,n){
+    var top=68,span=40,x=cx-1;
+    for(var k=0;k<5;k++)rect(g,x,top+k*span/4,k%2?6:12,1,[.15,.22,.33,.52]);
+    var y=top+.5+(1-Math.max(0,Math.min(1,n)))*span;
+    col(g,[.14,.22,.33]);g.move_to(x-9,y-4);g.line_to(x-2,y);g.line_to(x-9,y+4);g.close_path();g.fill();
+}
+function indicator(g,x,w,label,on,tint){
+    rr(g,x,122,w,16,2,[.38,.44,.53]);
+    rr(g,x+1,123,w-2,14,1,on?tint:[.76,.80,.87]);
+    col(g,on?ink:[.38,.44,.53]);g.ellipse(x+4,127,5,5);
+    if(on)g.fill();else{g.set_line_width(1);g.stroke();}
+    txt(g,label,x+(w+8)/2,133,8.7,ink,1,true);
+}
+function paintCompact(g){
+    rect(g,0,0,compactW,H,dark);
+    gradientRect(g,1,1,222,22,[.57,.66,.81],[.49,.58,.75],true);
+    txt(g,"Oxford Inflator",112,17.2,15,pale,1,true);
+    var titles=["INPUT","EFFECT","CURVE","OUTPUT"],lo=[-6,0,-50,-12],hi=[12,100,50,0];
+    for(var i=0;i<4;i++){
+        var x=i*56,cx=x+28,v=vals[i],left=i===0,right=i===3;
+        var a=left?[.58,.67,.80]:right?[.51,.60,.76]:[.75,.79,.89];
+        var b=left?[.52,.61,.76]:right?[.44,.53,.69]:[.68,.73,.85];
+        gradientRect(g,x+1,headerH,55,92,a,b,false);
+        txt(g,titles[i],cx,37,10,ink,1,true);
+        rr(g,x+3,41,50,17,2,dark);rr(g,x+4,42,48,15,1,[.20,.25,.32]);
+        txt(g,left||right?dbText(v):i===1?Math.round(v)+" %":String(Math.round(v)),cx,53.8,11,[.97,.91,.51],1,true);
+        positionMark(g,cx,(v-lo[i])/(hi[i]-lo[i]));
+    }
+    rect(g,1,116,222,29,[.65,.70,.81]);
+    indicator(g,5,66,"CLIP 0 dB",vals[6],[.91,.63,.66]);
+    indicator(g,75,74,"BAND SPLIT",vals[5],[.91,.85,.58]);
+    indicator(g,153,66,"EFFECT IN",vals[4],[.61,.85,.69]);
+    var neutral=[.28,.29,.30],fg=[.89,.91,.91];
+    rect(g,0,footerY,compactW,H-footerY,neutral);
+    rr(g,5,148,54,18,3,[.52,.55,.56]);rr(g,6,149,52,16,2,neutral);
+    txt(g,"Expand",32,161,10,fg,1,true);
+    const prefix="Pre Gain "+dbText(preDb)+"   Post Gain ";
+    const value=dbText(postDb-(compensateOn?preDb:0));
+    g.select_font_face("Arial","normal","normal");g.set_font_size(10);
+    const size=Math.min(10,1540/(g.text_measure(prefix)[0]+g.text_measure(value)[0]));
+    g.set_font_size(size);
+    const valueX=218-g.text_measure(value)[0];
+    txt(g,prefix,valueX,161,size,fg,2,false);
+    txt(g,value,valueX,161,size,compensateOn?[1,159/255,64/255]:fg,0,false);
+}
+function paint(){
+    var g=mgraphics,size=g.size;
+    g.save();g.scale(size[0]/(compact?compactW:W),size[1]/H);
+    if(compact)paintCompact(g);else paintFace(g);
+    g.restore();
+}
+function onclick(x,y,but,cmd,shift,caps,alt,ctrl){
+    if(!compact || state!=="ready" || ctrl || but!==1)return;
+    var size=mgraphics.size;
+    x=x*compactW/size[0];y=y*H/size[1];
+    if(y<headerH && x>=58 && x<=166)outlet(0,"action");
+    else if(y<footerY || (x>=5 && x<=59 && y>=148 && y<=166))outlet(0,"oxfordLayout",0);
+}
+onclick.local=1;

@@ -41,7 +41,8 @@ const objects = new Map();
 for(const [key,b] of Object.entries(boxes)) {
     values[key]=b.saved_attribute_attributes?.valueof?.parameter_initial?.[0]??0;
     objects.set(key,{
-        getvalueof:()=>values[key],message:(msg,...args)=>{
+        getvalueof:()=>values[key],setboxattr(attr,value){this[attr]=Array.from(value)},message:(msg,...args)=>{
+            if(key==='init'){ ui.push([key,msg,...args]);return;}
             if(key==='face'||key.endsWith('Meter')) {ui.push([key,msg,...args]);return;}
             if(msg==='set'||msg==='int'||msg==='float') values[key]=args[0];
             if((msg==='int'||msg==='float')&&/^param\d+$/.test(key)) ctx.control(Number(key.slice(5)),args[0]);
@@ -77,6 +78,20 @@ ctx.load();
 assert.deepEqual(commands.at(-1),['load','AQI=']);
 values.bankState=['none'];
 ctx.initialized();ctx.ready();
+if(boxes.spectreView){
+    assert.deepEqual(boxes.spectreView.restore,[0]);
+    assert.equal(values.spectreView,0);
+    assert.deepEqual(ui.filter(m=>m[1]==='setwidth'),[['init','setwidth',948]]);
+    ctx.spectreLayout(1);
+    assert.equal(values.spectreView,1);
+    assert.deepEqual(objects.get('face').presentation_rect,[0,0,224,169]);
+    assert.deepEqual(ui.filter(m=>m[1]==='setwidth').at(-1),['init','setwidth',224]);
+    ctx.expand();
+    assert.equal(values.spectreView,0);
+    assert.deepEqual(objects.get('face').presentation_rect,[136,0,610,169]);
+    assert.equal(objects.get('collapseButton').hidden,false);
+    assert.deepEqual(ui.filter(m=>m[1]==='setwidth').at(-1),['init','setwidth',948]);
+}
 // The same label position maps to different persistent parameters on each inspector page.
 const inspector = vm.createContext({mgraphics:{init(){},redraw(){}},
     outlet:(_, selector, base)=>ctx[selector](base)});
@@ -93,6 +108,19 @@ for (const [global, band, expected] of [[false,2,12],[false,0,0],[true,0,30],[fa
 }
 inspector.status("editor");
 for (const index of [24,25,26]) assert.equal(objects.get("param"+index).hidden,true);
+if(boxes.spectreView){
+    const events=[];
+    const face=vm.createContext({mgraphics:{size:[224,169],init(){},redraw(){}},outlet:(_,s,...a)=>events.push([s,...a])});
+    vm.runInContext(entries.get(boxes.face.filename).toString(),face);
+    face.status("ready");face.layoutmode(1);events.length=0;
+    for(const [x,y] of [[15,14],[130,15],[112,80],[28,157],[180,157]])face.onclick(x,y,1);
+    assert.deepEqual(events,[["action"],["expand"],["expand"],["expand"]]);
+    assert.ok(Math.abs((face.plot.right-face.plot.left)/(face.plot.bottom-face.plot.top)-385/104)<1e-10);
+    face.param(7,.5);face.ondrag(100,50,1);face.layoutmode(0);
+    assert.equal(face.values[7],.5);
+    ctx.spectreLayout(1);ctx.initialized();assert.equal(objects.get("preDrive").hidden,true);
+    ctx.expand();ctx.initialized();assert.equal(objects.get("preDrive").hidden,false);
+}
 const initial=commands.filter(c=>c[0]==='param').slice(-39);
 assert.equal(initial.length,39);
 assert.deepEqual(initial[34],['param',34,.5]);assert.deepEqual(initial[35],['param',35,1]);
@@ -106,12 +134,51 @@ for(let i=0;i<39;i++) {
 }
 objects.get("postOutput").message("float",-12);ctx.driveLinkChanged(1);ctx.drive(24);ctx.drive(6);
 assert.equal(values.postOutput,-12);
+assert.equal(values.compensationReadout, '-6.0 dB');
 assert.deepEqual(commands.at(-1),["output",-18]);
 ctx.setPlaying(true);
 ctx.levels(1,1,1,-13,-8,-1,-12.95,-8.1,-.75,vm.runInContext('matchRevision',ctx));
 assert.deepEqual(ui.at(-1),['outputMeter','available',0,0,1]);
 ctx.gainmatch(2);assert.equal(values.postOutput,-12.25);assert.deepEqual(commands.at(-1),['metering',5]);
 ctx.latency(64);assert.equal(latency,64);
+const auditionMessages = [];
+const host = vm.createContext({Task, outlet:(index,...message)=>auditionMessages.push([index,...message])});
+vm.runInContext(boxes.maxHostControl.code, host);
+vm.runInContext('phase = "ready"; mapping[38] = 39; inverse[39] = 38;', host);
+host.param(38, 1);
+assert.ok(auditionMessages.some(e => e[0] === 3 && e[1] === 'deltaBypass' && e[2] === 1));
+host.parameterChanged(39, 0);
+assert.ok(auditionMessages.some(e => e[0] === 3 && e[1] === 'deltaBypass' && e[2] === 0));
+const clickAudition = value => {
+    const beforeClick = commands.length;
+    ctx.audition(value);
+    const command = commands.slice(beforeClick).find(([selector])=>selector === 'audition');
+    if (command) host.audition(command[1]);
+};
+const offerMatch = () => ctx.levels(vm.runInContext('epoch',ctx),1,1,-18,-18,-18,-12,-12,-12,
+    vm.runInContext('matchRevision',ctx));
+const matchAvailability = () => ui.findLast(([name, message]) => name === 'outputMeter' && message === 'available');
+offerMatch();
+assert.deepEqual(matchAvailability(), ['outputMeter', 'available', 1, 1, 1]);
+clickAudition(1);
+assert.deepEqual(auditionMessages.at(-1), [3, 'audition', 1]);
+offerMatch();
+assert.deepEqual(matchAvailability(), ['outputMeter', 'available', 0, 0, 0]);
+const trimWhileAuditioning = values.postOutput;
+ctx.gainmatch(0);
+assert.equal(values.postOutput, trimWhileAuditioning);
+clickAudition(0);
+assert.deepEqual(auditionMessages.at(-1), [3, 'audition', 0]);
+offerMatch();
+assert.deepEqual(matchAvailability(), ['outputMeter', 'available', 1, 1, 1]);
+clickAudition(1);
+const beforeReload = commands.length;
+ctx.load();
+assert.deepEqual(commands.slice(beforeReload).find(([selector])=>selector === 'audition'), ['audition', 0]);
+assert.equal(values.deltaListen, 0);
+const messagesBeforeLoadingClick = commands.length;
+ctx.audition(1);
+assert.equal(commands.length, messagesBeforeLoadingClick);
 console.log('Frozen archive, portable DSP, outer panel, all 39 parameter round trips, menu, independent Post Gain and output compensation, Gain Match threshold/reset and latency notification passed.');
 // Exercise the same warning queue used by multiple devices in one Live Set.
 class Dictionary {
@@ -218,3 +285,32 @@ if (boxes.maxPlugin) {
     assert.equal(overlay.ignoreclick, true);
 }
 console.log('Track-named English missing warning, Retry reload, and restored state routing passed.');
+
+// Simulate Max accepting a GUI edit while Live's copy still holds the old
+// parameter values. Saving must not need a scheduler tick or an editor close.
+if(boxes.bankTurn){
+    const live=[0,0],auto=[0,0],writes=[];
+    class ParamAPI {
+        constructor(_,path){this.id=path==="this_device"?1:Number(path.split(" ")[1]);}
+        get(name){
+            if(name==="parameters")return ["id",101,"id",102];
+            const i=this.id-101;
+            if(name==="name")return ["Band 3 Gain","Band 4 Gain"][i];
+            if(name==="value")return live[i];
+            if(name==="automation_state")return auto[i];
+        }
+        set(name,v){assert.equal(name,"value");live[this.id-101]=v;writes.push(this.id);}
+    }
+    const turns=[];
+    const local=vm.createContext({patcher:{...patcher,getnamed:n=>n==="bankTurn"?{message:m=>turns.push(m)}:patcher.getnamed(n)},
+        Task,LiveAPI:ParamAPI,outlet:(n,...args)=>commands.push(args)});
+    vm.runInContext(boxes.ctrl.code,local);
+    vm.runInContext('phase="ready";editorShowing=true',local);
+    values.param13=0;values.param19=0;auto[1]=1;
+    local.edited(13,.3);local.edited(13,.5);local.edited(19,.2);
+    assert.deepEqual(turns,["captureEditedBank"]);
+    local[turns.shift()]();
+    assert.deepEqual(writes,[101]);assert.equal(live[0],6);
+    assert.deepEqual(commands.at(-1),["snapshot"]);
+    console.log("Vendor editor changes reach Live's saved value and preset without advancing audio time.");
+}

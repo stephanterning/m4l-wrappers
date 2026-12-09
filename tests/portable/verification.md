@@ -175,3 +175,64 @@ The package and controller checks cover archives for all three products, 39 Spec
 - **Gain Match after a vendor edit.** While the transport ran, we edited Drive in Soundtoys (6.0 to 9.5) and reduced the vendor output by 6 dB separately in Sonnox and Wavesfactory. A test hook closed each editor through the wrapper and invoked the three normal match handlers immediately after its close notification. All three handlers left Post Gain alone. A fresh window then enabled the three metrics. With Oxford and Spectre the preset wrapper Post was −6 dB. All three fresh metrics measured the resulting 12 dB difference and LUFS Gain Match set Post to +6 dB. With Decapitator the fresh LUFS difference was −17.1495 dB and Gain Match set Post to −17.15 dB.
 - **Oxford switch names.** On a fresh insert, the old live.text switches returned val1/val2 through Live's device parameter API even with Off/On in the archive. Replacing them with live.toggle kept the existing painted buttons and parameter names. A fresh insert of the rebuilt device returned Off/On for both endpoints of Band Split, Clip 0 dB and Effect In. This verifies the Live parameter strings available to controllers. A physical controller display was not connected for this check.
 - **Decapitator lookup footprint.** In the standalone Max bundled with Live, five unconnected lookup hosts were created empty, with DSP off. After 75 seconds for startup to settle, Max loaded Decapitator by name into one additional host every 8.5 seconds and disabled that host. The resident process size at zero through five loaded lookups was 274.7, 350.1, 371.1, 392.5, 413.9 and 435.3 MiB. Each additional lookup after the first cost about 21 MiB. The process used about 1.5% of one CPU core before loading and 2.7% with five disabled lookups in this short run. The first-load figure includes shared plugin initialization. The audio-thread benchmark above measures active processing separately.
+
+### Spectre 2.0-b3 compact view
+
+On 9 December 2026, Live 12.4.16 on macOS loaded the frozen Spectre test device. A fresh instance opened at 224 px. Expand and a click on the graph opened the 948 px editor. Collapse above Pre Gain returned to the overview. Clicking the compact logo opened the Spectre VST3 window. A saved copy reopened in the expanded view.
+
+The audio comparison used Spectre 1.5.6 at 96 kHz, with a 64-sample measurement vector and a 256-sample hardware buffer. The timing probes bracketed either the direct VST3 or the wrapper on the same track. The table gives the median of three runs in microseconds per vector, including probe overhead. The audio comparison preceded the final change to the Collapse button. The signal path was unchanged.
+
+| Quality | Direct VST3 (µs) | Wrapper (µs) | Reported latency, both (samples) |
+| --- | ---: | ---: | ---: |
+| Normal (1×) | 17.1 | 27.4 | 0 |
+| Good (4×) | 71.9 | 85.0 | 60 |
+| Best (16×) | 141.8 | 148.3 | 64 |
+
+### Spectre 2.0-b5 without an audio device
+
+On 9 December 2026 in Live 12.4.16 on macOS, both Core Audio device selectors were set to **No Device**. A minimal Max for Live device hosting Wavesfactory Spectre 1.5.6 in `vst~` opened the vendor editor, read back a changed VST parameter and wrote a VST3 preset. In the 2.0-b4 wrapper, startup reached the host's load handler and then stalled before the scheduled plugin check.
+
+The frozen 2.0-b5 wrapper opened the vendor editor with the audio devices still disconnected in Live. A drag in the vendor editor changed band 3 from 632.5 Hz and 0.00 dB to 749.7 Hz and +5.73 dB. The Set was saved with the editor still open. The saved Live parameters held 749.680481 Hz and +5.72785378 dB. Opening a separate copy of the saved Set and reopening the vendor editor showed 749.7 Hz and +5.73 dB again, with both audio device selectors still set to **No Device**.
+
+After restoring the Fireface UFX III for input and output, the same b5 device and the direct VST3 processed the test signal at 96 kHz with a 256-sample hardware buffer. Times are the median of three runs in microseconds per 64-sample vector, including probe overhead.
+
+| Spectre quality | Direct VST3 (µs) | Wrapper b5 (µs) | Reported latency, both (samples) |
+| --- | ---: | ---: | ---: |
+| Normal (1×) | 15.0 | 26.5 | 0 |
+| Good (4×) | 73.4 | 82.5 | 60 |
+| Best (16×) | 135.3 | 143.7 | 64 |
+
+### Oxford Inflator and Decapitator 2.0-b3 without an audio device
+
+Tested in Live 12.4.16 on macOS with the Core Audio input and output both set to **No Device**. A cold open of a Set with either 2.0-b2 wrapper reproduced the persistent **Looking for VST3** overlay. The tests below used a separate Live 12 session. No change was made to the user's Live 13 session.
+
+- **Oxford Inflator.** On b3, the Sonnox VST3 editor opened from Device View. Two edits changed Effect from 0% to 55.1% and Curve from 0 to −15.3. The Set was saved while the editor was open. Live stored 55.1020393 and −15.3061209 for the two parameters. Reopening a copy of the Set and opening the Sonnox editor again recovered both values with the audio engine still off.
+- **All four Sonnox faders.** An additional run on the delivered device tested the Live parameter names Input and Output. The saved Set stored Input Gain 2.93877602 dB, Effect 27.7841988%, Curve −15.3061209, Output Gain −1.19387805 dB and Band Split on. The reopened Sonnox window displayed 2.94 dB, 27.8%, −15.3 and −1.19 dB, with Band Split lit.
+- **Decapitator.** The macOS b3 device resolved the plugin through Max and opened the Soundtoys editor in its embedded SDK host. A knob drag changed Drive from 0 to 3.4, and clicking E changed the style from A to E. AutoGain was enabled. Saving with the editor open stored Drive 3.4000001 and Style 1 in the Set. After reopening a copy, the Soundtoys editor displayed the edited Drive position and E selected, still with no audio device.
+- **Decapitator in the alternative vst~ host on macOS.** With no audio device, Soundtoys restored a saved bank while Max still returned its last diagnostic parameter value. The component bytes in a fresh VST3 export matched the saved component exactly. The alternative host now checks the exported component and any saved controller data and falls back to the existing parameter probe if they differ. A Set saved with Drive 2.9 and Style N reopened with the edited Drive and N selected in the Soundtoys editor. A subsequent edit from N to P was saved with the editor open and a separate copy reopened with P selected. This comparison build was exercised on macOS only.
+
+With the Fireface UFX III restored for both input and output, a muted test Set measured audio-thread CPU time at 96 kHz and a hardware buffer of 256 samples. The table shows the median of three runs in microseconds per 64-sample vector, including probe overhead. Oxford used Sonnox 4.04.0 and Decapitator used Soundtoys 5.5.5. The Oxford timing preceded the final fix for the Live names of the two gain faders. The additional Decapitator preset check applies only to the alternative host. Neither change affects the measured audio paths.
+
+| Device and mode | Direct VST3 (µs) | Wrapper b3 (µs) | Reported latency, both (samples) |
+| --- | ---: | ---: | ---: |
+| Oxford, Band Split off | 14.7 | 36.1 | 0 |
+| Oxford, Band Split on | 14.8 | 35.0 | 0 |
+| Decapitator, AutoGain off | 88.5 | 97.8 | 110 |
+| Decapitator, AutoGain on | 90.8 | 97.5 | 110 |
+
+### Oxford Inflator 2.0-b4 compact view
+
+Tested with the frozen Oxford device in Live 12.4.16 on macOS and Sonnox Oxford Inflator 4.04. A fresh instance opened at 656 px. Collapse above Pre Gain reduced it to 224 px. The compact panel showed the four parameter values, triangle markers, three switch states, and wrapper Pre and Post Gain. Clicking the wordmark opened the Sonnox editor. Changing Band Split in that editor updated the compact indicator. Clicking the Curve marker reopened the full panel with the same Curve and Effect settings. A separate copy of the Set saved in compact view reopened at 224 px with the same indicators and trims (Pre +7.6 dB, Post −3.0 dB).
+
+![Oxford compact panel in Live Device View](../../docs/images/oxford-compact.png)
+
+Loading the delivered .amxd into a separate test Set with an empty audio track also produced the expanded view. After collapsing, the Expand button reopened the full panel, and a drag starting on the compact Output marker left all four parameter values unchanged.
+
+The same Live 12 session ran a muted serial comparison at 96 kHz with the 256-sample hardware buffer. Each row gives the median of three timing runs, in microseconds per 64-sample vector including probe overhead. Each layout was compared with the direct VST3 in the same Set. Both devices reported zero samples of latency in every run.
+
+| Wrapper view | Band Split | Direct VST3 (µs) | Wrapper b4 (µs) |
+| --- | --- | ---: | ---: |
+| Expanded | Off | 17.0 | 35.2 |
+| Expanded | On | 15.3 | 35.8 |
+| Compact | Off | 14.4 | 35.2 |
+| Compact | On | 14.5 | 36.5 |

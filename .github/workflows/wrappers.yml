@@ -44,6 +44,7 @@ jobs:
           node tests/max-host/adapter.cjs
           node tests/decapitator.cjs
           node tests/oxford.cjs
+          node tests/editor-state.cjs
           node tests/spectre.cjs
       - uses: actions/upload-artifact@v4
         with:

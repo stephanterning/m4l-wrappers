@@ -139,6 +139,38 @@ context.load(JSON.parse(savedFile).bank);
 drain();
 assert.ok(was(1,"ready") && was(3,"wet",1));
 
+// A stopped Live audio clock never drains the Task list. The vst~ host completes
+// both the fresh load and the checked preset import on ordinary UI turns.
+{
+    const turns=[];
+    const uiPatcher={getnamed(name){
+        if(name==="hostTurn")return {message:(method,...args)=>turns.push([method,...args])};
+        return globals.patcher.getnamed(name);
+    }};
+    context=instantiate({product:{...product,uiQueueStartup:true},patcher:uiPatcher});
+    installed=true;
+    const runUI=()=>{let n=0;while(turns.length){assert.ok(++n<20);const [m,...args]=turns.shift();context[m](...args);}};
+    for(const state of ["-",lastGood]){
+        reset();context.load(state);runUI();
+        assert.equal(events.filter(e=>e[1]==="ready").length,1);
+        assert.ok(was(3,"wet",1));
+        drain();assert.equal(events.filter(e=>e[1]==="ready").length,1);
+    }
+    reset();context.load(lastGood);context.load(lastGood);runUI();
+    assert.equal(events.filter(e=>e[1]==="ready").length,1,"Ignore superseded UI turns");
+    drain();
+    // Soundtoys can import the component with a stale Max parameter cache.
+    // Accept an exact export, then verify a failed import still stays dry.
+    context=instantiate({product:{...product,uiQueueStartup:true,verifyPresetChunks:true},patcher:uiPatcher});
+    reset();corruptRead=true;
+    context.load("preset1_"+context.encode(context.legacyPreset([50,60,70])));runUI();
+    assert.ok(was(1,"ready") && !events.some(e=>Array.isArray(e[1])));
+    reset();context.load("preset1_"+context.encode(context.legacyPreset([1,2,3])));runUI();
+    assert.ok(events.some(e=>e[1]==="loaderror") && !was(3,"wet",1));
+    corruptRead=false;drain();
+
+}
+
 const decapitator = {
     ...product,
     name: "Decapitator",
@@ -265,4 +297,16 @@ reset();available=false;context.load(preset);drain();
 assert.ok(was(3,"wet",0) && !was(0,"loadstate",preset));
 reset();available=true;context.load(preset);drain();
 assert.ok(was(0,"loadstate",preset),"Retry hands the original preset to the rediscovered processor");
+// The macOS Decapitator still requires Max's name lookup before the SDK hand-off.
+{
+    const turns=[];
+    context=instantiate({...nativeFixture,
+        product:{...nativeFixture.product,uiQueueStartup:true},
+        patcher:{getnamed:n=>n==="hostTurn"?{message:(...msg)=>turns.push(msg)}:nativeFixture.patcher.getnamed(n)}});
+    reset();located=false;available=true;
+    context.load(preset);
+    assert.ok(!was(0,"loadstate",preset));
+    for(const [method,...args] of turns.splice(0))context[method](...args);
+    assert.ok(was(0,"loadstate",preset)&&was(1,"ready")&&was(3,"wet",1));
+}
 console.log("Max host adapter, SDK hand-off, Retry and saved-state checks passed");

@@ -162,9 +162,70 @@ function drawDial(dial) {
     } else if(mode===1) text("A",x,y+3,10,palette.accent,true,true);
     if (slot === 10) text(mode===1?"Auto":mode===2?"—":dial.display(value),x,y+r+12,8.5,mode===1?palette.accent:palette.text,true,false);
 }
+let compact = false, preDb = 0, postDb = 0;
+function layoutmode(v) { compact = Number(v) === 1; drag = null; mgraphics.redraw(); }
+var compensateOn=false;
+function driveLinkChanged(v){compensateOn=Number(v)!==0;if(compact)mgraphics.redraw();}
+function pretrim(v) { preDb = Number(v); if (compact) mgraphics.redraw(); }
+function posttrim(v) { postDb = Number(v); if (compact) mgraphics.redraw(); }
+
+function overviewDial(slot,x,y,r,label) {
+    text(label,x,y-r-4,9,palette.label,true,true);
+    for(let i=0;i<=10;i++) {
+        const a=startAngle+i*sweep/10;
+        disk(x+Math.cos(a)*(r+2),y+Math.sin(a)*(r+2),.65,palette.label);
+    }
+    disk(x+0.6,y+1,r+0.7,palette.recessed);
+    disk(x,y,r,palette.border); disk(x,y,r-1,[.105,.115,.11]);
+    disk(x,y,r-3,[.14,.15,.14]);
+    if(slot===10 && trimMode!==0) text(trimMode===1?"A":"—",x,y+3,9,palette.accent,true,true);
+    else {
+        const a=startAngle+positions[slot]*sweep;
+        line(x+Math.cos(a)*(r*.42),y+Math.sin(a)*(r*.42),x+Math.cos(a)*(r-1),y+Math.sin(a)*(r-1),palette.text,1.7);
+    }
+}
+function miniSwitch(slot,x,y,label,below) {
+    const on=positions[slot]>=.5;
+    disk(x,y,4.5,palette.border); disk(x,y,3.4,palette.recessed);
+    line(x,y,x,y+(on?-4:3),palette.text,1.5);
+    if(on) disk(x+6,y,1.4,palette.accent);
+    text(label,below?x+9:x,below?y+2.7:y-8,below?7.4:8,palette.label,!below,true);
+}
+function paintOverview() {
+    rect(0,0,224,145,[.27,.15,.09]);
+    for(let x=0;x<224;x+=3) rect(x,0,1,145,[.19,.11,.07]);
+    rounded(5,1,214,143,3,palette.recessed);
+    rect(7,3,210,139,[.145,.15,.145]);
+    text("D E C A P I T A T O R",112,17,12,palette.text,true,true);
+    for(const x of [12,212]) {disk(x,9,2.2,palette.border);line(x-1,10,x+1,8,palette.recessed,1);}
+    overviewDial(1,37,54,17,"D R I V E");
+    overviewDial(10,153,53,12,"OUTPUT");
+    button({x:76,y:42,width:22,height:17,slot:2,label:positions[2]>=.5?"ON":"OFF",caption:"PUNISH"},positions[2]>=.5);
+    miniSwitch(7,192,53,"AUTO",false);
+    for(const [slot,x,label] of [[3,36,"LOW CUT"],[4,87,"TONE"],[5,139,"HIGH CUT"],[6,190,"MIX"]])
+        overviewDial(slot,x,97,10.5,label);
+    miniSwitch(8,21,115,"THUMP",true); miniSwitch(9,124,115,"STEEP",true);
+    rect(7,122,210,20,palette.recessed);
+    for(let y=124;y<142;y+=3) for(let x=9;x<216;x+=4) disk(x+y%2,y,.55,[.035,.035,.035]);
+    styles.forEach((s,i)=>button({x:49+i*26,y:124,width:22,height:16,label:s.label},i===Math.round(positions[0]*4)));
+    const gray=[.28,.29,.30];
+    rect(0,145,224,24,gray); rounded(5,148,54,18,3,[.52,.55,.56]); rounded(6,149,52,16,2,gray);
+    text("Expand",32,161,10,palette.text,true,true);
+    const g=mgraphics;
+    const prefix="Pre Gain "+signedDb(preDb)+"   Post Gain ";
+    const value=signedDb(postDb-(compensateOn?preDb:0));
+    g.select_font_face("Arial","normal","normal");g.set_font_size(10);
+    const size=Math.min(10,1540/(g.text_measure(prefix)[0]+g.text_measure(value)[0]));
+    g.set_font_size(size);
+    const valueX=218-g.text_measure(value)[0];
+    text(prefix,valueX-g.text_measure(prefix)[0],161,size,palette.text,false,false);
+    text(value,valueX,161,size,compensateOn?[1,159/255,64/255]:palette.text,false,false);
+}
+
 function paint() {
     const g=mgraphics;
-    g.save(); g.scale(g.size[0]/width,g.size[1]/height);
+    g.save(); g.scale(g.size[0]/(compact?224:width),g.size[1]/height);
+    if (compact) { paintOverview(); g.restore(); return; }
     rect(0,0,width,height,[0.24,0.12,0.06]);
     for(let x=0;x<width;x+=2) {
         const shade=0.19+0.035*Math.sin(x*2.4);
@@ -203,6 +264,12 @@ function dialAt(x, y) {
 }
 function onclick(px, py, but, cmd, shift, caps, alt, ctrl, pointer) {
     if (phase !== "ready" || (pointer && pointer.contextModifier)) return;
+    if (compact) {
+        const x=px*224/mgraphics.size[0], y=py*height/mgraphics.size[1];
+        if(y<23 && x>=50 && x<=174) outlet(0,"action");
+        else if(y<145 || (x>=5 && x<=59 && y>=148 && y<=166)) outlet(0,"decapLayout",0);
+        return;
+    }
     const [x, y] = logical(px, py);
     const dial = dialAt(x, y);
     if (dial) {
@@ -222,7 +289,7 @@ function onclick(px, py, but, cmd, shift, caps, alt, ctrl, pointer) {
     if (insideButton(openButton, x, y) || insideButton(driveEditorButton, x, y)) outlet(0, "action");
 }
 function ondrag(px, py, but, cmd, shift) {
-    if (phase !== "ready" || !drag) return;
+    if (compact || phase !== "ready" || !drag) return;
     if (!but) {
         drag = null;
         return;
@@ -233,6 +300,7 @@ function ondrag(px, py, but, cmd, shift) {
     if (delta) edit(drag.slot, positions[drag.slot] + delta);
 }
 function ondblclick(px, py) {
+    if (compact) return;
     if (phase !== "ready") return;
     const [x, y] = logical(px, py);
     const dial = dialAt(x, y);
