@@ -11,7 +11,7 @@ import time
 from host.portable_audio import install_audio
 
 ROOT = Path(__file__).resolve().parent
-WRAPPER_VERSION = "2.0-b2"
+WRAPPER_VERSION = "2.0-b4"
 AMXD_HEADER = bytes.fromhex("616d706604000000616161616d657461040000000700000070746368")
 
 

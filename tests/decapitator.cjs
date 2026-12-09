@@ -11,7 +11,7 @@ function instance(trimSource, auto, drive, trim) {
     const values = {bankState:'saved preset',trimOrigin:trimSource};
     parameters.forEach((p,i) => { values['param'+i] = p.initial; });
     Object.assign(values,{param1:drive,param7:auto,param10:trim});
-    const emitted=[],messages=[],scheduled=new Map();
+    const emitted=[],messages=[],scheduled=new Map(),hidden={};
     const ctx=vm.createContext({
         parameters,Task:class {
             constructor(callback){this.callback=callback;}
@@ -24,6 +24,9 @@ function instance(trimSource, auto, drive, trim) {
             getattr(name){return values[name];},
             setattr(name,value){values[name]=value;messages.push([name,'setattr',value]);},
             getnamed(name){return {
+                set hidden(value){hidden[name]=value;},
+                get hidden(){return hidden[name];},
+                setboxattr(){},
                 getvalueof:()=>values[name],
                 message(op,...args){
                     messages.push([name,op,...args]);
@@ -34,7 +37,28 @@ function instance(trimSource, auto, drive, trim) {
     });
     vm.runInContext(source,ctx);
     ctx.ready();
-    return {ctx,values,emitted,messages,scheduled};
+    return {ctx,values,emitted,messages,scheduled,hidden};
+}
+
+{
+    const {ctx,values,emitted,hidden}=instance(0,1,2.3,-5);
+    for (const compact of [false,true,false]) {
+        ctx.applyView(compact);
+        for (const index of [0,2,7,8,9]) {
+            assert.equal(hidden['param'+index],compact);
+            for (let v=0; v<=parameters[index].high; v++) {
+                ctx.control(index,v);
+                assert.deepEqual(emitted.at(-1),[0,'param',index,v/parameters[index].high]);
+            }
+        }
+        assert.equal(hidden.deltaListen,compact);
+    }
+    values.deltaListen=1;
+    ctx.audition(1);
+    ctx.load();
+    assert.equal(values.deltaListen,1);
+    ctx.ready();
+    assert.deepEqual(emitted.filter(e=>e[1]==='audition').map(e=>e[2]),[1,0,1]);
 }
 
 // A bank can be older than changes to the visible controls. Only a manual

@@ -85,6 +85,11 @@ def verify(candidate, expected):
         "input": 13, "amount": 13, "curve": 13, "output": 13,
         "effectIn": 13, "split": 13, "clip": 13,
     }
+    # Button bounds in panel coordinates, before its 136 px offset in the device.
+    decap_choices = {
+        "param0": (152, 131, 202, 30), "param2": (116, 27, 28, 28),
+        "param7": (418, 42, 30, 19), "param8": (127, 93, 30, 19), "param9": (349, 93, 30, 19),
+    }
     for row in list(prior["boxes"]):
         box = row["box"]
         name = box.get("varname")
@@ -119,6 +124,33 @@ def verify(candidate, expected):
             x, y, width, height = box.pop("presentation_rect")
             left, right = (136, 746) if spectre_dial else (136, 642)
             assert left <= x < x + width <= right and 0 <= y < y + height <= 169
+        if product == "Decapitator" and name in decap_choices:
+            x, y, w, h = decap_choices[name]
+            assert box.pop("presentation_rect") == [136 + x, y, w, h]
+            assert box.pop("presentation") == box["parameter_enable"] == 1
+            assert box.pop("jspainterfile") == "oxford-transparent.js"
+            if name == "param0":
+                assert box["maxclass"] == "live.tab" and box["numoutlets"] == 3
+                assert box.pop("mode") == box.pop("multiline") == 0
+                assert box.pop("spacing_x") == 13
+            else:
+                assert box["maxclass"] == "live.toggle" and box["outlettype"] == ["int"]
+            # Compare the original enum, names and parameter IDs to the menu fixture.
+            box.update(maxclass="live.menu", numoutlets=3, outlettype=["int", "", "float"],
+                       items=box["saved_attribute_attributes"]["valueof"]["parameter_enum"])
+        if product == "Spectre" and name and name.startswith("param") and name[5:].isdigit():
+            index = int(name[5:])
+            if (index < 30 and index % 6 >= 3) or index in (34, 35, 36):
+                assert box.pop("presentation") == box.pop("hidden") == box["parameter_enable"] == 1
+                assert box.pop("jspainterfile") == "spectre-transparent.js"
+                rect = box.pop("presentation_rect")
+                if index == 35 or (index < 30 and index % 6 == 3):
+                    assert box["maxclass"] == "live.toggle" and box["outlettype"] == ["int"]
+                    assert rect == ([667, 29, 72, 18] if index == 35 else [708, 29, 32, 18])
+                    box.update(maxclass="live.menu", numoutlets=3, outlettype=["int", "", "float"])
+                else:
+                    assert box["maxclass"] == "live.menu"
+                    assert rect == ([570, 137, 95, 19] if index % 6 == 4 else [669, 137, 70, 19])
         if name in ("spectreView","oxfordView","decapView"):
             attr = box["saved_attribute_attributes"]["valueof"]
             assert product == {"spectreView":"Spectre","oxfordView":"Oxford Inflator","decapView":"Decapitator"}[name]
@@ -135,7 +167,14 @@ def verify(candidate, expected):
             attr = box["saved_attribute_attributes"]["valueof"]
             assert box["maxclass"] == "live.text" and box["mode"] == 1
             assert box["text"] == box["texton"] == "Δ"
-            assert attr["parameter_invisible"] == 2 and attr["parameter_initial"] == [0]
+            assert attr["parameter_initial"] == [0]
+            if product in ("Decapitator", "Spectre"):
+                assert attr.get("parameter_invisible", 0) == 0 and box["parameter_enable"] == 1
+                assert attr["parameter_order"] == prior["parameters"][box["id"]][2] == 1
+                assert attr["parameter_enum"] == ["Off", "On"]
+                assert [box["automation"], box["automationon"]] == attr["parameter_enum"]
+            else:
+                assert attr["parameter_invisible"] == 2
             prior["boxes"].remove(row)
             del prior["parameters"][box["id"]]
         if name == "maxLookup" or (name == "maxPlugin" and not is_native):

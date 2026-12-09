@@ -2,7 +2,8 @@ inlets = 1;
 outlets = 2;
 const patch = this.patcher;
 const pluginName = "Soundtoys Decapitator";
-const pointerControls = ["preDrive", "postOutput", "driveLink", "deltaListen", "param1", "param3", "param4", "param5", "param6", "param10"];
+const panelControls = parameters.map((_, i) => "param" + i);
+const pointerControls = ["preDrive", "postOutput", "driveLink", "deltaListen", ...panelControls];
 let phase = "cold", queue = null, key = "";
 const warningTask = new Task(flush, this);
 const loadTimeout = new Task(function () {
@@ -99,7 +100,7 @@ function applyView(compact) {
     for (const name of expandedControls) patch.getnamed(name).hidden = compact;
     const face = panel(), overlay = patch.getnamed("warningOverlay");
     face.setboxattr("presentation_rect", compact ? [0,0,width,169] : [136,0,506,169]);
-    if (!compact) for (const slot of [1,3,4,5,6,10]) patch.bringtofront(parameter(slot));
+    if (!compact) for (const name of panelControls) patch.bringtofront(patch.getnamed(name));
     face.message("layoutmode",Number(compact));
     overlay.setboxattr("presentation_rect",[0,0,width,169]);
     overlay.message("compactview",Number(compact));
@@ -123,7 +124,8 @@ function initialized(){
     if (phase === "cold") { render(); load(); }
 }
 function load() {
-    resetAudition();
+    // Suspend audition without overwriting Live's restored or mapped Delta value.
+    audition(0);
     clear();
     status("loading");
     loadTimeout.schedule(15000);
@@ -137,6 +139,7 @@ function ready() {
     const origin = Number(patch.getnamed("trimOrigin").getvalueof());
     recalling = true;
     status("ready");
+    audition(patch.getnamed("deltaListen").getvalueof());
     try {
         if (!autoGainOn && origin >= 1) {
             // Recreate the last automatic compensation before restoring later

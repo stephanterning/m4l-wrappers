@@ -93,15 +93,18 @@
                 0
               ],
               "parameter_initial_enable": 1,
-              "parameter_invisible": 2,
               "parameter_longname": "Delta Listen",
               "parameter_mmax": 1,
+              "parameter_order": 1,
               "parameter_shortname": "Delta Listen",
-              "parameter_type": 2
+              "parameter_type": 2,
+              "parameter_modmode": 0
             }
           },
-          "annotation": "Auditions the difference between Spectre’s input and output. Post Gain controls audition level.",
-          "annotation_name": "Delta Listen"
+          "annotation": "Auditions the difference between Decapitator’s input and output. Post Gain controls audition level.",
+          "annotation_name": "Delta Listen",
+          "automation": "Off",
+          "automationon": "On"
         }
       },
       {
@@ -1273,7 +1276,7 @@
         "box": {
           "id": "decap-param0",
           "varname": "param0",
-          "maxclass": "live.menu",
+          "maxclass": "live.tab",
           "patching_rect": [
             20,
             510,
@@ -1283,7 +1286,7 @@
           "numinlets": 1,
           "numoutlets": 3,
           "outlettype": [
-            "int",
+            "",
             "",
             "float"
           ],
@@ -1310,15 +1313,19 @@
               ]
             }
           },
-          "items": [
-            "A",
-            "E",
-            "N",
-            "T",
-            "P"
-          ],
           "annotation": "Selects the circuit Decapitator models. Each style has its own saturation character.",
-          "annotation_name": "Style"
+          "annotation_name": "Style",
+          "mode": 0,
+          "multiline": 0,
+          "spacing_x": 13.0,
+          "presentation": 1,
+          "presentation_rect": [
+            288,
+            131,
+            202,
+            30
+          ],
+          "jspainterfile": "oxford-transparent.js"
         }
       },
       {
@@ -1353,7 +1360,7 @@
         "box": {
           "id": "decap-param2",
           "varname": "param2",
-          "maxclass": "live.menu",
+          "maxclass": "live.toggle",
           "patching_rect": [
             20,
             582,
@@ -1361,11 +1368,9 @@
             18
           ],
           "numinlets": 1,
-          "numoutlets": 3,
+          "numoutlets": 1,
           "outlettype": [
-            "int",
-            "",
-            "float"
+            "int"
           ],
           "parameter_enable": 1,
           "saved_attribute_attributes": {
@@ -1387,12 +1392,16 @@
               ]
             }
           },
-          "items": [
-            "Off",
-            "On"
-          ],
           "annotation": "Adds 20 dB of drive for heavier saturation.",
-          "annotation_name": "Punish"
+          "annotation_name": "Punish",
+          "presentation": 1,
+          "presentation_rect": [
+            252,
+            27,
+            28,
+            28
+          ],
+          "jspainterfile": "oxford-transparent.js"
         }
       },
       {
@@ -1469,7 +1478,7 @@
         "box": {
           "id": "decap-param7",
           "varname": "param7",
-          "maxclass": "live.menu",
+          "maxclass": "live.toggle",
           "patching_rect": [
             210,
             546,
@@ -1477,11 +1486,9 @@
             18
           ],
           "numinlets": 1,
-          "numoutlets": 3,
+          "numoutlets": 1,
           "outlettype": [
-            "int",
-            "",
-            "float"
+            "int"
           ],
           "parameter_enable": 1,
           "saved_attribute_attributes": {
@@ -1503,12 +1510,16 @@
               ]
             }
           },
-          "items": [
-            "Off",
-            "On"
-          ],
           "annotation": "Lets Decapitator compensate its internal output level as Drive or Punish changes.",
-          "annotation_name": "AutoGain"
+          "annotation_name": "AutoGain",
+          "presentation": 1,
+          "presentation_rect": [
+            554,
+            42,
+            30,
+            19
+          ],
+          "jspainterfile": "oxford-transparent.js"
         }
       },
       {
@@ -1529,7 +1540,7 @@
         "box": {
           "id": "decap-param8",
           "varname": "param8",
-          "maxclass": "live.menu",
+          "maxclass": "live.toggle",
           "patching_rect": [
             210,
             582,
@@ -1537,11 +1548,9 @@
             18
           ],
           "numinlets": 1,
-          "numoutlets": 3,
+          "numoutlets": 1,
           "outlettype": [
-            "int",
-            "",
-            "float"
+            "int"
           ],
           "parameter_enable": 1,
           "saved_attribute_attributes": {
@@ -1563,12 +1572,16 @@
               ]
             }
           },
-          "items": [
-            "Off",
-            "On"
-          ],
           "annotation": "Adds a low-frequency boost around the Low Cut frequency.",
-          "annotation_name": "Thump"
+          "annotation_name": "Thump",
+          "presentation": 1,
+          "presentation_rect": [
+            263,
+            93,
+            30,
+            19
+          ],
+          "jspainterfile": "oxford-transparent.js"
         }
       },
       {
@@ -1589,7 +1602,7 @@
         "box": {
           "id": "decap-param9",
           "varname": "param9",
-          "maxclass": "live.menu",
+          "maxclass": "live.toggle",
           "patching_rect": [
             210,
             618,
@@ -1597,11 +1610,9 @@
             18
           ],
           "numinlets": 1,
-          "numoutlets": 3,
+          "numoutlets": 1,
           "outlettype": [
-            "int",
-            "",
-            "float"
+            "int"
           ],
           "parameter_enable": 1,
           "saved_attribute_attributes": {
@@ -1623,12 +1634,16 @@
               ]
             }
           },
-          "items": [
-            "Gentle",
-            "Steep"
-          ],
           "annotation": "Switches the High Cut filter between its gentle and steep slopes.",
-          "annotation_name": "High Cut Slope"
+          "annotation_name": "High Cut Slope",
+          "presentation": 1,
+          "presentation_rect": [
+            485,
+            93,
+            30,
+            19
+          ],
+          "jspainterfile": "oxford-transparent.js"
         }
       },
       {
@@ -2961,7 +2976,7 @@
       "deltaListen": [
         "Delta Listen",
         "Delta Listen",
-        0
+        1
       ],
       "ox-bankState": [
         "Decapitator state",

@@ -18,18 +18,22 @@ function toPlugin(index, value) {
     return p.log ? Math.log(v / p.low) / Math.log(p.high / p.low) : (v - p.low) / (p.high - p.low);
 }
 function panel() { return patch.getnamed("face"); }
-// Show only the three native dials belonging to the current inspector.
+// Each page exposes its own Live parameters, even where controls share a rectangle.
+const bandOffsets = [0, 1, 2, 3, 4, 5];
+const globalOffsets = [0, 1, 2, 4, 5, 6];
 let visibleMappingBase = -1;
+function showInspector(base, visible) {
+    if (base < 0) return;
+    for (const offset of base === 30 ? globalOffsets : bandOffsets) {
+        const control = patch.getnamed("param" + (base + offset));
+        control.hidden = !visible;
+        if (visible) patch.bringtofront(control);
+    }
+}
 function mappingTargets(base) {
     if (base === visibleMappingBase) return;
-    for (let column = 0; column < 3; column++) {
-        if (visibleMappingBase >= 0) patch.getnamed("param" + (visibleMappingBase + column)).hidden = true;
-        if (base >= 0) {
-            const dial = patch.getnamed("param" + (base + column));
-            dial.hidden = false;
-            patch.bringtofront(dial);
-        }
-    }
+    showInspector(visibleMappingBase, false);
+    showInspector(base, true);
     visibleMappingBase = base;
 }
 function storedState() {
@@ -87,12 +91,13 @@ function initialized() {
     else if (phase === "ready") syncPlugin();
 }
 function load() {
-    resetAudition();
+    audition(0);
     clear(); status("loading"); loadTimeout.schedule(15000);
     loadSavedPlugin();
 }
 function ready() {
     loadTimeout.cancel(); clear(); status("ready"); syncPlugin();
+    audition(patch.getnamed("deltaListen").getvalueof());
     if (!storedState() || storedState() === "none") outlet(0,"snapshot");
 }
 var pluginEditorMessage = "open";

@@ -13,7 +13,7 @@ var compactPlot = {left:9,right:215,top:51,bottom:51+(215-9)*(normalPlot.bottom-
 var plot=normalPlot, compactMode=false, preDb=0, postDb=0, compensateOn=false;
 function layoutmode(v) {
     compactMode=Number(v)===1; plot=compactMode?compactPlot:normalPlot;
-    targets=[]; drag=null; menu=null; updateMappingTargets(); mgraphics.redraw();
+    targets=[]; drag=null; updateMappingTargets(); mgraphics.redraw();
 }
 function driveLinkChanged(v){compensateOn=Number(v)!==0;if(compactMode)mgraphics.redraw();}
 function pretrim(v){preDb=Number(v);if(compactMode)mgraphics.redraw();}
@@ -39,7 +39,7 @@ var qualityNames = ["Normal (1x)","Good (4x)","Best (16x)"];
 var modeNames = ["Subtle","Medium","Aggressive"];
 var logSpan = Math.log(1000);
 var state = "loading", selected = 2, globalPage = false;
-var values = [], targets = [], drag = null, menu = null;
+var values = [], targets = [], drag = null;
 var frequencyDefaults = [.10768191516399384,.3046046197414398,.5000101923942566,.6966350078582764,.893747091293335];
 for (var b = 0; b < 5; b++) {
     values.push(frequencyDefaults[b], 0, .06131313368678093, 1, 0, 0);
@@ -273,45 +273,7 @@ function chooser(i,title,x,y,w) {
     label(items[row],x+5,y+13,9.2,P.text);
     line(x+w-11,y+8,x+w-8,y+11,P.soft,1);
     line(x+w-8,y+11,x+w-5,y+8,P.soft,1);
-    target("menu",x,y,w,19,i);
-}
-// Paint the popup inside the graph, leaving its originating control and label visible.
-function openMenu(t) {
-    var items=choices(t.index),cols=items.length>6?2:1;
-    var rows=Math.ceil(items.length/cols),width=cols===1?105:178,height=26+16*rows;
-    menu={index:t.index,items:items,rows:rows,cols:cols,w:width,h:height,
-          x:SIDE-8-width,y:clamp(Math.round(t.y+t.h/2-height/2),28,152-height)};
-    mgraphics.redraw();
-}
-function menuBox(i) {
-    var width=(menu.w-6)/menu.cols,col=Math.floor(i/menu.rows),row=i%menu.rows;
-    return {x:menu.x+3+col*width,y:menu.y+23+row*16,w:width,h:16};
-}
-function menuAt(x,y) {
-    for (var i=0;i<menu.items.length;i++) {
-        var r=menuBox(i);
-        if (x>=r.x && x<r.x+r.w && y>=r.y && y<r.y+r.h) return i;
-    }
-    return -1;
-}
-function drawMenu() {
-    var i=menu.index,names=menu.items,current=Math.round(values[i]*(names.length-1));
-    var title=i===34?"Quality":i===36?"Mode":i<30 && i%6===4?"Saturation":"Channel";
-    var c=globalPage?P.glow:colors[selected];
-    roundRect(menu.x+1,menu.y+2,menu.w,menu.h,4,P.black);
-    roundRect(menu.x,menu.y,menu.w,menu.h,4,P.edge);
-    roundRect(menu.x+1,menu.y+1,menu.w-2,menu.h-2,3,P.panel);
-    label(title,menu.x+9,menu.y+15,10,P.text,0,true);
-    line(menu.x+4,menu.y+20,menu.x+menu.w-4,menu.y+20,P.major,1);
-    for (i=0;i<names.length;i++) {
-        var r=menuBox(i);
-        if (i===current) {
-            roundRect(r.x+1,r.y+0.6,r.w-2,r.h-1.2,2,P.field);
-            line(r.x+4,r.y+8,r.x+6.5,r.y+10.5,c,1.3);
-            line(r.x+6.5,r.y+10.5,r.x+10.5,r.y+5,c,1.3);
-        }
-        label(names[i],r.x+14,r.y+11.7,9.7,i===current?c:P.text,0,i===current);
-    }
+    // The transparent live.menu above this field opens the list and owns its mapping.
 }
 function toggle(i,title,x,y,w) {
     var on=values[i]>=0.5, c=globalPage?P.glow:colors[selected];
@@ -321,7 +283,6 @@ function toggle(i,title,x,y,w) {
         line(x+4.5,y+9.5,x+9.2,y+4.2,P.black,1.4);
     } else roundRect(x+1,y+3,9,9,1.3,P.well);
     label(title,x+15,y+11.4,9.5,P.text);
-    target("toggle",x,y-1,w,18,i);
 }
 function inputLink(x,y) {
     var on=values[33]>=0.5, ink=on?P.black:P.soft, g=mgraphics;
@@ -410,7 +371,6 @@ function paint() {
     handle(selected);
     line(SIDE,0,SIDE,H,P.border,1);
     inspector();
-    if (menu) drawMenu();
     g.restore();
 }
 
@@ -436,9 +396,6 @@ function commandHeld(pointer,cmd) {
     return pointer && pointer.commandKey !== undefined ? pointer.commandKey : cmd;
 }
 function modifier(cmd,alt) {return alt?"q":cmd?"freq":"free";}
-function onidleout() {
-    if (menu) {menu=null;mgraphics.redraw();}
-}
 function onclick(px,py,but,cmd,shift,caps,alt,ctrl,pointer) {
     if (state !== "ready") return;
     if (compactMode) {
@@ -451,20 +408,13 @@ function onclick(px,py,but,cmd,shift,caps,alt,ctrl,pointer) {
     var p=logical(px,py),x=p[0],y=p[1],idx=nodeAt(x,y),t;
     drag=null;
     if (pointer && ((pointer.buttons & 2) || pointer.contextModifier)) {
-        if (menu || idx<0) return;
+        if (idx<0) return;
         pick(idx);
         var parameter=idx*6+4;
         var count=colorNames.length;
         var current=Math.round(values[parameter]*(count-1));
         var direction=commandHeld(pointer,cmd) ? -1 : 1;
         edit(parameter,((current+direction+count)%count)/(count-1));
-        return;
-    }
-    if (menu) {
-        var row=menuAt(x,y),which=menu.index,count=menu.items.length;
-        menu=null;
-        if (row>=0) edit(which,row/(count-1));
-        mgraphics.redraw();
         return;
     }
     if (idx>=0) {
@@ -479,7 +429,6 @@ function onclick(px,py,but,cmd,shift,caps,alt,ctrl,pointer) {
     else if (t.type==="action") outlet(0,"action");
     else if (t.type==="toggle") edit(t.index,values[t.index]>=0.5?0:1);
     else if (t.type==="dial") drag={kind:"dial",i:t.index,x:x,y:y};
-    else if (t.type==="menu") openMenu(t);
 }
 function ondrag(px,py,but,cmd,shift,caps,alt,ctrl,pointer) {
     if (state !== "ready") return;
@@ -511,7 +460,6 @@ function ondrag(px,py,but,cmd,shift,caps,alt,ctrl,pointer) {
 }
 function ondblclick(px,py) {
     if (state !== "ready") return;
-    if (menu) return;
     var p=logical(px,py), t=targetAt(p[0],p[1]);
     if (t && t.type==="dial") {
         drag=null;
@@ -521,4 +469,3 @@ function ondblclick(px,py) {
 ondblclick.local=1;
 onclick.local=1;
 ondrag.local=1;
-onidleout.local=1;
