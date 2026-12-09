@@ -242,3 +242,13 @@ The same Live 12 session ran a muted serial comparison at 96 kHz with the 256-sa
 On 9 December 2026, Live 13.0b30 on macOS listed six separate Decapitator rack assignments in Macro Mappings. The targets were Punish, Thump, High Cut Slope, AutoGain, Style and Delta Listen. Style mapped as one control. The first mapping run showed a generic Delta value label. Both devices now specify Off and On explicitly. Live listed Delta Listen last for both devices after the update.
 
 In Spectre, a rack mapped Band 3 On, Band 3 Color, Band 3 Processing and Delta Listen. Increasing the Color macro from 0 to 8 changed the parameter from Solid to Warm. Delta Listen displayed Off. A test copy that selected the Global inspector at startup mapped De-Emphasis, Quality and Mode to three separate macros. The automated controller tests cover all five bands, the Global page, compact view, hidden parameters and reapplying Delta after loading. The rack tests used Live's UI, with no external MIDI controller. A full save and reopen of the mapped racks in Live 12 remains untested.
+
+The muted serial comparison used the final devices with Soundtoys Decapitator 5.5.5.19885 and Wavesfactory Spectre 1.5.6. Live used the MacBook Pro output at 96 kHz with a 256-sample buffer. Times are medians of three runs in microseconds per 64-sample vector, including probe overhead. Both paths reported the latency shown in every run.
+
+| Device | Setting | Direct VST3 (µs) | Wrapper (µs) | Latency (samples) |
+| --- | --- | ---: | ---: | ---: |
+| Decapitator | AutoGain off | 83.1 | 92.9 | 110 |
+| Decapitator | AutoGain on | 83.6 | 92.7 | 110 |
+| Spectre | Normal | 20.3 | 32.2 | 0 |
+| Spectre | Good | 76.9 | 83.4 | 60 |
+| Spectre | Best | 135.5 | 142.9 | 64 |
