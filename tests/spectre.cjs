@@ -98,16 +98,17 @@ const inspector = vm.createContext({mgraphics:{init(){},redraw(){}},
 vm.runInContext(entries.get(boxes.face.filename).toString(),inspector);
 for (const [name, box] of Object.entries(boxes)) objects.get(name).hidden = Boolean(box.hidden);
 inspector.status("ready");
-for (const [global, band, expected] of [[false,2,12],[false,0,0],[true,0,30],[false,4,24]]) {
+const activeTargets = () => Object.keys(boxes).filter(k=>/^param[0-9]+$/.test(k) && boxes[k].presentation &&
+    !objects.get(k).hidden).map(k=>Number(k.slice(5))).sort((a,b)=>a-b);
+for (const [global, band, expected] of [[false,2,12],[false,0,0],[true,0,30],[false,1,6],[false,3,18],[false,4,24]]) {
     inspector.setView(global,band);
-    for (const [name,box] of Object.entries(boxes)) {
-        if (!name.startsWith("param") || !box.presentation) continue;
-        const index = Number(name.slice(5));
-        assert.equal(objects.get(name).hidden, index < expected || index >= expected+3);
-    }
+    const slots = global ? [30,31,32,34,35,36] : [0,1,2,3,4,5].map(i=>expected+i);
+    assert.deepEqual(activeTargets(),slots);
+    inspector.layoutmode(1); assert.deepEqual(activeTargets(),[]);
+    inspector.layoutmode(0); assert.deepEqual(activeTargets(),slots);
 }
 inspector.status("editor");
-for (const index of [24,25,26]) assert.equal(objects.get("param"+index).hidden,true);
+assert.deepEqual(activeTargets(),[]);
 if(boxes.spectreView){
     const events=[];
     const face=vm.createContext({mgraphics:{size:[224,169],init(){},redraw(){}},outlet:(_,s,...a)=>events.push([s,...a])});
@@ -132,6 +133,26 @@ for(let i=0;i<39;i++) {
     assert.equal(last[1],i);assert(Math.abs(last[2]-raw)<1e-12);
     vm.runInContext("editorShowing=true",ctx); ctx.edited(i,0); vm.runInContext("editorShowing=false",ctx);assert.equal(values['param'+i],d.parameter_mmin);
 }
+// A macro assigned on another page must still reach the original VST3 slot.
+inspector.status("ready");
+for (let band=0; band<5; band++) {
+    inspector.setView(true,band);
+    for (const offset of [3,4,5]) {
+        const slot = 6*band+offset;
+        const choices = boxes["param"+slot].saved_attribute_attributes.valueof.parameter_enum;
+        for (let value=0; value<choices.length; value++) {
+            ctx.control(slot,value);
+            assert.deepEqual(commands.at(-1),["param",slot,value/(choices.length-1)]);
+        }
+        assert.equal(objects.get("param"+slot).hidden,true);
+    }
+    inspector.setView(false,band);
+    for (const slot of [34,35,36]) {
+        ctx.control(slot,1);
+        assert.deepEqual(commands.at(-1),["param",slot,slot===35?1:0.5]);
+        assert.equal(objects.get("param"+slot).hidden,true);
+    }
+}
 objects.get("postOutput").message("float",-12);ctx.driveLinkChanged(1);ctx.drive(24);ctx.drive(6);
 assert.equal(values.postOutput,-12);
 assert.equal(values.compensationReadout, '-6.0 dB');
@@ -151,6 +172,7 @@ host.parameterChanged(39, 0);
 assert.ok(auditionMessages.some(e => e[0] === 3 && e[1] === 'deltaBypass' && e[2] === 0));
 const clickAudition = value => {
     const beforeClick = commands.length;
+    values.deltaListen = value;
     ctx.audition(value);
     const command = commands.slice(beforeClick).find(([selector])=>selector === 'audition');
     if (command) host.audition(command[1]);
@@ -175,10 +197,13 @@ clickAudition(1);
 const beforeReload = commands.length;
 ctx.load();
 assert.deepEqual(commands.slice(beforeReload).find(([selector])=>selector === 'audition'), ['audition', 0]);
-assert.equal(values.deltaListen, 0);
+assert.equal(values.deltaListen, 1);
 const messagesBeforeLoadingClick = commands.length;
 ctx.audition(1);
 assert.equal(commands.length, messagesBeforeLoadingClick);
+ctx.ready();
+assert.deepEqual(commands.slice(messagesBeforeLoadingClick).find(([s])=>s==='audition'), ['audition',1]);
+clickAudition(0);
 console.log('Frozen archive, portable DSP, outer panel, all 39 parameter round trips, menu, independent Post Gain and output compensation, Gain Match threshold/reset and latency notification passed.');
 // Exercise the same warning queue used by multiple devices in one Live Set.
 class Dictionary {

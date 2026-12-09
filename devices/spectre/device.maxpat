@@ -1232,15 +1232,18 @@
                 0
               ],
               "parameter_initial_enable": 1,
-              "parameter_invisible": 2,
               "parameter_longname": "Delta Listen",
               "parameter_mmax": 1,
               "parameter_shortname": "Delta Listen",
-              "parameter_type": 2
+              "parameter_type": 2,
+              "parameter_order": 1,
+              "parameter_modmode": 0
             }
           },
           "annotation": "Auditions the difference between Spectre’s input and output. Post Gain controls audition level.",
-          "annotation_name": "Delta Listen"
+          "annotation_name": "Delta Listen",
+          "automation": "Off",
+          "automationon": "On"
         }
       },
       {
@@ -1896,7 +1899,7 @@
         "box": {
           "id": "sp-param3",
           "varname": "param3",
-          "maxclass": "live.menu",
+          "maxclass": "live.toggle",
           "patching_rect": [
             480,
             835,
@@ -1904,11 +1907,9 @@
             19
           ],
           "numinlets": 1,
-          "numoutlets": 3,
+          "numoutlets": 1,
           "outlettype": [
-            "int",
-            "",
-            "float"
+            "int"
           ],
           "parameter_enable": 1,
           "saved_attribute_attributes": {
@@ -1928,7 +1929,18 @@
                 "On"
               ]
             }
-          }
+          },
+          "presentation": 1,
+          "presentation_rect": [
+            708,
+            29,
+            32,
+            18
+          ],
+          "hidden": 1,
+          "jspainterfile": "spectre-transparent.js",
+          "annotation": "Switches this band on or off.",
+          "annotation_name": "Band 1 On"
         }
       },
       {
@@ -1995,7 +2007,18 @@
                 "Clean"
               ]
             }
-          }
+          },
+          "presentation": 1,
+          "presentation_rect": [
+            570,
+            137,
+            95,
+            19
+          ],
+          "hidden": 1,
+          "jspainterfile": "spectre-transparent.js",
+          "annotation": "Selects the saturation type for this band.",
+          "annotation_name": "Band 1 Color"
         }
       },
       {
@@ -2056,7 +2079,18 @@
                 "Side"
               ]
             }
-          }
+          },
+          "presentation": 1,
+          "presentation_rect": [
+            669,
+            137,
+            70,
+            19
+          ],
+          "hidden": 1,
+          "jspainterfile": "spectre-transparent.js",
+          "annotation": "Selects which stereo or mid/side channel this band processes.",
+          "annotation_name": "Band 1 Processing"
         }
       },
       {
@@ -2139,7 +2173,7 @@
         "box": {
           "id": "sp-param9",
           "varname": "param9",
-          "maxclass": "live.menu",
+          "maxclass": "live.toggle",
           "patching_rect": [
             480,
             901,
@@ -2147,11 +2181,9 @@
             19
           ],
           "numinlets": 1,
-          "numoutlets": 3,
+          "numoutlets": 1,
           "outlettype": [
-            "int",
-            "",
-            "float"
+            "int"
           ],
           "parameter_enable": 1,
           "saved_attribute_attributes": {
@@ -2171,7 +2203,18 @@
                 "On"
               ]
             }
-          }
+          },
+          "presentation": 1,
+          "presentation_rect": [
+            708,
+            29,
+            32,
+            18
+          ],
+          "hidden": 1,
+          "jspainterfile": "spectre-transparent.js",
+          "annotation": "Switches this band on or off.",
+          "annotation_name": "Band 2 On"
         }
       },
       {
@@ -2238,7 +2281,18 @@
                 "Clean"
               ]
             }
-          }
+          },
+          "presentation": 1,
+          "presentation_rect": [
+            570,
+            137,
+            95,
+            19
+          ],
+          "hidden": 1,
+          "jspainterfile": "spectre-transparent.js",
+          "annotation": "Selects the saturation type for this band.",
+          "annotation_name": "Band 2 Color"
         }
       },
       {
@@ -2299,7 +2353,18 @@
                 "Side"
               ]
             }
-          }
+          },
+          "presentation": 1,
+          "presentation_rect": [
+            669,
+            137,
+            70,
+            19
+          ],
+          "hidden": 1,
+          "jspainterfile": "spectre-transparent.js",
+          "annotation": "Selects which stereo or mid/side channel this band processes.",
+          "annotation_name": "Band 2 Processing"
         }
       },
       {
@@ -2382,7 +2447,7 @@
         "box": {
           "id": "sp-param15",
           "varname": "param15",
-          "maxclass": "live.menu",
+          "maxclass": "live.toggle",
           "patching_rect": [
             480,
             967,
@@ -2390,11 +2455,9 @@
             19
           ],
           "numinlets": 1,
-          "numoutlets": 3,
+          "numoutlets": 1,
           "outlettype": [
-            "int",
-            "",
-            "float"
+            "int"
           ],
           "parameter_enable": 1,
           "saved_attribute_attributes": {
@@ -2414,7 +2477,18 @@
                 "On"
               ]
             }
-          }
+          },
+          "presentation": 1,
+          "presentation_rect": [
+            708,
+            29,
+            32,
+            18
+          ],
+          "hidden": 1,
+          "jspainterfile": "spectre-transparent.js",
+          "annotation": "Switches this band on or off.",
+          "annotation_name": "Band 3 On"
         }
       },
       {
@@ -2481,7 +2555,18 @@
                 "Clean"
               ]
             }
-          }
+          },
+          "presentation": 1,
+          "presentation_rect": [
+            570,
+            137,
+            95,
+            19
+          ],
+          "hidden": 1,
+          "jspainterfile": "spectre-transparent.js",
+          "annotation": "Selects the saturation type for this band.",
+          "annotation_name": "Band 3 Color"
         }
       },
       {
@@ -2542,7 +2627,18 @@
                 "Side"
               ]
             }
-          }
+          },
+          "presentation": 1,
+          "presentation_rect": [
+            669,
+            137,
+            70,
+            19
+          ],
+          "hidden": 1,
+          "jspainterfile": "spectre-transparent.js",
+          "annotation": "Selects which stereo or mid/side channel this band processes.",
+          "annotation_name": "Band 3 Processing"
         }
       },
       {
@@ -2625,7 +2721,7 @@
         "box": {
           "id": "sp-param21",
           "varname": "param21",
-          "maxclass": "live.menu",
+          "maxclass": "live.toggle",
           "patching_rect": [
             480,
             1033,
@@ -2633,11 +2729,9 @@
             19
           ],
           "numinlets": 1,
-          "numoutlets": 3,
+          "numoutlets": 1,
           "outlettype": [
-            "int",
-            "",
-            "float"
+            "int"
           ],
           "parameter_enable": 1,
           "saved_attribute_attributes": {
@@ -2657,7 +2751,18 @@
                 "On"
               ]
             }
-          }
+          },
+          "presentation": 1,
+          "presentation_rect": [
+            708,
+            29,
+            32,
+            18
+          ],
+          "hidden": 1,
+          "jspainterfile": "spectre-transparent.js",
+          "annotation": "Switches this band on or off.",
+          "annotation_name": "Band 4 On"
         }
       },
       {
@@ -2724,7 +2829,18 @@
                 "Clean"
               ]
             }
-          }
+          },
+          "presentation": 1,
+          "presentation_rect": [
+            570,
+            137,
+            95,
+            19
+          ],
+          "hidden": 1,
+          "jspainterfile": "spectre-transparent.js",
+          "annotation": "Selects the saturation type for this band.",
+          "annotation_name": "Band 4 Color"
         }
       },
       {
@@ -2785,7 +2901,18 @@
                 "Side"
               ]
             }
-          }
+          },
+          "presentation": 1,
+          "presentation_rect": [
+            669,
+            137,
+            70,
+            19
+          ],
+          "hidden": 1,
+          "jspainterfile": "spectre-transparent.js",
+          "annotation": "Selects which stereo or mid/side channel this band processes.",
+          "annotation_name": "Band 4 Processing"
         }
       },
       {
@@ -2868,7 +2995,7 @@
         "box": {
           "id": "sp-param27",
           "varname": "param27",
-          "maxclass": "live.menu",
+          "maxclass": "live.toggle",
           "patching_rect": [
             480,
             1099,
@@ -2876,11 +3003,9 @@
             19
           ],
           "numinlets": 1,
-          "numoutlets": 3,
+          "numoutlets": 1,
           "outlettype": [
-            "int",
-            "",
-            "float"
+            "int"
           ],
           "parameter_enable": 1,
           "saved_attribute_attributes": {
@@ -2900,7 +3025,18 @@
                 "On"
               ]
             }
-          }
+          },
+          "presentation": 1,
+          "presentation_rect": [
+            708,
+            29,
+            32,
+            18
+          ],
+          "hidden": 1,
+          "jspainterfile": "spectre-transparent.js",
+          "annotation": "Switches this band on or off.",
+          "annotation_name": "Band 5 On"
         }
       },
       {
@@ -2967,7 +3103,18 @@
                 "Clean"
               ]
             }
-          }
+          },
+          "presentation": 1,
+          "presentation_rect": [
+            570,
+            137,
+            95,
+            19
+          ],
+          "hidden": 1,
+          "jspainterfile": "spectre-transparent.js",
+          "annotation": "Selects the saturation type for this band.",
+          "annotation_name": "Band 5 Color"
         }
       },
       {
@@ -3028,7 +3175,18 @@
                 "Side"
               ]
             }
-          }
+          },
+          "presentation": 1,
+          "presentation_rect": [
+            669,
+            137,
+            70,
+            19
+          ],
+          "hidden": 1,
+          "jspainterfile": "spectre-transparent.js",
+          "annotation": "Selects which stereo or mid/side channel this band processes.",
+          "annotation_name": "Band 5 Processing"
         }
       },
       {
@@ -3202,7 +3360,18 @@
                 "Best"
               ]
             }
-          }
+          },
+          "presentation": 1,
+          "presentation_rect": [
+            570,
+            137,
+            95,
+            19
+          ],
+          "hidden": 1,
+          "jspainterfile": "spectre-transparent.js",
+          "annotation": "Sets oversampling to Normal (1x), Good (4x) or Best (16x).",
+          "annotation_name": "Quality"
         }
       },
       {
@@ -3228,7 +3397,7 @@
         "box": {
           "id": "sp-param35",
           "varname": "param35",
-          "maxclass": "live.menu",
+          "maxclass": "live.toggle",
           "patching_rect": [
             780,
             1165,
@@ -3236,11 +3405,9 @@
             19
           ],
           "numinlets": 1,
-          "numoutlets": 3,
+          "numoutlets": 1,
           "outlettype": [
-            "int",
-            "",
-            "float"
+            "int"
           ],
           "parameter_enable": 1,
           "saved_attribute_attributes": {
@@ -3260,7 +3427,18 @@
                 "Enabled"
               ]
             }
-          }
+          },
+          "presentation": 1,
+          "presentation_rect": [
+            667,
+            29,
+            72,
+            18
+          ],
+          "hidden": 1,
+          "jspainterfile": "spectre-transparent.js",
+          "annotation": "Switches Spectre’s de-emphasis on or off.",
+          "annotation_name": "De-Emphasis"
         }
       },
       {
@@ -3319,7 +3497,18 @@
                 "Aggressive"
               ]
             }
-          }
+          },
+          "presentation": 1,
+          "presentation_rect": [
+            669,
+            137,
+            70,
+            19
+          ],
+          "hidden": 1,
+          "jspainterfile": "spectre-transparent.js",
+          "annotation": "Sets the saturation mode to Subtle, Medium or Aggressive.",
+          "annotation_name": "Mode"
         }
       },
       {
@@ -5333,7 +5522,7 @@
       "deltaListen": [
         "Delta Listen",
         "Delta Listen",
-        0
+        1
       ],
       "ox-bankState": [
         "Spectre state",
