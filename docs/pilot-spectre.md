@@ -87,6 +87,42 @@ Inget mörkt lager och inga avstängda reglage. **Open plug-in** tar fram fönst
 
 De 39 namnen finns i dag i både `controller.js` och `device.json` och hålls bara ihop av ordningen. Samla dem på ett ställe.
 
+### Resultat av steg 1–6, 11 december
+
+Ägaren kunde inte godkänna skärmstyrning, så stegen gjordes utan prov i Live. De automatiska proven täcker beteendet, och QA gör proven i Live.
+
+- **Gemensam kod för Oxford och Spectre** (`15d6ec7`). Minnet av vilket värde pluginen har och vilka skrivningar Live ännu inte har svarat på flyttades från Oxfords controller till `shared/editor-state.js`. Oxfords beteende är oförändrat, och dess prov går igenom som förut.
+- **Steg 1–4** (`91bde38`). Stegen gjordes i en commit, eftersom de gamla inställningarna per enhet bara behövs medan fönstret bevakas.
+  - En ny instans sparar inget paket.
+  - En ändring i Wavesfactorys fönster blir en skrivning till Lives parameter, som i Oxford.
+  - Ett drag i panelen skickar värdet till pluginen och skriver det en gång till Live. Den fördröjda extra skrivningen är borta.
+  - Lives svar på wrapperns egna skrivningar når varken pluginen eller panelen. Panelen räknar varje rörelse relativt det värde den visar, så ett gammalt svar skulle annars flytta tillbaka utgångspunkten mitt i draget.
+  - Ett val från panelen, till exempel färg eller kanal, avrundas till Lives steg innan det når pluginen, så att båda har samma värde.
+  - `untrackedEditor` slår av bevakningen av fönstret, och **Open plug-in** tar fram det.
+- **Steg 5** (`d6161d9`). `spectreView` hålls utanför Undo. Alla tre wrappers kräver nu Live 12.4 och Max 9.1.4.
+- **Steg 6** (`4944bea`). Parametrarna finns nu bara i `devices/spectre/parameters.json`, med både VST3-namnet och namnet i Live, som för Decapitator. Både Oxford och Spectre skickar nu själva "openPlugin" till värden. Tidigare lade bygget till den raden i efterhand.
+
+`tests/editor-state.cjs` kör samma prov för Oxford och Spectre:
+- ändringar i fönstret skrivs till Live
+- ekon och Lives svar når inte pluginen
+- Rack Macro
+- inga paketskrivningar
+
+För Spectre finns dessutom ett prov för panel-drag där Live svarar sent. Det provet underkänner den gamla controllern.
+
+`tests/spectre.cjs` kontrollerar:
+- att en ny instans inte sparar paketet
+- att **Open plug-in** går till värden
+- att ändringar i fönstret skrivs till Live utan paket och tar över automationen
+- att Gain Match spärras efter en ändring i fönstret
+
+Kvar att mäta i Live:
+- om ett XY-drag blir ett Undo-steg med den nya skrivvägen
+- att Lives svar inte flyttar panelen under ett långt drag för hand
+- att det fungerar med ljudmotorn av
+- Rack Macro i både fönstret och panelen
+- automation
+
 ### Steg 7 · QA
 
-Överlämning med Oxfords prov, prov för wrapperns panel och en kontroll av att Decapitator fortfarande fungerar som i b5.
+Överlämning med Oxfords prov, prov för wrapperns panel och en kontroll av att Decapitator fortfarande fungerar som i b5: [Spectre-överlämningen](../tests/portable/spectre-transfer-qa-handover.md).
