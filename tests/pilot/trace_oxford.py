@@ -6,7 +6,7 @@ from pilot_trace import main
 
 CTRL = """
 __wrap("control", (i, value) => __trace("fromLive", i, value, phase,
-                                        "plugin", pluginValues[i], "pendingReturns", liveReturns[i].join(","),
+                                        "plugin", pluginValues[i], "pendingReturns", pendingReturns(i).join(","),
                                         "insideLiveWrite", __liveWriteDepth));
 __wrap("edited", (i, v) => [__controlValue(i), pluginValues[i]],
        (before, i, v) => __trace("edited", i, v, "editorShowing", editorShowing, "plugin", before[1],
