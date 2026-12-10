@@ -203,6 +203,24 @@ Orsaken är att rättningen skickades för tidigt. När makrot styr parametern f
 
 Rättningen väntar nu till nästa varv, som i b5. Alla vanliga ändringar skrivs fortfarande till Live direkt. `tests/editor-state.cjs` fångar felet om rättningen skickas inne i rapporten igen. I mitt eget prov i Live 12.4.16 mappade jag Effect till Macro 1 på 0 och drog fyra gånger i Sonnox-fönstret. Varje gång kom rättningen först efter pluginens sista rapport. Pluginen bekräftade 0, fönstret visade 0 %, och dragen gav inga Undo-poster. Felet kom bara i ett av 20 drag hos QA, så mitt prov kan inte visa att det är borta. Det avgör QA genom att mäta ljudet efter varje drag.
 
+#### Tredje QA-körningen, 10 december: godkänd
+
+[QA:s andra omprov](../tests/portable/oxford-pilot-second-retest.md) godkände piloten. Det byggde på `19eaa10`. Med en ny makromappning på 4/127 gick Sonnox tillbaka till 3,1 % efter alla drag:
+
+- 30 av 30 drag med Curve på 0, och nivån efter Oxford var −24,266 dBFS före och efter varje drag
+- 30 av 30 drag med Curve på +18,62, med nivån −24,221 dBFS
+- 6 av 6 drag i det sparade och återöppnade setet
+
+b5 klarade 18 av 18 jämförelsedrag. [Mätvärdena efter varje släpp](../tests/portable/oxford-pilot-second-retest-peaks.csv) finns i en egen fil. Korta utslag under själva draget förekommer i båda versionerna.
+
+Prov 1, 2 och 9 gick också igenom:
+
+- Ett Undo och ett Redo återställde hela draget i Sonnox. I b5 gick det inte.
+- Ett drag tog över automationen, och Re-Enable lämnade tillbaka den. I b5 stod Sonnox och ljudet kvar på 100 % efter Re-Enable, medan Live följde kurvan. Piloten följde kurvan.
+- Alla tre Gain Match-knapparna fungerade med pluginfönstret öppet och gav −24,402 dBFS mot −24,400 in.
+
+Övriga prov har kvar sina godkända resultat från förra körningen.
+
 ## Godkännande
 
 | Prov | Krav |
@@ -224,5 +242,7 @@ Rättningen väntar nu till nästa varv, som i b5. Alla vanliga ändringar skriv
 Under stegen provade jag själv i Live genom att läsa Edit-menyn och reglagens värden på skärmen. Godkännandet gör QA-agenten, som kör alla prov oberoende, inklusive nivåmätning, Rack Macro och den fullständiga jämförelsen.
 
 ## Beslut
+
+**Piloten är godkänd, 10 december.** QA godkände `19eaa10` efter tre körningar. Nästa steg är att föra över mönstret till Spectre.
 
 **Fälla ut och fälla ihop ingår i piloten.** I dag skapar det en Undo-post. Vyläget får samma parameterläge som Decapitator använder för `trimOrigin`: lagrat med setet men utanför Undo. Oxford kräver då Live 12.4 och Max 9.1.4 i stället för Live 12.0. Det görs som ett eget steg efter steg 3 och provas med samma Undo-prov.
