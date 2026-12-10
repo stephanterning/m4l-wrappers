@@ -24,7 +24,7 @@ const product = {id: 17, cid:"0123456789ABCDEF0123456789ABCDEF", name:"Fixture",
 let pluginLatency = 60;
 let storedValue = 0.7, readParameter = 0;
 let windowVisible = false;
-let installed = true, wrong = false, missingParameter = false, corruptRead = false;
+let installed = true, wrong = false, missingParameter = false, corruptRead = false, oversized = false;
 const globals = {Task, File, product, post(){}, patcher:{getnamed(){return {getattr(){return installed ? ["C74_VST3:/Fixture",17]:null;}};}},
     outlet(out, op, ...args) {
         events.push([out,op,...args]);
@@ -44,7 +44,7 @@ const globals = {Task, File, product, post(){}, patcher:{getnamed(){return {geta
         }
         if (op === "read" && !corruptRead) readParameter = storedValue;
         if (op === "write") {
-            const preset = Array.from(context.legacyPreset([50,60,70]));
+            const preset = Array.from(context.legacyPreset(oversized ? Array(25000).fill(7) : [50,60,70]));
             if (wrong) preset[8] = 88;
             files.set(args[0],preset);
         }
@@ -103,6 +103,10 @@ context.snapshot();assert.ok(was(1,"plugstate","preset1_"+context.encode(context
 wrong=true;reset();context.snapshot();
 assert.ok(events.some(e=>e[1]==="stateerror") && !events.some(e=>e[1]==="plugstate"));
 wrong=false;
+// A bank above 24 KB no longer fits in one Max symbol.
+oversized=true;reset();context.snapshot();
+assert.ok(was(1,"stateerror","Its current state is larger than the 24 KB this device can store.") && !events.some(e=>e[1]==="plugstate"));
+oversized=false;
 for(const failure of ["absent","wrong","missing parameter","corrupt preset","unconfirmed restore"]){
     reset();installed=failure!=="absent";wrong=failure==="wrong";missingParameter=failure==="missing parameter";corruptRead=failure==="unconfirmed restore";
     context.load(failure==="corrupt preset"?"bad!":"AQID");drain();context.snapshot();

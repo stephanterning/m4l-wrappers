@@ -12,7 +12,7 @@ for (const [device, names, edits] of [
 ]) {
     const dir=path.join(root,'devices',device);
     const parameters=device==='decapitator'?JSON.parse(fs.readFileSync(path.join(dir,'parameters.json'))):[];
-    const dials=new Map(), live=new Map(), turns=[], writes=[], snapshots=[];
+    const dials=new Map(), live=new Map(), turns=[], writes=[], snapshots=[], pluginValues=new Map();
     parameters.forEach((p,i)=>{dials.set("param"+i,p.initial);live.set(i,p.initial);});
     class LiveAPI {
         constructor(_,p){this.id=p==='this_device'?1:Number(p.split(' ')[1]);}
@@ -20,6 +20,7 @@ for (const [device, names, edits] of [
             if(k==='parameters')return names.flatMap((_,i)=>['id',i+100]);
             const i=this.id-100;
             if(k==='automation_state')return i===2?1:0;
+            if(k==='is_enabled')return i===3?0:1; // Controlled by a Rack Macro.
             if(k==='name')return names[i];
             if(k==='value')return live.get(i)??-1;
         }
@@ -31,7 +32,10 @@ for (const [device, names, edits] of [
             if(n==='bankTurn')turns.push(m);
             if(m==='set'||m==='float'||m==='int')dials.set(n,v);
         }}}},
-        outlet:(port,cmd)=>{if(port===0&&cmd==='snapshot')snapshots.push(cmd);}
+        outlet:(port,cmd,i,v)=>{
+            if(port===0&&cmd==='snapshot')snapshots.push(cmd);
+            if(port===0&&cmd==='param')pluginValues.set(i,v);
+        }
     });
     vm.runInContext([path.join(dir,'controller.js'),...['editor-state','missing-plugin','meter-controls'].map(f=>path.join(root,'shared',f+'.js'))].map(f=>fs.readFileSync(f,'utf8')).join('\n'),ctx);
     vm.runInContext('phase="ready";editorShowing=true',ctx);
@@ -39,13 +43,17 @@ for (const [device, names, edits] of [
     assert.deepEqual(turns,['captureEditedBank']);
     ctx[turns.shift()]();
     for(const [i,,expected] of edits){
-        if(i===2)assert.ok(!writes.includes(i));
+        if(i===2||i===3)assert.ok(!writes.includes(i), names[i]+' must stay with automation or its macro');
         else assert.ok(Math.abs(live.get(i)-expected)<1e-5, names[i]+' failed to reach Live');
     }
+    // The vendor already applied the Macro-controlled edit. Live's value must win in the plug-in too.
+    const macroValue=live.get(3)??-1;
+    assert.ok(Math.abs(pluginValues.get(3)-ctx.toPlugin(3,macroValue))<1e-9, names[3]+' kept the rejected vendor value');
+    assert.equal(dials.get(ctx.controlName(3)),macroValue);
     assert.equal(snapshots.length,1);
     ctx.captureEditedBank();
     assert.equal(snapshots.length,1);
-    assert.equal(writes.length,edits.length-1);
+    assert.equal(writes.length,edits.length-2);
     const patch=JSON.parse(fs.readFileSync(path.join(dir,'device.maxpat'))).patcher;
     for(const [id,target] of [['hostTurn','maxHostControl'],['bankTurn','ox-ctrl']]){
         assert.ok(patch.boxes.some(b=>b.box.id===id&&b.box.text==='deferlow'));

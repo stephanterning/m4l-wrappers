@@ -4,6 +4,8 @@ Control Soundtoys Decapitator, Wavesfactory Spectre and Sonnox Oxford Inflator f
 
 Each v1.4 download contains a single `.amxd`. Install the corresponding licensed VST3 plug-in and open the wrapper in Live with Max for Live. The devices support macOS (Apple Silicon and Intel), with beta support for Windows x64.
 
+The v2 devices need Max 9, which Live bundles from version 12.2. Decapitator Wrapper V2 needs Live 12.4 or later. The macOS build of Decapitator Wrapper V2 runs only on macOS.
+
 ## Spectre Wrapper
 
 Drag five colour-coded bands to shape saturation by frequency. Each band has its own saturation type and channel selection.
@@ -39,6 +41,14 @@ In Spectre, select a band before mapping its dials, On switch, Saturation (**Ban
 The source build uses embedded Max `gen~` patches for the 5 ms gain ramps and the three-second stereo meters. Max generates the audio code on the user’s machine. Oxford and Spectre use the same device file on macOS and Windows. The macOS Decapitator development file contains an Apple Silicon and Intel host. Windows verification for this host is pending. The published v1.4 downloads used a compiled gain and meter external.
 
 A Max for Live license supports playback of devices with embedded Gen. Editing and saving the Gen patch in the Max editor requires a standalone Max license. [Cycling ’74 on Max for Live licensing](https://docs.cycling74.com/userguide/m4l/live_limitations/)
+
+## Known limitations in 2.0-b5
+
+- **Undo after a change in the plug-in window.** A drag in the Oxford Inflator or Spectre plug-in window can't be reliably undone. Undo can stop before the starting value, and Redo becomes unavailable. In Decapitator a drag takes many Undo steps, as it also does with Decapitator loaded directly in Live. Changes made on the wrapper panel or with Live's own controls undo normally.
+- **Automation and the plug-in window.** Opening the Oxford Inflator or Spectre plug-in window can override a running automation envelope. Click Re-Enable Automation to resume it. For Spectre, close the plug-in window first.
+- **Rack Macros.** If a Rack Macro controls a parameter and you move that parameter in the plug-in window, the wrapper returns it to the Macro value. The movement can be briefly audible. In Decapitator the Soundtoys knob can keep showing the dragged position while the sound follows the Macro.
+
+The first two limitations also apply to 2.0-b4. [Live test results](tests/portable/verification.md#20-b5-release-candidate)
 
 ## Build from source
 

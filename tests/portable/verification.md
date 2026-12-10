@@ -252,3 +252,29 @@ The muted serial comparison used the final devices with Soundtoys Decapitator 5.
 | Spectre | Normal | 20.3 | 32.2 | 0 |
 | Spectre | Good | 76.9 | 83.4 | 60 |
 | Spectre | Best | 135.5 | 142.9 | 64 |
+
+### 2.0-b5 release candidate
+
+Tested on 10 December 2026 in Live 12.4.16 on macOS with Max 9.1.5. This is the build that follows the released 2.0-b4. The earlier section titled *Spectre 2.0-b5 without an audio device* describes an unreleased test build with the same label.
+
+**Changes.**
+- The Gain Match click targets in Oxford and Decapitator now cover the buttons the meter draws. They were 13.5 px to the right.
+- Oxford and Spectre declare Live 12.0 and Max 9.0.0. Decapitator declares Live 12.4 and Max 9.1.4, because its trim source parameter uses the Visible parameter mode introduced in Live 12.4.
+- Oxford and Spectre are marked for all platforms. The macOS Decapitator build, which embeds a macOS external, is marked Mac only. Spectre had been marked Mac only since its first version.
+- The warning overlay has the same width in patching and presentation.
+- A saved plug-in state larger than one Max symbol (32,767 characters, about 24 KB of preset data) is rejected with an English warning, and the previous snapshot is kept. This applies to both the `vst~` path and the native Decapitator host.
+- When the vendor editor changes a parameter that Live reports as not enabled (`is_enabled = 0`, as for a Rack Macro), the wrapper returns the plug-in and its own control to Live's value instead of leaving the plug-in at the vendor value.
+
+**Results.** All three devices loaded together without version or platform warnings and showed 2.0-b5. Gain Match changed Post Gain from the left edge of each button. In an Oxford test copy, a 24,567-byte preset was stored and a 24,568-byte preset produced the size warning with the previous snapshot unchanged. The native Decapitator guard was not exercised with an oversized Soundtoys state.
+
+With a Rack Macro at 4/127, the steady output after a vendor-editor click or drag returned to the level before the edit on Oxford Effect, Decapitator Drive and Spectre Band 3 Gain. Previously Spectre had played 5.3 dB louder at save time than after reopening. In b5 the saved and reopened Spectre Sets matched at −24.1 dBFS. Oxford also passed with the audio engine off. During a drag the vendor value is audible until the wrapper returns it, up to 4.2 dB on Decapitator, and the Soundtoys knob can keep showing the dragged position. [Retest](b5-live-retest.md)
+
+**Comparison with the released b4.** Both builds were tested in separate Live processes, with the same VST3s inserted directly in Live as reference. b4 matched b5 on both open findings. [Comparison](b4-b5-live-comparison.md)
+
+| Finding | b4 and b5 wrappers | VST3 directly in Live |
+| --- | --- | --- |
+| Opening the vendor editor during automation playback | Oxford and Spectre overrode the envelope. For Spectre, Re-Enable Automation held only after closing the editor. Decapitator kept the envelope. | All three kept the envelope. |
+| Dragging an automated control in the vendor editor | Overrode the envelope. | Overrode the envelope. |
+| Undo after one vendor-editor drag | Oxford and Spectre did not return to the start value and lost Redo. The Undo menu mostly listed Change in the device. Decapitator took 20–21 Undos. | Oxford and Spectre took one Undo and one Redo. Decapitator took 15 Undos, alternating Drive and OutputTrim. |
+
+These are recorded as known limitations of 2.0-b5. Rack Macro behavior was not compared, because b4 is known to leave the plug-in at the vendor value. Earlier records of Live 13 beta terminating while loading the native Decapitator external did not reproduce after a fresh start, including after loading the b4 Decapitator in the same process. QA handovers: [b5](b5-qa-handover.md), [b4 comparison](b4-comparison-handover.md). First run: [b5 Live test](b5-live-qa.md).

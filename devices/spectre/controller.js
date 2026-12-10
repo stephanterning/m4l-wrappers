@@ -46,6 +46,7 @@ function plugstate(data) {
     if (storedState() !== String(data)) patch.getnamed("bankState").message("symbol", String(data));
 }
 function editorParameterName(i) { return parameters[i].name; }
+function controlName(i) { return "param" + i; }
 function control(index, value) {
     if (!parameters[index]) return;
     const normalized = toPlugin(index, value);

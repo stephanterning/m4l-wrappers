@@ -39,6 +39,7 @@ function plugstate(data) {
         patch.getnamed("bankState").message("symbol", String(data));
 }
 function editorParameterName(i) { return parameters[i].name; }
+function controlName(i) { return "param" + i; }
 function toLive(i,v) { return denormalize(parameters[i],v); }
 function toPlugin(i,value) { return normalize(parameters[i],value); }
 const driveSlot = 1, punishSlot = 2, autoSlot = 7, trimSlot = 10;

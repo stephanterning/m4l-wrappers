@@ -151,7 +151,7 @@
           "patching_rect": [
             10,
             1100,
-            818.0,
+            844,
             169.0
           ],
           "annotation": "Shows whether the Decapitator VST3 is available. When its editor is open, click Close to return to the wrapper.",
@@ -978,7 +978,7 @@
           ],
           "presentation": 1,
           "presentation_rect": [
-            797.5,
+            784.0,
             43.0,
             54.0,
             20.0
@@ -1031,7 +1031,7 @@
           ],
           "presentation": 1,
           "presentation_rect": [
-            797.5,
+            784.0,
             85.0,
             54.0,
             20.0
@@ -1084,7 +1084,7 @@
           ],
           "presentation": 1,
           "presentation_rect": [
-            797.5,
+            784.0,
             127.0,
             54.0,
             20.0
@@ -3118,8 +3118,8 @@
     "latency": 0,
     "is_mpe": 0,
     "external_mpe_tuning_enabled": 0,
-    "minimum_live_version": "",
-    "minimum_max_version": "",
+    "minimum_live_version": "12.4",
+    "minimum_max_version": "9.1.4",
     "platform_compatibility": 0,
     "project": {
       "version": 1,

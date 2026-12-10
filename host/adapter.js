@@ -21,6 +21,9 @@ const knownTrim = 0, automaticTrim = 1, unknownTrim = 2;
 let phase = "idle", state = "-", names = [], mapping = [], inverse = [];
 let attempts, reportedLatency = -1;
 const restoreError = "The plug-in could not restore its state from this Live Set.";
+// The bank is stored as one Max symbol, and Max symbols hold at most 32767 characters.
+const maxSymbolLength = 32767;
+const stateTooLarge = "Its current state is larger than the 24 KB this device can store.";
 let probeValue, probeReply, probePass, expectedChunks;
 let readingSlot = -1, readingValue;
 let autoGainEnabled = false, lastDrive, trimDisplay, restoredAutoTrim;
@@ -314,7 +317,9 @@ function snapshot() {
         outlet(0, "write", exportPath);
         const bytes = readFile(exportPath);
         parsePreset(bytes);
-        outlet(1, "plugstate", "preset1_" + encode(bytes));
+        const token = "preset1_" + encode(bytes);
+        if (token.length > maxSymbolLength) throw Error(stateTooLarge);
+        outlet(1, "plugstate", token);
     } catch (error) { outlet(1, "stateerror", error.message); }
 }
 function showTrim(mode) {

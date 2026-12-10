@@ -247,6 +247,15 @@ def verify(candidate, expected):
     assert right_title["textcolor"][3] == value["textcolor"][3] == 0.55
     meter_x, _, meter_width, _ = boxes[names["outputMeter"]]["presentation_rect"]
     assert boxes["deltaListen"]["presentation_rect"] == [meter_x + meter_width - 28, 9, 23, 15]
+    # The clickable Gain Match buttons must cover the buttons that meter-ui.js draws.
+    for row in range(3):
+        assert boxes[names[f"match{row}"]]["presentation_rect"] == [meter_x + meter_width - 59, 43 + 42 * row, 54, 20]
+    overlay = boxes[names["warningOverlay"]]
+    assert overlay["patching_rect"][2:] == overlay["presentation_rect"][2:]
+    # Decapitator's Visible parameter mode needs Live 12.4. The v8 objects need Max 9.
+    assert (after["minimum_live_version"], after["minimum_max_version"]) == (
+        ("12.4", "9.1.4") if "Decapitator" in candidate.name else ("12.0", "9.0.0"))
+    assert after["platform_compatibility"] == (1 if is_native else 0)
     lookup = boxes["maxLookup" if is_native else "maxPlugin"]
     assert lookup["text"].startswith("vst~ 2 2 @prefer VST3") and "@parameter_enable 1" in lookup["text"]
     if is_native:

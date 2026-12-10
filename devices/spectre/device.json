@@ -58,5 +58,5 @@
     "spectre-transparent.js": "shared/transparent.js",
     "wrapper-warning-overlay.js": "shared/warning-overlay.js"
   },
-  "version": "2.0-b4"
+  "version": "2.0-b5"
 }

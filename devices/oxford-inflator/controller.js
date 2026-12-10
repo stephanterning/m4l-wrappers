@@ -7,6 +7,7 @@ let phase="cold",queue=null,key="";
 // Live exposes the short names for the two gain faders.
 const liveNames=["Input","Effect","Curve","Output","Effect In","Band Split","Clip 0 dB","VST3 Bypass"];
 function editorParameterName(i){return liveNames[i];}
+function controlName(i){return names[i];}
 function toPlugin(i,value){return (value-low[i])/(high[i]-low[i]);}
 function toLive(i,v){return low[i]+Math.max(0,Math.min(1,v))*(high[i]-low[i]);}
 // Retain the existing storage key so older Live sets can restore VST3 state.

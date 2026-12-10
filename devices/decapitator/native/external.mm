@@ -104,7 +104,9 @@ static void capture(Device* d) {
     auto& c=*d->core;if(!c.engine)return;
     // VST3 component state is obtained on the UI thread, as specified by the SDK.
     NSString* token=c.engine->snapshot();
-    if(token)detail(d,"plugstate",token.UTF8String);
+    // The token is stored as one Max symbol, and Max symbols hold at most 32767 characters.
+    if(token && token.length>32767)detail(d,"stateerror","Its current state is larger than the 24 KB this device can store.");
+    else if(token)detail(d,"plugstate",token.UTF8String);
     else detail(d,"stateerror","Decapitator could not capture its current VST3 preset.");
 }
 static void show(Device* d){if(d->core->engine)number(d,"nativeEditor",d->core->engine->openEditor());}

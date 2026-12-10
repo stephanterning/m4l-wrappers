@@ -30,8 +30,17 @@ function flushEditorValues() {
     for (const [i,v] of edits) {
         const api=editorParameters.get(editorParameterName(i));
         if (!api || !Number(api.id) || Number(api.get("automation_state"))===1) continue;
-        if(Math.abs(toPlugin(i,Number(api.get("value")))-v)>1e-6) api.set("value",toLive(i,v));
+        const liveValue=Number(api.get("value"));
+        if (Math.abs(toPlugin(i,liveValue)-v)<=1e-6) continue;
+        if (Number(api.get("is_enabled"))===0) rejectEdit(i,liveValue);
+        else api.set("value",toLive(i,v));
     }
+}
+// Live keeps a parameter that a Rack Macro controls. Return the plug-in to Live's
+// value so the sound matches what the Set restores.
+function rejectEdit(i,liveValue) {
+    patch.getnamed(controlName(i)).message("set",liveValue);
+    control(i,liveValue);
 }
 function resetEditorCapture() {
     snapshotPending=false;

@@ -61,7 +61,7 @@
           "patching_rect": [
             10,
             1100,
-            922.0,
+            948,
             169
           ],
           "annotation": "Click Retry to look for the VST3 again if it fails to load. When the plug-in editor is open, click here to close it.",
@@ -5919,9 +5919,9 @@
     "latency": 0,
     "is_mpe": 0,
     "external_mpe_tuning_enabled": 0,
-    "minimum_live_version": "",
-    "minimum_max_version": "",
-    "platform_compatibility": 1,
+    "minimum_live_version": "12.0",
+    "minimum_max_version": "9.0.0",
+    "platform_compatibility": 0,
     "project": {
       "version": 1,
       "creationdate": 3590052493,

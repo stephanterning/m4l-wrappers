@@ -11,7 +11,7 @@ import time
 from host.portable_audio import install_audio
 
 ROOT = Path(__file__).resolve().parent
-WRAPPER_VERSION = "2.0-b4"
+WRAPPER_VERSION = "2.0-b5"
 AMXD_HEADER = bytes.fromhex("616d706604000000616161616d657461040000000700000070746368")
 
 
@@ -67,6 +67,7 @@ def build_device(device, output, decapitator_host="portable"):
     native = device.name == "decapitator" and decapitator_host == "macos"
     if native:
         product["sdkHost"] = True
+        patch["platform_compatibility"] = 1  # Mac Only: the SDK host is a macOS external.
     controller = (device / "controller.js").read_text(encoding="utf-8")
     definitions = device / "parameters.json"
     if definitions.exists():

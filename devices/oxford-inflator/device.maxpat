@@ -148,7 +148,7 @@
           "patching_rect": [
             10,
             1100,
-            630.0,
+            656,
             169.0
           ],
           "annotation": "If the VST3 is missing or fails to load, click Retry to try loading it again. When the plug-in editor is open, click the shaded area to close it.",
@@ -1342,7 +1342,7 @@
           ],
           "presentation": 1,
           "presentation_rect": [
-            609.5,
+            596.0,
             43.0,
             54.0,
             20.0
@@ -1395,7 +1395,7 @@
           ],
           "presentation": 1,
           "presentation_rect": [
-            609.5,
+            596.0,
             85.0,
             54.0,
             20.0
@@ -1448,7 +1448,7 @@
           ],
           "presentation": 1,
           "presentation_rect": [
-            609.5,
+            596.0,
             127.0,
             54.0,
             20.0
@@ -2906,8 +2906,8 @@
     "latency": 0,
     "is_mpe": 0,
     "external_mpe_tuning_enabled": 0,
-    "minimum_live_version": "",
-    "minimum_max_version": "",
+    "minimum_live_version": "12.0",
+    "minimum_max_version": "9.0.0",
     "platform_compatibility": 0,
     "project": {
       "version": 1,
