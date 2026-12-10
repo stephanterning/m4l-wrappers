@@ -17,6 +17,19 @@ function captureEditedBank() {
 const pendingEditorValues = new Map(), editorParameters = new Map();
 function flushEditorValues() {
     if (!pendingEditorValues.size) return;
+    const edits=Array.from(pendingEditorValues);
+    pendingEditorValues.clear();
+    for (const [i,v] of edits) {
+        const api=editorParameter(i);
+        if (api && Number(api.get("automation_state"))!==1) writeLiveValue(api,i,v);
+    }
+}
+// Writing Live's parameter updates its live.* control and records an ordinary Undo step.
+function writeEditorValue(i,v) {
+    const api=editorParameter(i);
+    return !!api && writeLiveValue(api,i,v);
+}
+function editorParameter(i) {
     if (!editorParameters.size) {
         const device = new LiveAPI(null,"this_device");
         const ids = device.get("parameters");
@@ -25,16 +38,15 @@ function flushEditorValues() {
             editorParameters.set(String(api.get("name")),api);
         }
     }
-    const edits=Array.from(pendingEditorValues);
-    pendingEditorValues.clear();
-    for (const [i,v] of edits) {
-        const api=editorParameters.get(editorParameterName(i));
-        if (!api || !Number(api.id) || Number(api.get("automation_state"))===1) continue;
-        const liveValue=Number(api.get("value"));
-        if (Math.abs(toPlugin(i,liveValue)-v)<=1e-6) continue;
-        if (Number(api.get("is_enabled"))===0) rejectEdit(i,liveValue);
-        else api.set("value",toLive(i,v));
-    }
+    const api=editorParameters.get(editorParameterName(i));
+    return api && Number(api.id) ? api : null;
+}
+function writeLiveValue(api,i,v) {
+    const liveValue=Number(api.get("value"));
+    if (Math.abs(toPlugin(i,liveValue)-v)<=1e-6) return false;
+    if (Number(api.get("is_enabled"))===0) { rejectEdit(i,liveValue); return false; }
+    api.set("value",toLive(i,v));
+    return true;
 }
 // Live keeps a parameter that a Rack Macro controls. Return the plug-in to Live's
 // value so the sound matches what the Set restores.

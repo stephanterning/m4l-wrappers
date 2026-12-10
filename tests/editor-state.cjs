@@ -12,7 +12,8 @@ for (const [device, names, edits] of [
 ]) {
     const dir=path.join(root,'devices',device);
     const parameters=device==='decapitator'?JSON.parse(fs.readFileSync(path.join(dir,'parameters.json'))):[];
-    const dials=new Map(), live=new Map(), turns=[], writes=[], snapshots=[], pluginValues=new Map(), actives=[];
+    const direct=device==='oxford-inflator';
+    const dials=new Map(), live=new Map(), turns=[], writes=[], snapshots=[], pluginValues=new Map(), actives=[], sent=[];
     parameters.forEach((p,i)=>{dials.set("param"+i,p.initial);live.set(i,p.initial);});
     class LiveAPI {
         constructor(_,p){this.id=p==='this_device'?1:Number(p.split(' ')[1]);}
@@ -35,17 +36,38 @@ for (const [device, names, edits] of [
         }}},bringtofront(){}},
         outlet:(port,cmd,i,v)=>{
             if(port===0&&cmd==='snapshot')snapshots.push(cmd);
-            if(port===0&&cmd==='param')pluginValues.set(i,v);
+            if(port===0&&cmd==='param'){pluginValues.set(i,v);sent.push(i);}
         }
     });
     vm.runInContext([path.join(dir,'controller.js'),...['editor-state','missing-plugin','meter-controls'].map(f=>path.join(root,'shared',f+'.js'))].map(f=>fs.readFileSync(f,'utf8')).join('\n'),ctx);
     vm.runInContext('phase="ready";editorShowing=true',ctx);
     for(const [i,v] of edits)ctx.edited(i,v);
-    assert.deepEqual(turns,['captureEditedBank']);
-    ctx[turns.shift()]();
+    if(direct)assert.deepEqual(turns,[],'Oxford writes vendor edits to Live without a queue');
+    else{assert.deepEqual(turns,['captureEditedBank']);ctx[turns.shift()]();}
     for(const [i,,expected] of edits){
-        if(i===2||i===3)assert.ok(!writes.includes(i), names[i]+' must stay with automation or its macro');
+        // Like a direct VST3, an Oxford editor edit takes over automation.
+        if(i===3||i===2&&!direct)assert.ok(!writes.includes(i), names[i]+' must stay with automation or its macro');
         else assert.ok(Math.abs(live.get(i)-expected)<1e-5, names[i]+' failed to reach Live');
+    }
+    if(direct){
+        // Live returns the written value through the control. The plug-in already holds it.
+        sent.length=0;
+        ctx.control(1,live.get(1));
+        assert.deepEqual(sent,[],'Live echoed an editor edit back to the plug-in');
+        // The plug-in reports each value the wrapper sends. That report is not an editor edit.
+        const writesBefore=writes.length;
+        ctx.control(0,6);
+        ctx.edited(0,pluginValues.get(0));
+        assert.equal(writes.length,writesBefore,'a plug-in echo was written to Live');
+        // During a drag Live returns both writes after the plug-in reported its second value.
+        sent.length=0;
+        ctx.edited(1,.7);ctx.edited(1,.3);
+        ctx.control(1,70);ctx.control(1,30);
+        assert.deepEqual(sent,[],'a delayed Live return moved the plug-in back during a drag');
+        assert.ok(Math.abs(live.get(1)-30)<1e-9);
+        // A later automation or Undo value still reaches the plug-in.
+        ctx.control(1,70);
+        assert.deepEqual(sent,[1]);
     }
     // The vendor already applied the Macro-controlled edit. Live's value must win in the plug-in too.
     const macroValue=live.get(3)??-1;
@@ -63,7 +85,7 @@ for (const [device, names, edits] of [
     vm.runInContext('editorWindow(1)',ctx);
     const deactivated=actives.filter(([n,v])=>v===0&&!n.startsWith('match')).length;
     assert.equal(deactivated>0, device!=='oxford-inflator', 'controls deactivated while the editor is open');
-    assert.equal(writes.length,edits.length-2);
+    assert.equal(writes.length,direct?edits.length-1+2:edits.length-2);
     const patch=JSON.parse(fs.readFileSync(path.join(dir,'device.maxpat'))).patcher;
     for(const [id,target] of [['hostTurn','maxHostControl'],['bankTurn','ox-ctrl']]){
         assert.ok(patch.boxes.some(b=>b.box.id===id&&b.box.text==='deferlow'));

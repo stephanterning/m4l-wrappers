@@ -31,25 +31,39 @@ const warningTask=new Task(flush,this);
 const loadTimeout=new Task(function(){if(phase==="loading")loaderror("The VST3 host did not respond.");},this);
 function panel(){return patch.getnamed("face");}
 function update(i,v){panel().message("value",i,v);}
+// Oxford reports every value it receives, so a report equal to what it holds is an echo.
+const pluginValues=[];
+// Live returns an editor write through the live.* control a few milliseconds later. During
+// a drag the plug-in has moved on by then, so the returned value must not reach it.
+const liveReturns=names.map(()=>[]);
 function control(i,value){
     const v=Number(value);update(i,v);
     if(phase==="ready"){
         const normalized=(v-low[i])/(high[i]-low[i]);
         noteParameter(i,normalized);
+        const pending=liveReturns[i],k=pending.findIndex(p=>Math.abs(p-normalized)<=1e-6);
+        if(k>=0){pending.splice(0,k+1);return;}
+        pending.length=0;
+        if(Math.abs(normalized-pluginValues[i])<=1e-6)return;
+        pluginValues[i]=normalized;
         outlet(0,"param",i,normalized);
     }
 }
-function synced(){for(let i=0;i<8;i++)control(i,Number(patch.getnamed(names[i]).getvalueof()));}
+function synced(){
+    pluginValues.length=0;
+    for(const pending of liveReturns)pending.length=0;
+    for(let i=0;i<8;i++)control(i,Number(patch.getnamed(names[i]).getvalueof()));
+}
 function ready(){loadTimeout.cancel();clear();status("ready");synced();if(storedState()==="none"||!storedState())outlet(0,"snapshot");}
 function edited(i,v){
     if(phase!=="ready"||i<0||i>=8)return;
     let value=low[i]+Math.max(0,Math.min(1,v))*(high[i]-low[i]);value=Math.round(value*(i<4?100000:1))/(i<4?100000:1);
-    const dial=patch.getnamed(names[i]);
-    if(editorShowing && Math.abs(Number(dial.getvalueof())-value)>(high[i]-low[i])*1e-6){
-        dial.message("set",value);
-        pendingEditorValues.set(i,v);
-    }
-    noteParameter(i,v);update(i,value);if(editorShowing)snapshotSoon();
+    noteParameter(i,v);update(i,value);
+    if(Math.abs(v-pluginValues[i])<=1e-6)return;
+    pluginValues[i]=v;
+    if(!editorShowing)return;
+    liveReturns[i].push(v);
+    if(!writeEditorValue(i,v))liveReturns[i].pop();
 }
 const expandedControls = [...pointerControls, "inputMeter", "outputMeter", "compensateOutputLabel",
     "compensationLabel", "compensationReadout", "match0", "match1", "match2", "collapseButton"];

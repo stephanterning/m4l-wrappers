@@ -119,6 +119,31 @@ Ersätt `set`, kön och den fördröjda LiveAPI-skrivningen med en enda skrivnin
 - ljudmotorn av
 - att spara med fönstret öppet och öppna igen
 
+#### Resultat av steg 2, 10 december
+
+En ändring i Sonnox-fönstret skrivs nu direkt till Lives parameter via LiveAPI, i samma ögonblick som Oxford rapporterar den. `set` på wrapperns reglage, kön och den fördröjda skrivningen används inte längre i Oxford. Spectre och Decapitator har kvar den gamla vägen.
+
+Wrappern minns två saker per parameter:
+- **Vilket värde pluginen har.** En rapport med det värdet är ett eko av något wrappern själv skickade, och den skrivs inte till Live. Oxford ekar varje värde direkt, med en avrundningsskillnad på ungefär 10⁻⁸.
+- **Vilka värden wrappern har skrivit till Live men ännu inte fått tillbaka.** Live svarar via wrapperns reglage 3–11 ms efter skrivningen. Under ett drag hinner pluginen rapportera nästa värde innan dess. Utan den här listan skickade wrappern det äldre värdet tillbaka till pluginen, som då hoppade bakåt mitt i draget. Det syntes i det första provet under uppspelning och är rättat. Ett nytt test i `tests/editor-state.cjs` täcker det.
+
+Prov i Live 12.4.16:
+
+| Prov | Resultat |
+|---|---|
+| Drag i pluginfönstret, Undo | Ett Undo-steg, även när draget gav två rapporter. Live slår ihop täta skrivningar till samma parameter. Pluginen fick tillbaka startvärdet. |
+| Öppna pluginfönstret under automation | Automationen fortsatte. Fyra automationsändringar nådde pluginen, och ingen skrevs tillbaka till Live. |
+| Drag i pluginfönstret under automation | Automationen togs över (`automation_state` 2) och Re-Enable Automation tändes, som med direkt VST3. Inget äldre värde skickades till pluginen. Re-Enable Automation gav pluginen automationens värde igen. |
+| Ljudmotorn av | Draget skrevs till Live. Undo ändrade Lives värde, men pluginen fick det först när ljudmotorn slogs på igen. Live skickar inga reglagevärden med ljudmotorn av, och vägen från Live till pluginen är densamma som i b5. |
+| Spara med pluginfönstret öppet, öppna igen | Setet innehöll Curve 28,4949. Efter omladdningen fick pluginen samma värde, och Sonnox visade 28,5. |
+
+Undo-menyn visar "Undo Change" i stället för "Change Effect". Med ljudmotorn av visas parameterns namn.
+
+Kvar att prova:
+- Rack Macro, som QA gör.
+- Ett långt drag för hand med många rapporter. Datorstyrningen ger högst två rapporter per drag.
+- En gång gick ett klick på lagret "Click to close plug-in window" igenom till CLIP 0 dB under lagret. Det gick inte att återskapa i två nya försök. Lagret tas bort i steg 3.
+
 ### Steg 3 · Ta bort bevakningen av fönstret
 
 Ta bort pollningen av fönstret, det mörka lagret och avstängningen av reglagen för Oxford. Kontrollera att Gain Match fortfarande spärras efter en ändring i pluginfönstret. Det sker nu via den vanliga vägen för ändrade reglage.

@@ -51,11 +51,19 @@ __trace("ready", "host");
 
 CTRL = """
 const __observers = [];
+let __liveWriteDepth = 0;
 const __controlValue = i => Number(patch.getnamed(controlName(i)).getvalueof());
-__wrap("control", (i, value) => __trace("fromLive", i, value, phase));
-__wrap("edited", (i, v) => __controlValue(i),
-       (before, i, v) => __trace("edited", i, v, "editorShowing", editorShowing,
-                                 "control", before, "->", __controlValue(i)));
+__wrap("control", (i, value) => __trace("fromLive", i, value, phase,
+                                        "plugin", pluginValues[i], "pendingReturns", liveReturns[i].join(","),
+                                        "insideLiveWrite", __liveWriteDepth));
+__wrap("edited", (i, v) => [__controlValue(i), pluginValues[i]],
+       (before, i, v) => __trace("edited", i, v, "editorShowing", editorShowing, "plugin", before[1],
+                                 "control", before[0], "->", __controlValue(i)));
+__wrap("writeLiveValue", (api, i, v) => {
+    __liveWriteDepth++;
+    __trace("liveWrite", i, v, "live", Number(api.get("value")), "enabled", Number(api.get("is_enabled")),
+            "automation", Number(api.get("automation_state")));
+}, () => { __liveWriteDepth--; __trace("liveWriteDone"); });
 __wrap("flushEditorValues", () => Array.from(pendingEditorValues),
        pending => {
            for (const [i, v] of pending) {
