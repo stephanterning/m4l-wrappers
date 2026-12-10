@@ -24,10 +24,28 @@ function flushEditorValues() {
         if (api && Number(api.get("automation_state"))!==1) writeLiveValue(api,i,v);
     }
 }
+// A plug-in can apply its own edit after a host write sent while it reports that edit,
+// so a Macro-controlled edit returns to Live's value on the next UI turn.
+const rejectedEdits = new Set();
 // Writing Live's parameter updates its live.* control and records an ordinary Undo step.
 function writeEditorValue(i,v) {
     const api=editorParameter(i);
-    return !!api && writeLiveValue(api,i,v);
+    if (!api) return false;
+    if (Number(api.get("is_enabled"))===0) {
+        if (!rejectedEdits.size) patch.getnamed("bankTurn").message("returnRejectedEdits");
+        rejectedEdits.add(i);
+        return false;
+    }
+    return writeLiveValue(api,i,v);
+}
+function returnRejectedEdits() {
+    const slots=Array.from(rejectedEdits);
+    rejectedEdits.clear();
+    if (phase!=="ready") return;
+    for (const i of slots) {
+        const api=editorParameter(i);
+        if (api) rejectEdit(i,Number(api.get("value")));
+    }
 }
 function editorParameter(i) {
     if (!editorParameters.size) {
@@ -57,6 +75,7 @@ function rejectEdit(i,liveValue) {
 function resetEditorCapture() {
     snapshotPending=false;
     pendingEditorValues.clear();
+    rejectedEdits.clear();
     editorParameters.clear();
 }
 function probeEditorWindow() { if (editorShowing) outlet(0,"checkEditorWindow"); }

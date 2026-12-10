@@ -195,6 +195,14 @@ QA kör hela provet mot b5 och mot Oxford direkt i Live, enligt [överlämningen
 
 Oxford sparar nu inget paket för en ny instans. Lives åtta reglage återställer allt, och A/B och presetnamnet är redan godkända som undantag. `tests/oxford.cjs` fångar felet om skrivningen kommer tillbaka. I mitt eget prov i Live 12.4.16 gav två insättningar på ett tomt ljudspår var sin post, "Undo Insert Device", och ett Undo tog bort enheten. Övriga prov hann QA inte köra, så de görs i omprovet. Godkänns piloten förs mönstret över till Spectre. Inställningen per enhet tas sedan bort, så att bara den nya vägen finns kvar.
 
+#### Andra QA-körningen, 10 december: underkänd
+
+[QA:s omprov](../tests/portable/oxford-pilot-independent-retest.md) godkände alla prov utom prov 3, Rack Macro. Ny instans gick nu igenom två gånger, och ett långt drag med 1 625 rapporter från Sonnox gav ett enda Undo-steg. Med Effect styrd av Macro 1 på 4/127 drog QA i Sonnox-fönstret 20 gånger. Efter 19 drag gick Sonnox tillbaka till 3,1 %. Efter drag 20 stod Sonnox kvar på 70 %, medan Live och makrot visade 3,15 %. Ljudet låg 2,45 dB för högt tills makrot flyttades. b5 gick tillbaka korrekt på alla 24 drag.
+
+Orsaken är att rättningen skickades för tidigt. När makrot styr parametern får Live inte ändra den, så wrappern skickar makrots värde tillbaka till pluginen. I piloten skedde det direkt, medan Sonnox fortfarande rapporterade sin egen ändring. Pluginen kan då lägga sin ändring ovanpå det värde som just skickats. b5 väntade till nästa varv i Max och fick därför aldrig felet.
+
+Rättningen väntar nu till nästa varv, som i b5. Alla vanliga ändringar skrivs fortfarande till Live direkt. `tests/editor-state.cjs` fångar felet om rättningen skickas inne i rapporten igen. I mitt eget prov i Live 12.4.16 mappade jag Effect till Macro 1 på 0 och drog fyra gånger i Sonnox-fönstret. Varje gång kom rättningen först efter pluginens sista rapport. Pluginen bekräftade 0, fönstret visade 0 %, och dragen gav inga Undo-poster. Felet kom bara i ett av 20 drag hos QA, så mitt prov kan inte visa att det är borta. Det avgör QA genom att mäta ljudet efter varje drag.
+
 ## Godkännande
 
 | Prov | Krav |

@@ -43,7 +43,13 @@ for (const [device, names, edits] of [
     // Oxford does not track its window, so its edits must reach Live without it.
     vm.runInContext('phase="ready";editorShowing='+!direct,ctx);
     for(const [i,v] of edits)ctx.edited(i,v);
-    if(direct)assert.deepEqual(turns,[],'Oxford writes vendor edits to Live without a queue');
+    if(direct){
+        // Oxford writes vendor edits to Live at once. Only the Macro correction waits for the
+        // next UI turn, because the plug-in can override a write sent while it reports.
+        assert.deepEqual(turns,['returnRejectedEdits']);
+        assert.ok(!sent.includes(3),'the Macro value was sent inside the plug-in report');
+        ctx[turns.shift()]();
+    }
     else{assert.deepEqual(turns,['captureEditedBank']);ctx[turns.shift()]();}
     for(const [i,,expected] of edits){
         // Like a direct VST3, an Oxford editor edit takes over automation.
