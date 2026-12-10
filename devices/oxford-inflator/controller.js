@@ -8,11 +8,6 @@ let phase="cold",queue=null,key="";
 const liveNames=["Input","Effect","Curve","Output","Effect In","Band Split","Clip 0 dB","VST3 Bypass"];
 function editorParameterName(i){return liveNames[i];}
 function controlName(i){return names[i];}
-// Live's eight parameters restore everything the editor can change. Saving the bank
-// during editing would add Undo steps and, with the editor open, clear Redo.
-const editorEditsSaveBank=false;
-// An inactive live.* control ignores Live's Undo, so the plug-in would keep the undone value.
-const editorDeactivatesControls=false;
 function toPlugin(i,value){return (value-low[i])/(high[i]-low[i]);}
 function toLive(i,v){return low[i]+Math.max(0,Math.min(1,v))*(high[i]-low[i]);}
 // Retain the existing storage key so older Live sets can restore VST3 state.
@@ -61,7 +56,7 @@ function edited(i,v){
     noteParameter(i,v);update(i,value);
     if(Math.abs(v-pluginValues[i])<=1e-6)return;
     pluginValues[i]=v;
-    if(!editorShowing)return;
+    // Live's eight parameters restore everything the editor can change, so the bank is not saved here.
     liveReturns[i].push(v);
     if(!writeEditorValue(i,v))liveReturns[i].pop();
 }

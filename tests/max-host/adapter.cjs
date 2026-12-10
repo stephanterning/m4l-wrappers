@@ -122,6 +122,18 @@ reset();context.openPlugin();context.closePlugin();drain();
 assert.ok(was(0, "wclose") && was(1, "editorWindow", 0));
 context.load("AQID");reset();context.openPlugin();assert.deepEqual(events, []);
 drain();
+{
+    // Oxford's button only opens the window. Nothing reads its geometry afterwards.
+    const untracked = instantiate({product:{...product, untrackedEditor:true}});
+    const saved = context; context = untracked;
+    untracked.load("AQID");drain();reset();
+    untracked.openPlugin();untracked.openPlugin();
+    assert.deepEqual(events, [[0,"wclose"],[0,"open"],[0,"wclose"],[0,"open"]]);
+    assert.equal(jobs.length, 0);
+    untracked.closePlugin();
+    assert.equal(events.length, 4);
+    context = saved;
+}
 
 
 // A saved Live Set contains the last good token even if the device stays missing

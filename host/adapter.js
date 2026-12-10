@@ -424,6 +424,10 @@ function checkEditorWindow() {
 function openPlugin() {
     if (phase !== "ready" || editorRequested) return;
     if (product.sdkHost) { outlet(0,"showeditor"); return; }
+    // Every edit in this window reaches Live as a parameter change, so the wrapper
+    // has no use for knowing whether it is open. "open" leaves an open window behind
+    // Live, so closing first brings it to the front.
+    if (product.untrackedEditor) { outlet(0, "wclose"); outlet(0, "open"); return; }
     closedRect = editorRect();
     outlet(0, "open");
     editorRequested = true;

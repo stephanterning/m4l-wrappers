@@ -33,7 +33,7 @@ Båda felen pekar på omvägen i punkt 2 och på paketskrivningarna i punkt 4.
 
 1. **Från Live till pluginen** som i dag.
 2. **Från pluginfönstret till Live i ett steg.** En ändring i pluginfönstret blir en vanlig ändring av Lives reglage, direkt, utan kö och utan att hela paketet sparas. Om Live inte tar emot ändringen, för att ett Rack Macro styr parametern, skickas Lives värde tillbaka till pluginen, som i b5.
-3. **Ingen bevakning av fönstret.** Wrappern behöver inte veta om pluginfönstret är öppet. Reglagen fungerar hela tiden. Knappen "Open plug-in" öppnar bara fönstret.
+3. **Ingen bevakning av fönstret.** Wrappern behöver inte veta om pluginfönstret är öppet. Reglagen fungerar hela tiden. Knappen "Open plug-in" öppnar fönstret eller tar fram det.
 4. **Paketet sparas sällan.** Det fångas när en ny instans skapas. För Oxford räcker det, eftersom Lives reglage återställer allt annat när setet öppnas. Paketet finns kvar för att setet ska kunna sparas om medan pluginen saknas.
 
 ## Lager som tas bort eller behålls
@@ -147,6 +147,26 @@ Kvar att prova:
 ### Steg 3 · Ta bort bevakningen av fönstret
 
 Ta bort pollningen av fönstret, det mörka lagret och avstängningen av reglagen för Oxford. Kontrollera att Gain Match fortfarande spärras efter en ändring i pluginfönstret. Det sker nu via den vanliga vägen för ändrade reglage.
+
+#### Resultat av steg 3, 10 december
+
+Oxford vet inte längre om pluginfönstret är öppet. Det styrs av `untrackedEditor` i `devices/oxford-inflator/device.json`. Knappen "Open plug-in" frågar inte efter fönstrets storlek och startar ingen bevakning. Eftersom inget fönsterläge rapporteras visas aldrig det mörka lagret, och reglagen är aktiva hela tiden. Varje rapport från pluginen som inte är ett eko skrivs till Live, oavsett om fönstret är öppet. Inställningarna `editorEditsSaveBank` och `editorDeactivatesControls` behövs därför inte längre i Oxford. Spectre och Decapitator bevakar fönstret som förut.
+
+Proven visade en följd av att lagret är borta. **Ett klick i Live lägger Sonnox-fönstret bakom Lives huvudfönster**, eftersom Max fönster inte flyter ovanpå Live. `open` tar inte fram ett fönster som redan är öppet. I b5 märktes det inte, eftersom ett klick i wrappern stängde fönstret. Knappen stänger nu fönstret och öppnar det igen. Då kommer det fram oavsett var det låg.
+
+Prov i Live 12.4.16:
+
+| Prov | Resultat |
+|---|---|
+| Öppna pluginfönstret | Fönstret öppnades. Loggen visade bara `openPlugin`, inget fönsterläge och ingen bevakning. Inget mörkt lager. |
+| Wrapperns reglage med pluginfönstret öppet | Effect följde med till pluginen. Ekot skrevs inte tillbaka till Live. |
+| Fönstret bakom Live, klick på "Open plug-in" | Fönstret kom fram igen. |
+| Drag i pluginfönstret | En skrivning till Live per rapport, som i steg 2. |
+| Gain Match efter drag i pluginfönstret, under uppspelning | Knapparna spärrades i samma ögonblick som Sonnox rapporterade ändringen och blev tillgängliga igen 3,2 s senare. |
+| Gain Match med pluginfönstret öppet | Fungerar. Post Gain sattes till -1,7 dB. Tidigare var Gain Match spärrad så länge fönstret var öppet. |
+| Undo två gånger | Först Gain Match, sedan hela Curve-draget i ett steg. Pluginen fick tillbaka Curve 0. |
+
+Med fönstret stängt beter sig ändringar från pluginen likadant som med fönstret öppet i steg 2, så automationsproven där gäller även nu. Oxfords ekon skiljer sig bara med flyttalsavrundning, ungefär 3·10⁻⁸, långt under gränsen på 10⁻⁶.
 
 ### Steg 4 · Fullständig QA och beslut
 

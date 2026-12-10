@@ -40,7 +40,8 @@ for (const [device, names, edits] of [
         }
     });
     vm.runInContext([path.join(dir,'controller.js'),...['editor-state','missing-plugin','meter-controls'].map(f=>path.join(root,'shared',f+'.js'))].map(f=>fs.readFileSync(f,'utf8')).join('\n'),ctx);
-    vm.runInContext('phase="ready";editorShowing=true',ctx);
+    // Oxford does not track its window, so its edits must reach Live without it.
+    vm.runInContext('phase="ready";editorShowing='+!direct,ctx);
     for(const [i,v] of edits)ctx.edited(i,v);
     if(direct)assert.deepEqual(turns,[],'Oxford writes vendor edits to Live without a queue');
     else{assert.deepEqual(turns,['captureEditedBank']);ctx[turns.shift()]();}
@@ -78,13 +79,13 @@ for (const [device, names, edits] of [
     assert.equal(snapshots.length,banks);
     ctx.captureEditedBank();
     assert.equal(snapshots.length,banks);
-    vm.runInContext('editorShowing=true;editorWindow(0)',ctx);
-    assert.equal(snapshots.length,device==='oxford-inflator'?0:2, 'closing the editor saves the bank only where edits need it');
-    // Undo and automation reach an Oxford parameter only while its live.* control stays active.
-    actives.length=0;
-    vm.runInContext('editorWindow(1)',ctx);
-    const deactivated=actives.filter(([n,v])=>v===0&&!n.startsWith('match')).length;
-    assert.equal(deactivated>0, device!=='oxford-inflator', 'controls deactivated while the editor is open');
+    if(!direct){
+        vm.runInContext('editorWindow(0)',ctx);
+        assert.equal(snapshots.length,2,'closing the editor saves the bank');
+        actives.length=0;
+        vm.runInContext('editorWindow(1)',ctx);
+        assert.ok(actives.some(([n,v])=>v===0&&!n.startsWith('match')),'controls deactivated while the editor is open');
+    }
     assert.equal(writes.length,direct?edits.length-1+2:edits.length-2);
     const patch=JSON.parse(fs.readFileSync(path.join(dir,'device.maxpat'))).patcher;
     for(const [id,target] of [['hostTurn','maxHostControl'],['bankTurn','ox-ctrl']]){

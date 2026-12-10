@@ -75,6 +75,8 @@ __wrap("flushEditorValues", () => Array.from(pendingEditorValues),
 __wrap("plugstate", data => storedState() !== String(data),
        (changed, data) => __trace("bankWrite", changed && phase === "ready" ? "written" : "unchanged", String(data).length));
 __wrap("editorWindow", value => __trace("editorWindow", value));
+__wrap("setMatchAvailability", () => canMatch.join(","),
+       before => { if (canMatch.join(",") !== before) __trace("gainMatch", canMatch.join(",")); });
 __wrap("initialized", null, () => {
     if (__observers.length) return;
     const device = new LiveAPI(null, "this_device");
@@ -100,16 +102,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "build" / "pilot-trace")
     parser.add_argument("--log", default="/tmp/m4l-oxford-trace.log")
-    parser.add_argument("--keep-controls-active", action="store_true",
-                        help="Experiment: never deactivate the wrapper controls while the editor is open")
     args = parser.parse_args()
-    ctrl_extra = CTRL + ("\npointerControls.splice(0);\n__trace(\"controls\", \"always active\");\n"
-                         if args.keep_controls_active else "")
     original_freeze = build.freeze
 
     def traced_freeze(patch, path, resources):
         boxes = {row["box"].get("varname"): row["box"] for row in patch["boxes"]}
-        for name, source, extra in (("ctrl", "ctrl", ctrl_extra), ("maxHostControl", "host", HOST)):
+        for name, source, extra in (("ctrl", "ctrl", CTRL), ("maxHostControl", "host", HOST)):
             boxes[name]["code"] += "\n" + COMMON % (json.dumps(args.log), json.dumps(source)) + extra
         original_freeze(patch, path.with_name("Oxford Trace.amxd"), resources)
 
