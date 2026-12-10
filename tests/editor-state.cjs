@@ -4,17 +4,25 @@ const path = require('node:path');
 const vm = require('node:vm');
 const root = path.join(__dirname, '..');
 
-for (const [device, names, edits] of [
-    ['oxford-inflator', ['Input','Effect','Curve','Output','Effect In','Band Split','Clip 0 dB'],
-        [[0,.5,3],[1,.65,65],[2,.25,-25],[3,.25,-9],[4,0,0],[5,1,1],[6,0,0]]],
-    ['decapitator', ['Style','Drive','Punish','Low Cut','Tone','High Cut','Mix','AutoGain','Thump','High Cut Slope','OutputTrim'],
-        [[0,.25,1],[1,.34,3.4],[2,1,1],[3,.5,Math.sqrt(20*1000)],[4,.75,6],[10,.75,-6]]],
+function definitions(dir) {
+    const file=path.join(dir,'parameters.json');
+    if(fs.existsSync(file))return JSON.parse(fs.readFileSync(file));
+    const inline=fs.readFileSync(path.join(dir,'controller.js'),'utf8').match(/^const parameters = (\[.*\]);$/m);
+    return inline?JSON.parse(inline[1]):null;
+}
+
+for (const [device, edits] of [
+    ['oxford-inflator', [[0,.5,3],[1,.65,65],[2,.25,-25],[3,.25,-9],[4,0,0],[5,1,1],[6,0,0]]],
+    ['spectre', [[0,.5,Math.sqrt(20*20000)],[1,.65,7.8],[2,.25,2.575],[3,0,0],[7,.5,6],[32,.3,30],[33,1,1]]],
+    ['decapitator', [[0,.25,1],[1,.34,3.4],[2,1,1],[3,.5,Math.sqrt(20*1000)],[4,.75,6],[10,.75,-6]]],
 ]) {
     const dir=path.join(root,'devices',device);
-    const parameters=device==='decapitator'?JSON.parse(fs.readFileSync(path.join(dir,'parameters.json'))):[];
-    const direct=device==='oxford-inflator';
-    const dials=new Map(), live=new Map(), turns=[], writes=[], snapshots=[], pluginValues=new Map(), actives=[], sent=[];
-    parameters.forEach((p,i)=>{dials.set("param"+i,p.initial);live.set(i,p.initial);});
+    const parameters=definitions(dir);
+    const names=parameters?parameters.map(p=>p.name):['Input','Effect','Curve','Output','Effect In','Band Split','Clip 0 dB'];
+    // Oxford and Spectre write vendor edits straight to Live and do not track the editor window.
+    const direct=device!=='decapitator';
+    const dials=new Map(), live=new Map(), turns=[], writes=[], snapshots=[], pluginValues=new Map(), actives=[], sent=[], face=[];
+    (parameters||[]).forEach((p,i)=>{dials.set("param"+i,p.initial);live.set(i,p.initial);});
     class LiveAPI {
         constructor(_,p){this.id=p==='this_device'?1:Number(p.split(' ')[1]);}
         get(k){
@@ -27,24 +35,27 @@ for (const [device, names, edits] of [
         }
         set(k,v){assert.equal(k,'value');live.set(this.id-100,v);writes.push(this.id-100);}
     }
-    const ctx=vm.createContext({parameters, LiveAPI,
+    const globals={LiveAPI,
         Task:class{schedule(){throw Error('audio clock used by an editor change');}cancel(){}},
-        patcher:{getnamed(n){return {getvalueof:()=>dials.get(n)??-1,message:(m,v)=>{
+        patcher:{getnamed(n){return {getvalueof:()=>dials.get(n)??-1,message:(m,...a)=>{
             if(n==='bankTurn')turns.push(m);
-            if(m==='active')actives.push([n,v]);
-            if(m==='set'||m==='float'||m==='int')dials.set(n,v);
+            if(n==='face')face.push([m,...a]);
+            if(m==='active')actives.push([n,a[0]]);
+            if(m==='set'||m==='float'||m==='int')dials.set(n,a[0]);
         }}},bringtofront(){}},
         outlet:(port,cmd,i,v)=>{
             if(port===0&&cmd==='snapshot')snapshots.push(cmd);
             if(port===0&&cmd==='param'){pluginValues.set(i,v);sent.push(i);}
         }
-    });
+    };
+    // The build prepends parameters.json to the controller.
+    if(fs.existsSync(path.join(dir,'parameters.json')))globals.parameters=parameters;
+    const ctx=vm.createContext(globals);
     vm.runInContext([path.join(dir,'controller.js'),...['editor-state','missing-plugin','meter-controls'].map(f=>path.join(root,'shared',f+'.js'))].map(f=>fs.readFileSync(f,'utf8')).join('\n'),ctx);
-    // Oxford does not track its window, so its edits must reach Live without it.
     vm.runInContext('phase="ready";editorShowing='+!direct,ctx);
     for(const [i,v] of edits)ctx.edited(i,v);
     if(direct){
-        // Oxford writes vendor edits to Live at once. Only the Macro correction waits for the
+        // A vendor edit is written to Live at once. Only the Macro correction waits for the
         // next UI turn, because the plug-in can override a write sent while it reports.
         assert.deepEqual(turns,['returnRejectedEdits']);
         assert.ok(!sent.includes(3),'the Macro value was sent inside the plug-in report');
@@ -52,36 +63,37 @@ for (const [device, names, edits] of [
     }
     else{assert.deepEqual(turns,['captureEditedBank']);ctx[turns.shift()]();}
     for(const [i,,expected] of edits){
-        // Like a direct VST3, an Oxford editor edit takes over automation.
+        // Like a direct VST3, a direct editor edit takes over automation.
         if(i===3||i===2&&!direct)assert.ok(!writes.includes(i), names[i]+' must stay with automation or its macro');
         else assert.ok(Math.abs(live.get(i)-expected)<1e-5, names[i]+' failed to reach Live');
     }
     if(direct){
+        const toLive=(i,v)=>ctx.toLive(i,v);
         // Live returns the written value through the control. The plug-in already holds it.
         sent.length=0;
         ctx.control(1,live.get(1));
         assert.deepEqual(sent,[],'Live echoed an editor edit back to the plug-in');
         // The plug-in reports each value the wrapper sends. That report is not an editor edit.
         const writesBefore=writes.length;
-        ctx.control(0,6);
+        ctx.control(0,toLive(0,.6));
         ctx.edited(0,pluginValues.get(0));
         assert.equal(writes.length,writesBefore,'a plug-in echo was written to Live');
         // During a drag Live returns both writes after the plug-in reported its second value.
         sent.length=0;
         ctx.edited(1,.7);ctx.edited(1,.3);
-        ctx.control(1,70);ctx.control(1,30);
+        ctx.control(1,toLive(1,.7));ctx.control(1,toLive(1,.3));
         assert.deepEqual(sent,[],'a delayed Live return moved the plug-in back during a drag');
-        assert.ok(Math.abs(live.get(1)-30)<1e-9);
+        assert.ok(Math.abs(live.get(1)-toLive(1,.3))<1e-9);
         // A later automation or Undo value still reaches the plug-in.
-        ctx.control(1,70);
+        ctx.control(1,toLive(1,.7));
         assert.deepEqual(sent,[1]);
     }
     // The vendor already applied the Macro-controlled edit. Live's value must win in the plug-in too.
     const macroValue=live.get(3)??-1;
     assert.ok(Math.abs(pluginValues.get(3)-ctx.toPlugin(3,macroValue))<1e-9, names[3]+' kept the rejected vendor value');
     assert.equal(dials.get(ctx.controlName(3)),macroValue);
-    // Oxford's Live parameters carry its whole state. A bank write would add an Undo step.
-    const banks=device==='oxford-inflator'?0:1;
+    // Live's parameters carry the whole state of a direct device. A bank write would add an Undo step.
+    const banks=direct?0:1;
     assert.equal(snapshots.length,banks);
     ctx.captureEditedBank();
     assert.equal(snapshots.length,banks);
@@ -93,6 +105,30 @@ for (const [device, names, edits] of [
         assert.ok(actives.some(([n,v])=>v===0&&!n.startsWith('match')),'controls deactivated while the editor is open');
     }
     assert.equal(writes.length,direct?edits.length-1+2:edits.length-2);
+    if(device==='spectre'){
+        // A panel drag reaches the plug-in at once and Live through one write per value.
+        // Live returns the earlier values late. They reach neither the plug-in nor the panel,
+        // because the panel drags relative to the value it shows.
+        const writesBefore=writes.length;
+        sent.length=0;face.length=0;
+        ctx.param(13,.25);ctx.param(13,.5);
+        assert.deepEqual(sent,[13,13]);
+        assert.equal(writes.length,writesBefore+2);
+        ctx.control(13,ctx.toLive(13,.25));ctx.control(13,ctx.toLive(13,.5));
+        assert.deepEqual(sent,[13,13],'a delayed Live return reached the plug-in during a panel drag');
+        assert.deepEqual(face,[],'a delayed Live return moved the panel during a drag');
+        assert.ok(Math.abs(live.get(13)-6)<1e-9);
+        // A choice from the panel snaps to Live's step before it reaches the plug-in.
+        ctx.param(4,.32);
+        assert.equal(pluginValues.get(4),.3);
+        assert.equal(live.get(4),3);
+        // Undo returns the start value, which reaches both.
+        ctx.control(13,0);
+        assert.equal(pluginValues.get(13),0);
+        assert.deepEqual(face.at(-1),['param',13,0]);
+        assert.deepEqual(turns,[]);
+        assert.equal(snapshots.length,0,'a panel edit saved the bank');
+    }
     const patch=JSON.parse(fs.readFileSync(path.join(dir,'device.maxpat'))).patcher;
     for(const [id,target] of [['hostTurn','maxHostControl'],['bankTurn','ox-ctrl']]){
         assert.ok(patch.boxes.some(b=>b.box.id===id&&b.box.text==='deferlow'));

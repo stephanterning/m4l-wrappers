@@ -47,38 +47,37 @@ function plugstate(data) {
 }
 function editorParameterName(i) { return parameters[i].name; }
 function controlName(i) { return "param" + i; }
-const editorEditsSaveBank = true, editorDeactivatesControls = true;
 function control(index, value) {
     if (!parameters[index]) return;
     const normalized = toPlugin(index, value);
+    // The panel drags relative to the value it shows, so an older returned value must not reach it.
+    if (phase === "ready" && takeLiveReturn(index, normalized)) return;
     panel().message("param", index, normalized);
     if (phase === "ready") {
         noteParameter(index,normalized);
-        outlet(0, "param", index, normalized);
+        if (pluginTakes(index, normalized)) outlet(0, "param", index, normalized);
     }
 }
+// Live's 39 parameters restore everything the panel and the editor can change, so neither saves the bank.
 function param(index, normalized) {
-    // Edits from the embedded panel pass through the Live parameter for automation and recall.
     if (phase !== "ready" || !parameters[index]) return;
-    patch.getnamed("param"+index).message(parameters[index].choices ? "int" : "float", toLive(index, normalized));
-    pendingEditorValues.set(index,normalized);
-    snapshotSoon();
+    // Choices snap to Live's steps so that the plug-in and Live hold the same value.
+    const v = toPlugin(index, toLive(index, normalized));
+    noteParameter(index, v);
+    if (editReachesLive(index, v)) outlet(0, "param", index, v);
 }
 function edited(index, normalized) {
     if (phase !== "ready" || !parameters[index]) return;
-    const dial = patch.getnamed("param"+index);
-    if (editorShowing && Math.abs(toPlugin(index, dial.getvalueof()) - normalized) > 1e-6) {
-        dial.message("set",toLive(index,normalized));
-        pendingEditorValues.set(index,normalized);
-    }
     noteParameter(index, normalized);
     panel().message("param", index, normalized);
-    if (editorShowing) snapshotSoon();
+    editReachesLive(index, normalized);
 }
 function syncPlugin() {
     const values = parameters.map((p, i) => toPlugin(i, patch.getnamed("param"+i).getvalueof()));
     panel().message("params", ...values);
-    if (phase === "ready") values.forEach((v, i) => outlet(0, "param", i, v));
+    if (phase !== "ready") return;
+    forgetPluginValues();
+    values.forEach((v, i) => { if (pluginTakes(i, v)) outlet(0, "param", i, v); });
 }
 const loadTimeout = new Task(function () { if (phase === "loading") loaderror("The VST3 host did not respond."); }, this);
 const warningTask = new Task(flush, this);
@@ -97,10 +96,11 @@ function load() {
     clear(); status("loading"); loadTimeout.schedule(15000);
     loadSavedPlugin();
 }
+// A new instance saves no bank. Saving one would put an extra entry in Undo right after
+// the device is inserted.
 function ready() {
     loadTimeout.cancel(); clear(); status("ready"); syncPlugin();
     audition(patch.getnamed("deltaListen").getvalueof());
-    if (!storedState() || storedState() === "none") outlet(0,"snapshot");
 }
 var pluginEditorMessage = "open";
 function action() {

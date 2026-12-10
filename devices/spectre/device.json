@@ -49,7 +49,8 @@
       "Processing",
       "Bypass"
     ],
-    "uiQueueStartup": true
+    "uiQueueStartup": true,
+    "untrackedEditor": true
   },
   "panel": "spectre-bands-v1.js",
   "resources": {

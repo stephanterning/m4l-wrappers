@@ -78,6 +78,8 @@ ctx.load();
 assert.deepEqual(commands.at(-1),['load','AQI=']);
 values.bankState=['none'];
 ctx.initialized();ctx.ready();
+// Inserting a device must leave only Live's own Undo step.
+assert.ok(!commands.some(c=>c[0]==='snapshot'),'a new instance saved its bank');
 if(boxes.spectreView){
     assert.deepEqual(boxes.spectreView.restore,[0]);
     assert.equal(values.spectreView,0);
@@ -125,13 +127,13 @@ if(boxes.spectreView){
 const initial=commands.filter(c=>c[0]==='param').slice(-39);
 assert.equal(initial.length,39);
 assert.deepEqual(initial[34],['param',34,.5]);assert.deepEqual(initial[35],['param',35,1]);
+const lastParam=slot=>commands.findLast(c=>c[0]==='param'&&c[1]===slot);
 for(let i=0;i<39;i++) {
     const d=boxes['param'+i].saved_attribute_attributes.valueof;
-    const raw=d.parameter_enum?1:.72;
+    const raw=d.parameter_enum?(ctx.toPlugin(i,values['param'+i])>=.5?0:1):.72;
     ctx.param(i,raw);
     const last=commands.filter(c=>c[0]==='param').at(-1);
     assert.equal(last[1],i);assert(Math.abs(last[2]-raw)<1e-12);
-    vm.runInContext("editorShowing=true",ctx); ctx.edited(i,0); vm.runInContext("editorShowing=false",ctx);assert.equal(values['param'+i],d.parameter_mmin);
 }
 // A macro assigned on another page must still reach the original VST3 slot.
 inspector.status("ready");
@@ -142,14 +144,14 @@ for (let band=0; band<5; band++) {
         const choices = boxes["param"+slot].saved_attribute_attributes.valueof.parameter_enum;
         for (let value=0; value<choices.length; value++) {
             ctx.control(slot,value);
-            assert.deepEqual(commands.at(-1),["param",slot,value/(choices.length-1)]);
+            assert.deepEqual(lastParam(slot),["param",slot,value/(choices.length-1)]);
         }
         assert.equal(objects.get("param"+slot).hidden,true);
     }
     inspector.setView(false,band);
     for (const slot of [34,35,36]) {
         ctx.control(slot,1);
-        assert.deepEqual(commands.at(-1),["param",slot,slot===35?1:0.5]);
+        assert.deepEqual(lastParam(slot),["param",slot,slot===35?1:0.5]);
         assert.equal(objects.get("param"+slot).hidden,true);
     }
 }
@@ -278,28 +280,15 @@ for(const [outcome,duration] of [['missing',50],['missing',1400],['loaderror',50
 assert.equal(overlay.hidden,true);assert.equal(overlay.ignoreclick,true);
 assert(ui.some(e=>e[0]==='face' && e[1]==='status' && e[2]==='ready'));
 if (boxes.maxPlugin) {
-    ctx.editorWindow(1);
-    assert.equal(lastStatus(), 'editor');
-    assert.equal(overlay.hidden, false);
-    assert.equal(overlay.ignoreclick, false);
-    const click = vm.createContext({mgraphics:{init(){},redraw(){}}, Task,
-        jsarguments:[null,...boxes.warningOverlay.jsarguments],
-        outlet:(_, message)=>ctx[message]()});
-    vm.runInContext(entries.get(boxes.warningOverlay.filename).toString(), click);
-    click.status('editor');
-    click.onclick(1,1,1); // The input meter is also a close target.
-    assert.deepEqual(commands.at(-1), ['closePlugin']);
+    // The wrapper does not track the vendor window. An edit there makes a settled level report stale.
     ctx.syncGains();
     ctx.setPlaying(true);
     const revision = vm.runInContext('matchRevision',ctx);
     const epoch = vm.runInContext('epoch',ctx);
     const before = values.postOutput;
     const report = rev => ctx.levels(epoch,1,1,-18,-18,-18,-12,-12,-12,rev);
-    report(revision);
-    for (const row of [0,1,2]) ctx.gainmatch(row);
-    assert.equal(values.postOutput,before);
-    ctx.editorWindow(0);
-    report(revision); // A settled packet queued before the editor closed.
+    ctx.edited(7,.9);
+    report(revision); // A settled packet queued before the edit.
     for (const row of [0,1,2]) ctx.gainmatch(row);
     assert.equal(values.postOutput,before);
     report(vm.runInContext('matchRevision',ctx));
@@ -311,8 +300,7 @@ if (boxes.maxPlugin) {
 }
 console.log('Track-named English missing warning, Retry reload, and restored state routing passed.');
 
-// Simulate Max accepting a GUI edit while Live's copy still holds the old
-// parameter values. Saving must not need a scheduler tick or an editor close.
+// Vendor editor edits reach Live's saved value at once, without a scheduler tick or a bank.
 if(boxes.bankTurn){
     const live=[0,0],auto=[0,0],writes=[];
     class ParamAPI {
@@ -330,12 +318,13 @@ if(boxes.bankTurn){
     const local=vm.createContext({patcher:{...patcher,getnamed:n=>n==="bankTurn"?{message:m=>turns.push(m)}:patcher.getnamed(n)},
         Task,LiveAPI:ParamAPI,outlet:(n,...args)=>commands.push(args)});
     vm.runInContext(boxes.ctrl.code,local);
-    vm.runInContext('phase="ready";editorShowing=true',local);
+    vm.runInContext('phase="ready"',local);
     values.param13=0;values.param19=0;auto[1]=1;
+    const before=commands.length;
     local.edited(13,.3);local.edited(13,.5);local.edited(19,.2);
-    assert.deepEqual(turns,["captureEditedBank"]);
-    local[turns.shift()]();
-    assert.deepEqual(writes,[101]);assert.equal(live[0],6);
-    assert.deepEqual(commands.at(-1),["snapshot"]);
-    console.log("Vendor editor changes reach Live's saved value and preset without advancing audio time.");
+    assert.deepEqual(turns,[]);
+    // Like a direct VST3, a vendor edit takes over automation.
+    assert.deepEqual(writes,[101,101,102]);assert.equal(live[0],6);assert.ok(Math.abs(live[1]-2.4)<1e-9);
+    assert.ok(!commands.slice(before).some(c=>c[0]==='snapshot'));
+    console.log("Vendor editor changes reach Live's saved value without a bank or advancing audio time.");
 }
