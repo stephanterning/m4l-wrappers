@@ -168,6 +168,22 @@ Prov i Live 12.4.16:
 
 Med fönstret stängt beter sig ändringar från pluginen likadant som med fönstret öppet i steg 2, så automationsproven där gäller även nu. Oxfords ekon skiljer sig bara med flyttalsavrundning, ungefär 3·10⁻⁸, långt under gränsen på 10⁻⁶.
 
+### Steg 3b · Vyläget utanför Undo
+
+`oxfordView` byter från läget Stored Only till Visible (`parameter_invisible` 3) med `parameter_visible_undoable` 0, samma läge som Decapitators `trimOrigin`. Oxford kräver därför Live 12.4 och Max 9.1.4. Spectre och Decapitator har kvar sina vylägen.
+
+#### Resultat av steg 3b, 10 december
+
+Prov i Live 12.4.16:
+
+| Prov | Resultat |
+|---|---|
+| Fälla ihop och fälla ut | Undo-menyn visade fortfarande den tidigare posten, "Undo Delete Device(s)". |
+| Automationsväljaren | "Compact view" finns inte bland Oxfords parametrar. |
+| Spara ihopfälld, öppna igen | Panelen öppnades ihopfälld. Setet sparar parametern med `IsUndoable` false och `IsStored` true. |
+
+Parametern är markerad `Remoteable` i setet, så Push och andra kontrollytor kan visa den, på samma sätt som "Trim source" i Decapitator. Det är inte provat på en kontrollyta.
+
 ### Steg 4 · Fullständig QA och beslut
 
 QA kör hela provet mot b5 och mot Oxford direkt i Live. Godkänns piloten förs mönstret över till Spectre. Inställningen per enhet tas sedan bort, så att bara den nya vägen finns kvar.
