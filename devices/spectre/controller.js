@@ -47,6 +47,7 @@ function plugstate(data) {
 }
 function editorParameterName(i) { return parameters[i].name; }
 function controlName(i) { return "param" + i; }
+const editorEditsSaveBank = true, editorDeactivatesControls = true;
 function control(index, value) {
     if (!parameters[index]) return;
     const normalized = toPlugin(index, value);

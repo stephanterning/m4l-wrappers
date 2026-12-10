@@ -12,7 +12,7 @@ for (const [device, names, edits] of [
 ]) {
     const dir=path.join(root,'devices',device);
     const parameters=device==='decapitator'?JSON.parse(fs.readFileSync(path.join(dir,'parameters.json'))):[];
-    const dials=new Map(), live=new Map(), turns=[], writes=[], snapshots=[], pluginValues=new Map();
+    const dials=new Map(), live=new Map(), turns=[], writes=[], snapshots=[], pluginValues=new Map(), actives=[];
     parameters.forEach((p,i)=>{dials.set("param"+i,p.initial);live.set(i,p.initial);});
     class LiveAPI {
         constructor(_,p){this.id=p==='this_device'?1:Number(p.split(' ')[1]);}
@@ -30,8 +30,9 @@ for (const [device, names, edits] of [
         Task:class{schedule(){throw Error('audio clock used by an editor change');}cancel(){}},
         patcher:{getnamed(n){return {getvalueof:()=>dials.get(n)??-1,message:(m,v)=>{
             if(n==='bankTurn')turns.push(m);
+            if(m==='active')actives.push([n,v]);
             if(m==='set'||m==='float'||m==='int')dials.set(n,v);
-        }}}},
+        }}},bringtofront(){}},
         outlet:(port,cmd,i,v)=>{
             if(port===0&&cmd==='snapshot')snapshots.push(cmd);
             if(port===0&&cmd==='param')pluginValues.set(i,v);
@@ -50,9 +51,18 @@ for (const [device, names, edits] of [
     const macroValue=live.get(3)??-1;
     assert.ok(Math.abs(pluginValues.get(3)-ctx.toPlugin(3,macroValue))<1e-9, names[3]+' kept the rejected vendor value');
     assert.equal(dials.get(ctx.controlName(3)),macroValue);
-    assert.equal(snapshots.length,1);
+    // Oxford's Live parameters carry its whole state. A bank write would add an Undo step.
+    const banks=device==='oxford-inflator'?0:1;
+    assert.equal(snapshots.length,banks);
     ctx.captureEditedBank();
-    assert.equal(snapshots.length,1);
+    assert.equal(snapshots.length,banks);
+    vm.runInContext('editorShowing=true;editorWindow(0)',ctx);
+    assert.equal(snapshots.length,device==='oxford-inflator'?0:2, 'closing the editor saves the bank only where edits need it');
+    // Undo and automation reach an Oxford parameter only while its live.* control stays active.
+    actives.length=0;
+    vm.runInContext('editorWindow(1)',ctx);
+    const deactivated=actives.filter(([n,v])=>v===0&&!n.startsWith('match')).length;
+    assert.equal(deactivated>0, device!=='oxford-inflator', 'controls deactivated while the editor is open');
     assert.equal(writes.length,edits.length-2);
     const patch=JSON.parse(fs.readFileSync(path.join(dir,'device.maxpat'))).patcher;
     for(const [id,target] of [['hostTurn','maxHostControl'],['bankTurn','ox-ctrl']]){

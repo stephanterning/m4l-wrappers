@@ -40,6 +40,7 @@ function plugstate(data) {
 }
 function editorParameterName(i) { return parameters[i].name; }
 function controlName(i) { return "param" + i; }
+const editorEditsSaveBank = true, editorDeactivatesControls = true;
 function toLive(i,v) { return denormalize(parameters[i],v); }
 function toPlugin(i,value) { return normalize(parameters[i],value); }
 const driveSlot = 1, punishSlot = 2, autoSlot = 7, trimSlot = 10;

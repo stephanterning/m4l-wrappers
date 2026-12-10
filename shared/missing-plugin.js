@@ -14,7 +14,8 @@ function status(value) {
     phase = value;
     if (value !== "ready") editorShowing = false;
     const enabled = value === "ready" ? 1 : 0;
-    for (const name of pointerControls) patch.getnamed(name).message("active", enabled && !editorShowing ? 1 : 0);
+    const editorLock = editorShowing && editorDeactivatesControls;
+    for (const name of pointerControls) patch.getnamed(name).message("active", enabled && !editorLock ? 1 : 0);
     if (!enabled) setMatchAvailability([false,false,false]);
     if (value !== "loaderror") failureDetail = "";
     if (value === "ready") startupWarningPending = false;
@@ -53,9 +54,10 @@ function editorWindow(value) {
     if (!open) {
         // Vendor presets can change sound without emitting a mapped parameter edit.
         gainChanged();
-        outlet(0,"snapshot");
+        if (editorEditsSaveBank) outlet(0,"snapshot");
     }
-    for (const name of pointerControls) patch.getnamed(name).message("active", open ? 0 : 1);
+    if (editorDeactivatesControls)
+        for (const name of pointerControls) patch.getnamed(name).message("active", open ? 0 : 1);
     for (let i = 0; i < canMatch.length; i++)
         patch.getnamed("match" + i).message("active", !open && canMatch[i] ? 1 : 0);
     if (!holdingRetryPanel) showPanelStatus(phase);

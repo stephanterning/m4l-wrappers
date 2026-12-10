@@ -9,7 +9,7 @@ function captureEditedBank() {
     snapshotPending=false;
     if (phase==="ready") {
         try { flushEditorValues(); }
-        finally { outlet(0,"snapshot"); }
+        finally { if (editorEditsSaveBank) outlet(0,"snapshot"); }
     }
 }
 // A stopped Live engine can retain the old DeviceParameter.value even after
