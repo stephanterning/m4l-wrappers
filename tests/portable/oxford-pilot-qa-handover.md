@@ -1,14 +1,22 @@
 # Oxford pilot handover for Live QA
 
-10 December 2026 · Follows [the b4 comparison](b4-comparison-handover.md) · Based on `ebcf519`, six local commits after `origin/main` (`bfb57ff`)
+10 December 2026 · Follows [the b4 comparison](b4-comparison-handover.md) · Based on `19eaa10`, the eighth local commit after `origin/main` (`bfb57ff`)
 
-## Retest after the first run
+## Second retest
 
-[Your first run](oxford-pilot-independent-qa.md) failed test 6: inserting Oxford gave an extra "Change in "Oxford Inflator Wrapper V2"" entry before "Insert Device". You were right about the cause. Oxford saved its plug-in bank as soon as a new instance was ready, and that write became its own Undo entry. `ebcf519` removes the write. Live's eight parameters already restore a new instance, so the bank is not needed. A bank in an older Set is still read and kept.
+[Your retest](oxford-pilot-independent-retest.md) passed everything except test 3: on drag 20, Sonnox stayed at 70% while the Macro and Live held 3.15%. Your trace pointed at the cause. When Live refuses an editor edit because the Macro owns the parameter, the pilot sent the Macro value back to the plug-in synchronously, while Sonnox was still reporting its own edit. The plug-in can then apply its edit on top of the value just sent. b5 deferred the correction to the next UI turn and never failed.
 
-My own check in Live 12.4.16 with the new `dist/v2` Oxford: two insertions on an empty audio track each gave exactly one entry, "Undo Insert Device", and one Undo removed each device.
+`19eaa10` defers the correction to the next UI turn, as b5 did. Ordinary editor edits are still written to Live at once. `tests/editor-state.cjs` now fails if the correction is sent inside the plug-in report.
 
-Please run the full list again with the devices below. The hashes have changed because everything was rebuilt.
+My own check in Live 12.4.16, using the trace device in a new Rack with Effect mapped to Macro 1 at 0: in four drags in Sonnox, the correction arrived 0–22 ms after the plug-in's last report and never inside it. Sonnox confirmed 0 each time, and the drags added no Undo entries. I could not measure the audio, and the failure was 1 in 20 drags for you, so this does not prove it is gone.
+
+What to run:
+
+- **Test 3 in full, with the rendered signal.** Use your procedure: a newly created mapping, Macro 1 at 4/127, at least 30 drags with Curve at 0 and at least 30 with Curve at +18.62. After each release, check the vendor display and the downstream peak, not only Live's value. Repeat a shorter series on the reopened mapped Set. Run b5 alongside for comparison.
+- **Tests 1, 2 and 9 as a short smoke.** They passed, and the change touches only the refused-edit path, but they use the same code.
+- **The other tests only if time allows.** Nothing else changed.
+
+The hashes below have changed because everything was rebuilt.
 
 The last state you know is released 2.0-b5 plus the architecture review in `docs/genomlysning-v2.md`. Since then, Oxford Inflator has been rebuilt as a pilot of the review's "one owner, one path" principle. The plan, decisions and my own Live results are in [docs/pilot-oxford.md](../../docs/pilot-oxford.md). This run decides whether the pilot is accepted and the pattern moves on to Spectre.
 
@@ -18,7 +26,7 @@ Only Oxford's behavior changes. Spectre and Decapitator share the edited code, b
 
 | Build | Location | SHA-256 |
 |---|---|---|
-| Pilot | `dist/v2/`, built from `ebcf519`. Do not rebuild: every build changes the hash. | Oxford `b27770b27d8e0b7c4555d98b395e5c776eb72cafa2f398b3946a49559b409b07` · Spectre `d256df9389fe7842e4ca004f21994392fe6b1b59f0fabace05b2b735c91c27c0` · Decapitator `af3a95b91864e27fcc9af8a6772961167154f089f01365c34aea70eb05df6034` |
+| Pilot | `dist/v2/`, built from `19eaa10`. Do not rebuild: every build changes the hash. | Oxford `80879928bf0be83d12b238a7f70bdc618ae4cd4a8be51805d0f8404d01c8db1f` · Spectre `e899f1051704b8fabf441d52fac12cf764f1df480f74be60f03b3a2060926482` · Decapitator `01824139ca0d3f6eb03ead2140012c0c41fc4a4aac2c92aa0d8d0c8782cd1493` |
 | b5, released | `dist/v2.0-b5/`, identical to the `.amxd` files in the released zips | Oxford `d51aac44f907e8a6661996cec37f6fa1afdb28b9345df18c1d953abb128a5045` · Spectre `d82142663b1b87b5085f4f584a79a2ba2155f9ee61e83ab7bfe31c449e09f0fa` · Decapitator `71de8629c9df9aa4e83ecd867b691bb153954cf667ff5f58791c5d3996d87a66` |
 
 The panel still says 2.0-b5. The version has not been bumped. Both builds use the same filenames, so keep each in its own folder and test Set. The Oxford builds can share a Live session. As before, never load two Decapitator builds in one session, because Max registers the native `m4ldecapitator~` class once per process.
@@ -36,6 +44,7 @@ Use your usual setup: Live 12.4.16, the 440 Hz sine at −24.4 dBFS peak, the in
 | `30028cb` | Oxford no longer tracks whether the vendor window is open (`untrackedEditor` in `device.json`). No geometry polling, no dark "Click to close plug-in window" overlay, no deactivated controls. **Open plug-in** closes and reopens the window, so it comes to the front even when it is hidden behind Live. | Wrapper controls work with the editor open. Gain Match is usable with the editor open, which b5 blocked. Clicking the wrapper no longer closes the vendor window. |
 | `e8bd12a` | The compact/expanded panel state uses the Visible parameter mode with Undo off (`parameter_invisible` 3, `parameter_visible_undoable` 0), like Decapitator's `trimOrigin`. Oxford's minimum is now Live 12.4 / Max 9.1.4. | Collapse and Expand no longer add Undo entries. The view is still saved with the Set. |
 | `ebcf519` | A new instance no longer saves a bank. | Inserting Oxford is one Undo step. |
+| `19eaa10` | An editor edit that Live refuses, for example because a Macro owns the parameter, is returned to the plug-in on the next UI turn instead of inside the plug-in's report. | The plug-in returns to the Macro value, as in b5. |
 
 **Accepted by the owner:** Sonnox's A/B slot and preset name are not VST3 parameters and are not kept. Only the eight parameter values are restored.
 
@@ -54,7 +63,7 @@ The shared code changes for these two devices are refactors behind per-device fl
 
 ## Tests for the Oxford pilot
 
-Run every test. My own Live results are in the pilot document, but please reproduce them independently. The acceptance criteria are the table under "Godkännande" in [docs/pilot-oxford.md](../../docs/pilot-oxford.md#godkännande).
+This is the full list from the first run. For this retest, "Second retest" above says which tests are required. My own Live results are in the pilot document, but please reproduce them independently. The acceptance criteria are the table under "Godkännande" in [docs/pilot-oxford.md](../../docs/pilot-oxford.md#godkännande).
 
 ### 1. Undo after a vendor-editor drag · required
 
@@ -78,7 +87,7 @@ Also run step 1 with the editor closed and an envelope on Input Gain, to confirm
 
 Your b5 procedure: Oxford Effect mapped to Macro 1 at 4 of 127, automation off, transport stopped. Make a click and a drag in the vendor editor.
 
-Pass, as in b5: the vendor control returns to the Macro value, the Macro, the wrapper and Live's value are unchanged, and the output peak is the same before and after.
+Pass, as in b5: after every release the vendor control returns to the Macro value, the Macro, the wrapper and Live's value are unchanged, and the output peak is the same before and after. Brief excursions during a drag also happen in b5 and are not a failure. A value that stays after release is.
 
 ### 4. Save with the vendor editor open, then reopen · required
 
