@@ -49,7 +49,9 @@ function synced(){
     for(const pending of liveReturns)pending.length=0;
     for(let i=0;i<8;i++)control(i,Number(patch.getnamed(names[i]).getvalueof()));
 }
-function ready(){loadTimeout.cancel();clear();status("ready");synced();if(storedState()==="none"||!storedState())outlet(0,"snapshot");}
+// Live's eight parameters restore a new instance, so it saves no bank. Saving one would
+// put an extra entry in Undo right after the device is inserted.
+function ready(){loadTimeout.cancel();clear();status("ready");synced();}
 function edited(i,v){
     if(phase!=="ready"||i<0||i>=8)return;
     let value=low[i]+Math.max(0,Math.min(1,v))*(high[i]-low[i]);value=Math.round(value*(i<4?100000:1))/(i<4?100000:1);

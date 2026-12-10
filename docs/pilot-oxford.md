@@ -34,7 +34,7 @@ Båda felen pekar på omvägen i punkt 2 och på paketskrivningarna i punkt 4.
 1. **Från Live till pluginen** som i dag.
 2. **Från pluginfönstret till Live i ett steg.** En ändring i pluginfönstret blir en vanlig ändring av Lives reglage, direkt, utan kö och utan att hela paketet sparas. Om Live inte tar emot ändringen, för att ett Rack Macro styr parametern, skickas Lives värde tillbaka till pluginen, som i b5.
 3. **Ingen bevakning av fönstret.** Wrappern behöver inte veta om pluginfönstret är öppet. Reglagen fungerar hela tiden. Knappen "Open plug-in" öppnar fönstret eller tar fram det.
-4. **Paketet sparas sällan.** Det fångas när en ny instans skapas. För Oxford räcker det, eftersom Lives reglage återställer allt annat när setet öppnas. Paketet finns kvar för att setet ska kunna sparas om medan pluginen saknas.
+4. **Paketet sparas inte.** Lives åtta reglage återställer Oxford när setet öppnas, även för en ny instans. Ett paket som finns i ett äldre set läses fortfarande in, och det finns kvar om setet sparas om medan pluginen saknas.
 
 ## Lager som tas bort eller behålls
 
@@ -45,7 +45,8 @@ Båda felen pekar på omvägen i punkt 2 och på paketskrivningarna i punkt 4.
 | Paketskrivning under redigering och vid stängning av fönstret | Tas bort | Fyller Undo-historiken och tar bort Redo |
 | Bevakning av fönstret, det mörka lagret och avstängda reglage | Tas bort | Gissning, inte ett gränssnitt |
 | Återställning till macrots värde | Behålls | Godkänd i b5 |
-| Paketet vid ny instans och vid laddning | Behålls | Behövs när pluginen saknas |
+| Paketet vid ny instans | Tas bort | Gav en extra Undo-post direkt efter att enheten lagts till |
+| Paketet vid laddning av äldre set | Behålls | Behövs när pluginen saknas |
 | Retry, varningar och torr signal | Oförändrat | Hör till steg 3 i planen |
 | Vyläget (utfälld eller kompakt) som Undo-post | Flyttas utanför Undo | Att byta vy är ingen ändring av ljudet |
 
@@ -186,7 +187,13 @@ Parametern är markerad `Remoteable` i setet, så Push och andra kontrollytor ka
 
 ### Steg 4 · Fullständig QA och beslut
 
-QA kör hela provet mot b5 och mot Oxford direkt i Live, enligt [överlämningen](../tests/portable/oxford-pilot-qa-handover.md). Godkänns piloten förs mönstret över till Spectre. Inställningen per enhet tas sedan bort, så att bara den nya vägen finns kvar.
+QA kör hela provet mot b5 och mot Oxford direkt i Live, enligt [överlämningen](../tests/portable/oxford-pilot-qa-handover.md).
+
+#### Första QA-körningen, 10 december: underkänd
+
+[QA:s rapport](../tests/portable/oxford-pilot-independent-qa.md) underkände prov 6. En ny instans gav två Undo-poster: först "Change in "Oxford Inflator Wrapper V2"" och sedan "Insert Device". Den första kom från paketet som Oxford sparade så fort en ny instans var klar. Det har funnits sedan första versionen, när paketet var det som återställde pluginen. Mina egna prov missade det, eftersom jag aldrig läste Undo-menyn direkt efter att enheten lagts till.
+
+Oxford sparar nu inget paket för en ny instans. Lives åtta reglage återställer allt, och A/B och presetnamnet är redan godkända som undantag. `tests/oxford.cjs` fångar felet om skrivningen kommer tillbaka. Övriga prov hann QA inte köra, så de görs i omprovet. Godkänns piloten förs mönstret över till Spectre. Inställningen per enhet tas sedan bort, så att bara den nya vägen finns kvar.
 
 ## Godkännande
 
@@ -206,7 +213,7 @@ QA kör hela provet mot b5 och mot Oxford direkt i Live, enligt [överlämningen
 
 ## Vem testar vad
 
-Jag kan styra Live själv och klarar Undo-proven, automation, att spara och öppna igen, ljudmotorn av och ny instans. Jag läser då Edit-menyn och reglagens värden på skärmen. Nivåmätning, Rack Macro med exakt rörelse och den fullständiga jämförelsen gör QA-agenten med sina verktyg.
+Under stegen provade jag själv i Live genom att läsa Edit-menyn och reglagens värden på skärmen. Godkännandet gör QA-agenten, som kör alla prov oberoende, inklusive nivåmätning, Rack Macro och den fullständiga jämförelsen.
 
 ## Beslut
 

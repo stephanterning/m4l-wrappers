@@ -108,6 +108,11 @@ assert.deepEqual(seen.at(-1),[0,'param',1,.26]);
 assert.equal(snapshotCount(),previousSnapshots);
 run('phase="missing"; control(1,81);');
 assert.equal(snapshotCount(),previousSnapshots);
+// Inserting a device must leave only Live's own Undo step.
+patcher.getnamed('bankState').value='none';
+run('phase="loading"; ready();');
+assert.equal(snapshotCount(),previousSnapshots,'a new instance saved its bank');
+run('phase="missing";');
 
 // A delayed host reply must not replace the last working bank while unavailable.
 const bank = patcher.getnamed('bankState');
