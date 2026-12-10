@@ -186,7 +186,7 @@ Parametern är markerad `Remoteable` i setet, så Push och andra kontrollytor ka
 
 ### Steg 4 · Fullständig QA och beslut
 
-QA kör hela provet mot b5 och mot Oxford direkt i Live. Godkänns piloten förs mönstret över till Spectre. Inställningen per enhet tas sedan bort, så att bara den nya vägen finns kvar.
+QA kör hela provet mot b5 och mot Oxford direkt i Live, enligt [överlämningen](../tests/portable/oxford-pilot-qa-handover.md). Godkänns piloten förs mönstret över till Spectre. Inställningen per enhet tas sedan bort, så att bara den nya vägen finns kvar.
 
 ## Godkännande
 
