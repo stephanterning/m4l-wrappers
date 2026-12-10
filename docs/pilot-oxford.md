@@ -193,7 +193,7 @@ QA kör hela provet mot b5 och mot Oxford direkt i Live, enligt [överlämningen
 
 [QA:s rapport](../tests/portable/oxford-pilot-independent-qa.md) underkände prov 6. En ny instans gav två Undo-poster: först "Change in "Oxford Inflator Wrapper V2"" och sedan "Insert Device". Den första kom från paketet som Oxford sparade så fort en ny instans var klar. Det har funnits sedan första versionen, när paketet var det som återställde pluginen. Mina egna prov missade det, eftersom jag aldrig läste Undo-menyn direkt efter att enheten lagts till.
 
-Oxford sparar nu inget paket för en ny instans. Lives åtta reglage återställer allt, och A/B och presetnamnet är redan godkända som undantag. `tests/oxford.cjs` fångar felet om skrivningen kommer tillbaka. Övriga prov hann QA inte köra, så de görs i omprovet. Godkänns piloten förs mönstret över till Spectre. Inställningen per enhet tas sedan bort, så att bara den nya vägen finns kvar.
+Oxford sparar nu inget paket för en ny instans. Lives åtta reglage återställer allt, och A/B och presetnamnet är redan godkända som undantag. `tests/oxford.cjs` fångar felet om skrivningen kommer tillbaka. I mitt eget prov i Live 12.4.16 gav två insättningar på ett tomt ljudspår var sin post, "Undo Insert Device", och ett Undo tog bort enheten. Övriga prov hann QA inte köra, så de görs i omprovet. Godkänns piloten förs mönstret över till Spectre. Inställningen per enhet tas sedan bort, så att bara den nya vägen finns kvar.
 
 ## Godkännande
 

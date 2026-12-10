@@ -1,6 +1,14 @@
 # Oxford pilot handover for Live QA
 
-10 December 2026 · Follows [the b4 comparison](b4-comparison-handover.md) · Based on `e8bd12a`, four local commits after `origin/main` (`bfb57ff`)
+10 December 2026 · Follows [the b4 comparison](b4-comparison-handover.md) · Based on `ebcf519`, six local commits after `origin/main` (`bfb57ff`)
+
+## Retest after the first run
+
+[Your first run](oxford-pilot-independent-qa.md) failed test 6: inserting Oxford gave an extra "Change in "Oxford Inflator Wrapper V2"" entry before "Insert Device". You were right about the cause. Oxford saved its plug-in bank as soon as a new instance was ready, and that write became its own Undo entry. `ebcf519` removes the write. Live's eight parameters already restore a new instance, so the bank is not needed. A bank in an older Set is still read and kept.
+
+My own check in Live 12.4.16 with the new `dist/v2` Oxford: two insertions on an empty audio track each gave exactly one entry, "Undo Insert Device", and one Undo removed each device.
+
+Please run the full list again with the devices below. The hashes have changed because everything was rebuilt.
 
 The last state you know is released 2.0-b5 plus the architecture review in `docs/genomlysning-v2.md`. Since then, Oxford Inflator has been rebuilt as a pilot of the review's "one owner, one path" principle. The plan, decisions and my own Live results are in [docs/pilot-oxford.md](../../docs/pilot-oxford.md). This run decides whether the pilot is accepted and the pattern moves on to Spectre.
 
@@ -10,7 +18,7 @@ Only Oxford's behavior changes. Spectre and Decapitator share the edited code, b
 
 | Build | Location | SHA-256 |
 |---|---|---|
-| Pilot | `dist/v2/`, built from `e8bd12a`. Do not rebuild: every build changes the hash. | Oxford `74e42299a8e452e5e05ea15c962a9d1526bb5c5a142c822e836e9ad05e0b7185` · Spectre `81e5420886e35dd334fb0c6cb6e3dfed2351c4259f77c658013d0a20b9f3242c` · Decapitator `3ddbf1c42de8a911c1a475413114010a2c62ec45afe675d93ed7e77038afb92b` |
+| Pilot | `dist/v2/`, built from `ebcf519`. Do not rebuild: every build changes the hash. | Oxford `b27770b27d8e0b7c4555d98b395e5c776eb72cafa2f398b3946a49559b409b07` · Spectre `d256df9389fe7842e4ca004f21994392fe6b1b59f0fabace05b2b735c91c27c0` · Decapitator `af3a95b91864e27fcc9af8a6772961167154f089f01365c34aea70eb05df6034` |
 | b5, released | `dist/v2.0-b5/`, identical to the `.amxd` files in the released zips | Oxford `d51aac44f907e8a6661996cec37f6fa1afdb28b9345df18c1d953abb128a5045` · Spectre `d82142663b1b87b5085f4f584a79a2ba2155f9ee61e83ab7bfe31c449e09f0fa` · Decapitator `71de8629c9df9aa4e83ecd867b691bb153954cf667ff5f58791c5d3996d87a66` |
 
 The panel still says 2.0-b5. The version has not been bumped. Both builds use the same filenames, so keep each in its own folder and test Set. The Oxford builds can share a Live session. As before, never load two Decapitator builds in one session, because Max registers the native `m4ldecapitator~` class once per process.
@@ -23,10 +31,11 @@ Use your usual setup: Live 12.4.16, the 440 Hz sine at −24.4 dBFS peak, the in
 
 | Commit | Change | Effect for the user |
 |---|---|---|
-| `b88edab` | The plug-in state bank is no longer saved during vendor-editor edits or when the editor closes. It is still captured for a new instance and kept for Sets saved while the plug-in is missing. The wrapper's controls stay active while the vendor editor is open. | Fixes the b5 Undo failure: the "Change in Oxford Inflator Wrapper V2" entries are gone, and Redo survives. Undo with the editor open now reaches the plug-in. |
+| `b88edab` | The plug-in state bank is no longer saved during vendor-editor edits or when the editor closes. A bank in an older Set is still read and kept for Sets saved while the plug-in is missing. The wrapper's controls stay active while the vendor editor is open. | Fixes the b5 Undo failure: the "Change in Oxford Inflator Wrapper V2" entries are gone, and Redo survives. Undo with the editor open now reaches the plug-in. |
 | `4e55b68` | A vendor-editor edit is written to Live's parameter directly through the Live API, at the moment the plug-in reports it. The deferred queue, the `set` on the wrapper control and the extra mirror write are gone. Echoes of values the wrapper itself sent are recognized and not written back. Live returns each write through the `live.*` control 3–11 ms later. The wrapper recognizes its own returns so that a delayed one cannot move the plug-in back during a drag. | Opening the editor no longer takes over automation. Dragging in the editor takes over automation, as with the direct VST3. |
 | `30028cb` | Oxford no longer tracks whether the vendor window is open (`untrackedEditor` in `device.json`). No geometry polling, no dark "Click to close plug-in window" overlay, no deactivated controls. **Open plug-in** closes and reopens the window, so it comes to the front even when it is hidden behind Live. | Wrapper controls work with the editor open. Gain Match is usable with the editor open, which b5 blocked. Clicking the wrapper no longer closes the vendor window. |
 | `e8bd12a` | The compact/expanded panel state uses the Visible parameter mode with Undo off (`parameter_invisible` 3, `parameter_visible_undoable` 0), like Decapitator's `trimOrigin`. Oxford's minimum is now Live 12.4 / Max 9.1.4. | Collapse and Expand no longer add Undo entries. The view is still saved with the Set. |
+| `ebcf519` | A new instance no longer saves a bank. | Inserting Oxford is one Undo step. |
 
 **Accepted by the owner:** Sonnox's A/B slot and preset name are not VST3 parameters and are not kept. Only the eight parameter values are restored.
 
