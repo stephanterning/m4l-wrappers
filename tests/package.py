@@ -155,8 +155,8 @@ def verify(candidate, expected):
             attr = box["saved_attribute_attributes"]["valueof"]
             assert product == {"spectreView":"Spectre","oxfordView":"Oxford Inflator","decapView":"Decapitator"}[name]
             assert not box["saved_object_attributes"]["parameter_mappable"]
-            # Oxford keeps its view outside Undo. The others still record it as an Undo step.
-            if name == "oxfordView":
+            # Oxford and Spectre keep their view outside Undo. Decapitator still records it as an Undo step.
+            if name in ("oxfordView", "spectreView"):
                 assert attr["parameter_invisible"] == 3 and attr["parameter_visible_undoable"] == 0
             else:
                 assert attr["parameter_invisible"] == 1
@@ -257,9 +257,8 @@ def verify(candidate, expected):
         assert boxes[names[f"match{row}"]]["presentation_rect"] == [meter_x + meter_width - 59, 43 + 42 * row, 54, 20]
     overlay = boxes[names["warningOverlay"]]
     assert overlay["patching_rect"][2:] == overlay["presentation_rect"][2:]
-    # The Visible parameter mode in Decapitator and Oxford needs Live 12.4. The v8 objects need Max 9.
-    assert (after["minimum_live_version"], after["minimum_max_version"]) == (
-        ("12.0", "9.0.0") if "Spectre" in candidate.name else ("12.4", "9.1.4"))
+    # The Visible parameter mode needs Live 12.4. The v8 objects need Max 9.
+    assert (after["minimum_live_version"], after["minimum_max_version"]) == ("12.4", "9.1.4")
     assert after["platform_compatibility"] == (1 if is_native else 0)
     lookup = boxes["maxLookup" if is_native else "maxPlugin"]
     assert lookup["text"].startswith("vst~ 2 2 @prefer VST3") and "@parameter_enable 1" in lookup["text"]

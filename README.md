@@ -4,7 +4,7 @@ Control Soundtoys Decapitator, Wavesfactory Spectre and Sonnox Oxford Inflator f
 
 Each v1.4 download contains a single `.amxd`. Install the corresponding licensed VST3 plug-in and open the wrapper in Live with Max for Live. The devices support macOS (Apple Silicon and Intel), with beta support for Windows x64.
 
-The v2 devices need Max 9, which Live bundles from version 12.2. Decapitator Wrapper V2 and Oxford Inflator Wrapper V2 need Live 12.4 or later. The macOS build of Decapitator Wrapper V2 runs only on macOS.
+The v2 devices need Live 12.4 or later. The macOS build of Decapitator Wrapper V2 runs only on macOS.
 
 ## Spectre Wrapper
 

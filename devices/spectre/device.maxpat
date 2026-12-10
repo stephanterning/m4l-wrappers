@@ -3859,7 +3859,8 @@
               "parameter_initial": [
                 0
               ],
-              "parameter_invisible": 1,
+              "parameter_invisible": 3,
+              "parameter_visible_undoable": 0,
               "parameter_modmode": 0,
               "parameter_longname": "Spectre compact view",
               "parameter_shortname": "Compact view"
@@ -5919,8 +5920,8 @@
     "latency": 0,
     "is_mpe": 0,
     "external_mpe_tuning_enabled": 0,
-    "minimum_live_version": "12.0",
-    "minimum_max_version": "9.0.0",
+    "minimum_live_version": "12.4",
+    "minimum_max_version": "9.1.4",
     "platform_compatibility": 0,
     "project": {
       "version": 1,
