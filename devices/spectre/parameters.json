@@ -1,0 +1,447 @@
+[
+  {
+    "vst": "LowShelf Frequency",
+    "name": "Band 1 Frequency",
+    "low": 20,
+    "high": 20000,
+    "initial": 42.08000096992389,
+    "log": true,
+    "unit": 3
+  },
+  {
+    "vst": "LowShelf Gain",
+    "name": "Band 1 Gain",
+    "low": 0,
+    "high": 12,
+    "initial": 0,
+    "unit": 4
+  },
+  {
+    "vst": "LowShelf Q",
+    "name": "Band 1 Q",
+    "low": 0.1,
+    "high": 10,
+    "initial": 0.7070000234991312,
+    "unit": 1
+  },
+  {
+    "vst": "LowShelf Switch",
+    "name": "Band 1 On",
+    "choices": [
+      "Off",
+      "On"
+    ],
+    "low": 0,
+    "high": 1,
+    "initial": 1
+  },
+  {
+    "vst": "LowShelf Color",
+    "name": "Band 1 Color",
+    "choices": [
+      "Solid",
+      "Warm",
+      "Tube",
+      "Tape",
+      "Class B",
+      "Diode",
+      "Digital",
+      "Bit",
+      "Rectify",
+      "Half Rectify",
+      "Clean"
+    ],
+    "low": 0,
+    "high": 10,
+    "initial": 0
+  },
+  {
+    "vst": "LowShelf Processing",
+    "name": "Band 1 Processing",
+    "choices": [
+      "Stereo",
+      "Left",
+      "Right",
+      "Mid",
+      "Side"
+    ],
+    "low": 0,
+    "high": 4,
+    "initial": 0
+  },
+  {
+    "vst": "Peak 01 Frequency",
+    "name": "Band 2 Frequency",
+    "low": 20,
+    "high": 20000,
+    "initial": 164.0000025831755,
+    "log": true,
+    "unit": 3
+  },
+  {
+    "vst": "Peak 01 Gain",
+    "name": "Band 2 Gain",
+    "low": 0,
+    "high": 12,
+    "initial": 0,
+    "unit": 4
+  },
+  {
+    "vst": "Peak 01 Q",
+    "name": "Band 2 Q",
+    "low": 0.1,
+    "high": 10,
+    "initial": 0.7070000234991312,
+    "unit": 1
+  },
+  {
+    "vst": "Peak 01 Switch",
+    "name": "Band 2 On",
+    "choices": [
+      "Off",
+      "On"
+    ],
+    "low": 0,
+    "high": 1,
+    "initial": 1
+  },
+  {
+    "vst": "Peak 01 Color",
+    "name": "Band 2 Color",
+    "choices": [
+      "Solid",
+      "Warm",
+      "Tube",
+      "Tape",
+      "Class B",
+      "Diode",
+      "Digital",
+      "Bit",
+      "Rectify",
+      "Half Rectify",
+      "Clean"
+    ],
+    "low": 0,
+    "high": 10,
+    "initial": 0
+  },
+  {
+    "vst": "Peak 01 Processing",
+    "name": "Band 2 Processing",
+    "choices": [
+      "Stereo",
+      "Left",
+      "Right",
+      "Mid",
+      "Side"
+    ],
+    "low": 0,
+    "high": 4,
+    "initial": 0
+  },
+  {
+    "vst": "Peak 02 Frequency",
+    "name": "Band 3 Frequency",
+    "low": 20,
+    "high": 20000,
+    "initial": 632.5000626229526,
+    "log": true,
+    "unit": 3
+  },
+  {
+    "vst": "Peak 02 Gain",
+    "name": "Band 3 Gain",
+    "low": 0,
+    "high": 12,
+    "initial": 0,
+    "unit": 4
+  },
+  {
+    "vst": "Peak 02 Q",
+    "name": "Band 3 Q",
+    "low": 0.1,
+    "high": 10,
+    "initial": 0.7070000234991312,
+    "unit": 1
+  },
+  {
+    "vst": "Peak 02 Switch",
+    "name": "Band 3 On",
+    "choices": [
+      "Off",
+      "On"
+    ],
+    "low": 0,
+    "high": 1,
+    "initial": 1
+  },
+  {
+    "vst": "Peak 02 Color",
+    "name": "Band 3 Color",
+    "choices": [
+      "Solid",
+      "Warm",
+      "Tube",
+      "Tape",
+      "Class B",
+      "Diode",
+      "Digital",
+      "Bit",
+      "Rectify",
+      "Half Rectify",
+      "Clean"
+    ],
+    "low": 0,
+    "high": 10,
+    "initial": 0
+  },
+  {
+    "vst": "Peak 02 Processing",
+    "name": "Band 3 Processing",
+    "choices": [
+      "Stereo",
+      "Left",
+      "Right",
+      "Mid",
+      "Side"
+    ],
+    "low": 0,
+    "high": 4,
+    "initial": 0
+  },
+  {
+    "vst": "Peak 03 Frequency",
+    "name": "Band 4 Frequency",
+    "low": 20,
+    "high": 20000,
+    "initial": 2459.9995023035603,
+    "log": true,
+    "unit": 3
+  },
+  {
+    "vst": "Peak 03 Gain",
+    "name": "Band 4 Gain",
+    "low": 0,
+    "high": 12,
+    "initial": 0,
+    "unit": 4
+  },
+  {
+    "vst": "Peak 03 Q",
+    "name": "Band 4 Q",
+    "low": 0.1,
+    "high": 10,
+    "initial": 0.7070000234991312,
+    "unit": 1
+  },
+  {
+    "vst": "Peak 03 Switch",
+    "name": "Band 4 On",
+    "choices": [
+      "Off",
+      "On"
+    ],
+    "low": 0,
+    "high": 1,
+    "initial": 1
+  },
+  {
+    "vst": "Peak 03 Color",
+    "name": "Band 4 Color",
+    "choices": [
+      "Solid",
+      "Warm",
+      "Tube",
+      "Tape",
+      "Class B",
+      "Diode",
+      "Digital",
+      "Bit",
+      "Rectify",
+      "Half Rectify",
+      "Clean"
+    ],
+    "low": 0,
+    "high": 10,
+    "initial": 0
+  },
+  {
+    "vst": "Peak 03 Processing",
+    "name": "Band 4 Processing",
+    "choices": [
+      "Stereo",
+      "Left",
+      "Right",
+      "Mid",
+      "Side"
+    ],
+    "low": 0,
+    "high": 4,
+    "initial": 0
+  },
+  {
+    "vst": "HighShelf Frequency",
+    "name": "Band 5 Frequency",
+    "low": 20,
+    "high": 20000,
+    "initial": 9600.000806923503,
+    "log": true,
+    "unit": 3
+  },
+  {
+    "vst": "HighShelf Gain",
+    "name": "Band 5 Gain",
+    "low": 0,
+    "high": 12,
+    "initial": 0,
+    "unit": 4
+  },
+  {
+    "vst": "HighShelf Q",
+    "name": "Band 5 Q",
+    "low": 0.1,
+    "high": 10,
+    "initial": 0.7070000234991312,
+    "unit": 1
+  },
+  {
+    "vst": "HighShelf Switch",
+    "name": "Band 5 On",
+    "choices": [
+      "Off",
+      "On"
+    ],
+    "low": 0,
+    "high": 1,
+    "initial": 1
+  },
+  {
+    "vst": "HighShelf Color",
+    "name": "Band 5 Color",
+    "choices": [
+      "Solid",
+      "Warm",
+      "Tube",
+      "Tape",
+      "Class B",
+      "Diode",
+      "Digital",
+      "Bit",
+      "Rectify",
+      "Half Rectify",
+      "Clean"
+    ],
+    "low": 0,
+    "high": 10,
+    "initial": 0
+  },
+  {
+    "vst": "HighShelf Processing",
+    "name": "Band 5 Processing",
+    "choices": [
+      "Stereo",
+      "Left",
+      "Right",
+      "Mid",
+      "Side"
+    ],
+    "low": 0,
+    "high": 4,
+    "initial": 0
+  },
+  {
+    "vst": "Input",
+    "name": "Spectre Input",
+    "low": -12,
+    "high": 12,
+    "initial": 0,
+    "unit": 4
+  },
+  {
+    "vst": "Output",
+    "name": "Spectre Output",
+    "low": -12,
+    "high": 12,
+    "initial": 0,
+    "unit": 4
+  },
+  {
+    "vst": "Dry Wet",
+    "name": "Mix",
+    "low": 0,
+    "high": 100,
+    "initial": 50,
+    "unit": 5
+  },
+  {
+    "vst": "Input Compensation",
+    "name": "Input Compensation",
+    "choices": [
+      "Off",
+      "On"
+    ],
+    "low": 0,
+    "high": 1,
+    "initial": 0
+  },
+  {
+    "vst": "Quality",
+    "name": "Quality",
+    "choices": [
+      "Normal",
+      "Good",
+      "Best"
+    ],
+    "low": 0,
+    "high": 2,
+    "initial": 1
+  },
+  {
+    "vst": "De-Emphasis",
+    "name": "De-Emphasis",
+    "choices": [
+      "Disabled",
+      "Enabled"
+    ],
+    "low": 0,
+    "high": 1,
+    "initial": 1
+  },
+  {
+    "vst": "Mode",
+    "name": "Mode",
+    "choices": [
+      "Subtle",
+      "Medium",
+      "Aggressive"
+    ],
+    "low": 0,
+    "high": 2,
+    "initial": 0
+  },
+  {
+    "vst": "Processing",
+    "name": "Processing",
+    "choices": [
+      "Stereo",
+      "Left",
+      "Right",
+      "Mid",
+      "Side"
+    ],
+    "low": 0,
+    "high": 4,
+    "initial": 0
+  },
+  {
+    "vst": "Bypass",
+    "name": "Spectre Bypass",
+    "choices": [
+      "Off",
+      "On"
+    ],
+    "low": 0,
+    "high": 1,
+    "initial": 0
+  }
+]

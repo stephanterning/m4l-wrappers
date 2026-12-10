@@ -80,6 +80,10 @@ values.bankState=['none'];
 ctx.initialized();ctx.ready();
 // Inserting a device must leave only Live's own Undo step.
 assert.ok(!commands.some(c=>c[0]==='snapshot'),'a new instance saved its bank');
+// The host brings an untracked vendor window to the front.
+ctx.action();
+assert.deepEqual(commands.at(-1),['openPlugin']);
+assert.match(boxes.maxHostControl.code,/"untrackedEditor": true/);
 if(boxes.spectreView){
     assert.deepEqual(boxes.spectreView.restore,[0]);
     assert.equal(values.spectreView,0);

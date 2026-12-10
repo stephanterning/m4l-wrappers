@@ -74,8 +74,6 @@ def build_device(device, output, decapitator_host="portable"):
         parameters = json.loads(definitions.read_text(encoding="utf-8"))
         product["parameters"] = [p["vst"] for p in parameters]
         controller = "const parameters = " + json.dumps(parameters) + ";\n" + controller
-    else:
-        controller += '\npluginEditorMessage = "openPlugin";'
     boxes["ctrl"]["code"] = "\n".join((controller, (ROOT / "shared/editor-state.js").read_text(encoding="utf-8"),
                                       (ROOT / "shared/device-latency.js").read_text(encoding="utf-8"),
                                       (ROOT / "shared/missing-plugin.js").read_text(encoding="utf-8"),

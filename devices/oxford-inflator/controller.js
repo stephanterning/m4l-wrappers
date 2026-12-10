@@ -83,7 +83,6 @@ function load(){
     clear();status("loading");loadTimeout.schedule(15000);
     loadSavedPlugin();
 }
-var pluginEditorMessage = "open";
-function action(){if(isLoadFailure(phase))retry();else if(phase==="ready")outlet(0,pluginEditorMessage);}
+function action(){if(isLoadFailure(phase))retry();else if(phase==="ready")outlet(0,"openPlugin");}
 function cleanup(){cancelRetry();if(transportObserver){transportObserver.property="";transportObserver=null;}resetEditorCapture();loadTimeout.cancel();clear();}
 
