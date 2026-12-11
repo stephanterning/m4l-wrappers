@@ -1,6 +1,22 @@
 # Decapitator transfer handover for Live QA
 
-11 December 2026 · Follows [the Spectre transfer](spectre-transfer-qa-handover.md) · Based on `17a5290` plus documentation, local commits after `6ec1a4a`, nothing pushed
+11 December 2026 · Follows [the Spectre transfer](spectre-transfer-qa-handover.md) · Based on `d52eb6d` plus documentation, local commits after `6ec1a4a`, nothing pushed
+
+## Second retest, after your report on `17a5290`
+
+[Your retest](decapitator-transfer-retest-17a5290.md) passed recall and b5 migration and failed test 1. Your lead was right. You had set Drive 7.8 through Live with AutoGain on. Soundtoys then applied an automatic trim of about −12.4 dB without reporting it, so Live's OutputTrim stayed at 0 dB. Undo of the window drag restored Drive 7.8 and that old 0 dB together. The wrapper sent the 0 dB to Soundtoys as a manual trim.
+
+`d52eb6d`: with AutoGain on, the wrapper holds a trim value from Live until the end of the UI turn. If Drive or Punish changed in the same turn, AutoGain derives the trim and the held value does not reach the plug-in. A trim from Live on its own still reaches it as a manual trim. That covers automation, a Macro and Undo of a panel trim edit.
+
+I could not run this in Live, because someone else was using Live. It assumes that Live sends all values of one Undo step within a single UI turn.
+
+**Run first:**
+1. Your test 1 reproduction: Undo, then Redo, with the window open. Pass: the pre-drag and edited levels are restored within 0.1 dB.
+2. The same with Punish on during the drag.
+3. A slow and a fast window drag, each with three Undo and three Redo steps.
+4. A known limit to measure, not a criterion: set Drive through Live with AutoGain on, drag OutputTrim in the panel, then Undo. Live returns its older OutputTrim, which then reaches Soundtoys as a manual trim. Report the level. Then repeat it on the direct VST3 with a host trim write.
+
+Then complete the open items from your retest table, as before.
 
 ## Retest after your first run
 
@@ -44,7 +60,7 @@ The shared code also lost the bank capture, the editor value queue and the windo
 
 | Build | Location | SHA-256 |
 |---|---|---|
-| Candidate | `dist/v2/`, built from `17a5290`. Do not rebuild: every build changes the hash. | Decapitator `e63acdeccef6b3072774a48a528926333c5149118ba631d4d207feb94979fbf2` · Oxford `f88d90204dc5c95ec9e1c91dfb5ab059d83e661ff96c29c94381b0fdacac15fe` · Spectre `46958cee7e6fc0133db9f98248d1f499de947e4a870ae7d1cca8e9215918c7b7` |
+| Candidate | `dist/v2/`, built from `d52eb6d`. Do not rebuild: every build changes the hash. | Decapitator `f3eeabaf44f56faa607ef505e373d0ad329b49649912e841e9601bc75f8186c3` · Oxford `5d1064d1b5cb117356f35f26334207c8b4ce27e6a86ba0fe6dadd26d74d5e798` · Spectre `61a14d26cd69325d1bd97f06eb745c293760dda3be646396e17f23de65878318` |
 | b5, released | `dist/v2.0-b5/` | Decapitator `71de8629c9df9aa4e83ecd867b691bb153954cf667ff5f58791c5d3996d87a66` · Oxford `d51aac44f907e8a6661996cec37f6fa1afdb28b9345df18c1d953abb128a5045` · Spectre `d82142663b1b87b5085f4f584a79a2ba2155f9ee61e83ab7bfe31c449e09f0fa` |
 
 The panel still says 2.0-b5. Never load two Decapitator builds in one Live session.
