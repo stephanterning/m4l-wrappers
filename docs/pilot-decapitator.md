@@ -54,7 +54,13 @@ Utvecklaren gör jämförelsen. QA gör sluttesterna. Testverktyget för baslinj
 | 192 kHz | 110 rapporterat, **95 sampel för sent** | 205, 0 | 205, 0 |
 | Tillbaka till 96 kHz | 110, 0 | 110, 0 | 110, 0 |
 
-Decapitator direkt behåller latensen som rapporterades när den laddades, så Live kompenserar fel efter ett frekvensbyte. Båda wrappers rapporterar ny latens och ligger rätt. I realtid finns alltså ingen skillnad mellan värdarna. Export med en annan frekvens än setets återstår.
+Decapitator direkt behåller latensen som rapporterades när den laddades, så Live kompenserar fel efter ett frekvensbyte. Båda wrappers rapporterar ny latens och ligger rätt. I realtid finns alltså ingen skillnad mellan värdarna.
+
+**Export.** Analysen görs med `python3 tests/max-host/export-alignment.py <torr.wav> etikett=<fil.wav> …`. Underlaget är Lives export av alla spår var för sig i 32-bit float.
+
+| Export | Decapitator direkt | Portabel `vst~` | Egen värd |
+|---|---|---|---|
+| Set i 96 kHz, export i 192 kHz | 95 sampel för sent, 31/31 impulser | 0, 31/31 | 0, 31/31 |
 
 ### Steg 1 · Sluta spara paketet
 
