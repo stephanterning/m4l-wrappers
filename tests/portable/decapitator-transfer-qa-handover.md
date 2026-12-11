@@ -2,6 +2,10 @@
 
 11 December 2026 · Follows [the Spectre transfer](spectre-transfer-qa-handover.md) · Based on `283ab90` plus documentation, local commits after `6ec1a4a`, nothing pushed
 
+## Outcome
+
+**Accepted by the owner on `283ab90`, 11 December 2026.** In [the final run](decapitator-transfer-final-283ab90.md) every test passed except test 5 with AutoGain on. There the wrapper returned to its level after 18 of 20 drags and the direct VST3 after 0 of 20. The wrapper's worst error was 0.7 dB larger than the direct VST3's. The owner judged this better than the direct VST3 in practice.
+
 ## Final run, after your test 5 diagnostic
 
 [Your diagnostic](decapitator-test5-diagnostic-79a4493.md) showed that the direct VST3 cannot meet the original test 5 criterion either. Its levels in your series:
