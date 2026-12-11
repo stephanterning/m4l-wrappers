@@ -1,0 +1,74 @@
+# Plan för att föra över grunden till Decapitator
+
+11 december 2026 · Bygger på den godkända grunden i [Oxford](pilot-oxford.md) och [Spectre](pilot-spectre.md) samt [genomlysningen](genomlysning-v2.md#föreslagen-ordning), punkt 5 och 6
+
+## Syfte
+
+Decapitator ska få samma grund som Oxford och Spectre: varje värde har en ägare, och varje ändring har en väg. AutoGain och den egna pluginvärden ska ligga i Decapitator som avgränsade tillägg, inte forma den gemensamma koden.
+
+## Skillnader mot Oxford och Spectre
+
+- **AutoGain.** När AutoGain är på räknar Soundtoys om OutputTrim inne i pluginen. Wrappern lagrar därför Drive och Punish från senaste gången AutoGain var på i `trimOrigin`, en dold parameter utanför Undo. Vid återställning återskapar den trimmet i rätt ordning (`reconcile` i värden). Live-värdet för OutputTrim hoppas över när AutoGain är på.
+- **Egen pluginvärd på macOS.** `m4ldecapitator~` kör Decapitator med VST3 SDK i stället för Max `vst~`. Den rapporterar ändringar på ett annat sätt:
+  - Den ekar inte värden som wrappern skickar.
+  - Ändringar från Soundtoys fönster rapporteras med en kort fördröjning, via Max kö.
+  - När pluginen själv ändrar sina värden rapporteras alla 11 på en gång.
+- **Reglagen stängs av medan fönstret är öppet**, som i Oxford b5. I Oxford hindrade det Undo från att nå pluginen.
+- **Paketet sparas** för en ny instans, under redigering och när fönstret stängs. Vyläget `decapView` skapar en Undo-post.
+- **Redan gjort:** parametrarna finns i en lista, `parameters.json`, och lägsta version är Live 12.4.
+
+## Beslut
+
+- **Allt som behövs för att återskapa Decapitator finns bland wrapperns 11 reglage** och AutoGain-nivån som wrappern räknar fram. Det har ägaren bekräftat. Paketet i ett äldre set läses fortfarande in.
+- **A/B och presets i Soundtoys fönster följer inte med**, som för Oxford och Spectre.
+- **Pluginvärden väljs efter en jämförelse.** QA kör den egna värden, den portabla `vst~`-versionen, Decapitator direkt i Live och en torr referens i samma körning. Ägaren väljer sedan värd.
+
+## Öppna frågor
+
+1. **Vilken värd?** Om `vst~` ligger lika med direkt VST3 i alla fall, och den egna värden bara är bättre där direkt VST3 också ligger fel, gäller valet:
+   - Paritet med direkt VST3: `vst~`, en enda grund, enklare och möjligt på Windows.
+   - Korrekthet mot torrsignalen: den egna värden.
+2. **Hur ska en AutoGain-ändring av OutputTrim synas i Live?** Med den raka vägen skulle Soundtoys ändring av trimmet skrivas till Lives OutputTrim och bli en egen Undo-post. Wrappern ska göra som Decapitator direkt i Live, och det måste mätas först.
+3. **Räcker Lives reglage och `trimOrigin` utan paket?** Trimmet efter att AutoGain slagits av måste återskapas från pluginens grundläge. I b5 kom det från paketet. Felen +3,50 dB och −6,80 dB i genomlysningens avsnitt 5 måste provas igen.
+4. **Ekar `vst~` för Decapitator** som för Oxford och Spectre, och hur rapporterar den egna värden ändringar från fönstret?
+
+## Steg i ordning
+
+Varje steg blir en egen commit.
+
+### Steg 0 · Jämför värdarna och mät utgångsläget
+
+QA gör båda delarna i en körning enligt [överlämningen](../tests/portable/decapitator-host-comparison-handover.md). Testverktyget byggs med `python3 tests/pilot/trace_decapitator.py`, med `--decapitator-host portable` för `vst~`. Det loggar till `/tmp/m4l-decapitator-trace.log`.
+
+### Steg 1 · Sluta spara paketet
+
+Inget paket för en ny instans, under redigering eller när fönstret stängs. Återställningen bygger på Lives reglage och `trimOrigin`.
+
+### Steg 2 · Raka vägen från Soundtoys fönster till Live
+
+Den gemensamma vägen från Oxford och Spectre, med en regel för OutputTrim enligt fråga 2.
+
+### Steg 3 · Wrapperns panel utan omväg
+
+Som i Spectre: en skrivning till Live per ändring, och Lives svar under ett drag når varken pluginen eller panelen.
+
+### Steg 4 · Ta bort bevakningen av fönstret
+
+Inget mörkt lager och inga avstängda reglage. **Open plug-in** tar fram fönstret. Med den egna värden kräver det att `showeditor` tar fram ett fönster som redan är öppet.
+
+### Steg 5 · Vyläget utanför Undo
+
+`decapView` får samma parameterläge som `oxfordView` och `spectreView`.
+
+### Steg 6 · Ta bort den gamla vägen
+
+När ingen enhet använder dem tas `editorEditsSaveBank`, `editorDeactivatesControls`, kön för editorvärden och bevakningen av fönstret bort ur den gemensamma koden.
+
+### Steg 7 · Genomför värdbeslutet
+
+- **Behålls den egna värden:** logga vilken tråd som kör varje anrop och flytta `process()` till ljudtråden, enligt genomlysningens avsnitt 4.
+- **Väljs `vst~`:** ta bort `m4ldecapitator~` och den extra uppslagsinstansen.
+
+### Steg 8 · QA
+
+Samma prov som för Spectre, plus AutoGain och återställning.

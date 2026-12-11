@@ -92,21 +92,26 @@ __wrap("initialized", null, () => {
 """
 
 
-def main(device, name, ctrl, default_log):
+def main(device, name, ctrl, default_log, host=""):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "build" / "pilot-trace")
     parser.add_argument("--log", default=default_log)
+    if device == "decapitator":
+        parser.add_argument("--decapitator-host", choices=("portable", "macos"), default="macos")
     args = parser.parse_args()
+    options = {"decapitator_host": args.decapitator_host} if device == "decapitator" else {}
+    if options:
+        name += " SDK" if args.decapitator_host == "macos" else " Portable"
     original_freeze = build.freeze
 
     def traced_freeze(patch, path, resources):
         boxes = {row["box"].get("varname"): row["box"] for row in patch["boxes"]}
         common = COMMON % (json.dumps(args.log), "%s")
         boxes["ctrl"]["code"] += "\n" + common % json.dumps("ctrl") + CTRL + ctrl + '\n__trace("ready", "ctrl");\n'
-        boxes["maxHostControl"]["code"] += "\n" + common % json.dumps("host") + HOST
+        boxes["maxHostControl"]["code"] += "\n" + common % json.dumps("host") + HOST + host
         original_freeze(patch, path.with_name(name + ".amxd"), resources)
 
     build.freeze = traced_freeze
     args.output.mkdir(parents=True, exist_ok=True)
-    build.build_device(ROOT / "devices" / device, args.output)
+    build.build_device(ROOT / "devices" / device, args.output, **options)
     print(args.output / (name + ".amxd"), "logs to", args.log)
