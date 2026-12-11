@@ -8,7 +8,15 @@
 
 `d52eb6d`: with AutoGain on, the wrapper holds a trim value from Live until the end of the UI turn. If Drive or Punish changed in the same turn, AutoGain derives the trim and the held value does not reach the plug-in. A trim from Live on its own still reaches it as a manual trim. That covers automation, a Macro and Undo of a panel trim edit.
 
-I could not run this in Live, because someone else was using Live. It assumes that Live sends all values of one Undo step within a single UI turn.
+My check with the trace device in Live 12.4.17 at 96 kHz, transport running and AutoGain on:
+1. A panel Drive drag to 9.45 made the trim automatic, while Live's OutputTrim stayed at −7.56 dB.
+2. A Drive drag in the Soundtoys window wrote OutputTrim −1.7 dB and Drive 1.1 to Live. Edit showed "Undo Change "OutputTrim"".
+3. **Undo** delivered all values in one UI turn. They were the intermediate values from the drag (Drive 6.6, OutputTrim −10.5), then Drive 9.45 and OutputTrim −7.56. Drive reached the plug-in, briefly 6.6 and then 9.45. No OutputTrim reached it.
+4. **Redo** behaved the same way and ended at Drive 1.1, again with no trim sent.
+
+I did not measure the level, so your acoustic check decides. Two observations:
+- The intermediate Drive value reaches the plug-in for about 1 ms during Undo and Redo.
+- After Undo, Edit showed a new top entry, "Undo Change "Output compensation source"". This is `trimOrigin`, which the wrapper updates when Drive changes. Redo was still available, and after Redo the top entry was "Undo Change "OutputTrim"" again. The earlier code wrote `trimOrigin` during Undo too. Report whether pressing Undo again behaves acceptably.
 
 **Run first:**
 1. Your test 1 reproduction: Undo, then Redo, with the window open. Pass: the pre-drag and edited levels are restored within 0.1 dB.
