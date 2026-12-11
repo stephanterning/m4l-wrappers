@@ -68,6 +68,8 @@ I de två första exporterna laddades alla enheter vid 96 kHz. I den sista ladda
 
 Det dokumenterade felet på 48 sampel vid export från 44,1 till 96 kHz kommer från Decapitator direkt, inte från `vst~`. Den direkta pluginen rapporterar kvar 62 sampel när den egentligen har 110. Den tidigare mätningen saknade torrt referensspår, så felet tolkades som att `vst~` låg 48 sampel för tidigt.
 
+**Varmt setbyte.** Det dokumenterade hänget vid varmt setbyte gällde den egna värden, där en extra `vst~` slår upp pluginen. Den portabla versionen har bara en `vst~`. Ett set med tre portabla instanser och Decapitator direkt laddades om fem gånger i följd i 44,1 kHz utan att Live hängde sig. Efter varje byte var alla tre instanser laddade och visade sin panel utan varning. Saknad VST3 och **Retry** provas av QA.
+
 ### Steg 1 · Sluta spara paketet
 
 Inget paket för en ny instans, under redigering eller när fönstret stängs. Återställningen bygger på Lives reglage och `trimOrigin`.
