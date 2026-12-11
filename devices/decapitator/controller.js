@@ -64,12 +64,40 @@ function autoTrim(mode) {
     if (Number(mode) !== 0) pluginValues[trimSlot] = NaN;
     panel().message("autoTrim", mode);
 }
+// Live's OutputTrim can be older than the automatic trim Soundtoys applies, for example
+// after Live changed Drive. When Undo or Redo restores a window drag, Live sends that trim
+// together with Drive, and sending it would replace the automatic trim. With AutoGain on,
+// a trim from Live therefore waits for the end of the turn and reaches the plug-in only if
+// Drive and Punish did not change in the same turn.
+let liveTrim, gainMoved = false, turnPending = false;
+function endLiveTurn() {
+    if (!turnPending) { turnPending = true; patch.getnamed("bankTurn").message("liveTurnEnded"); }
+}
+function liveTurnEnded() {
+    const trim = liveTrim, moved = gainMoved;
+    liveTrim = undefined; gainMoved = false; turnPending = false;
+    if (trim === undefined || phase !== "ready" || restoringTrim) return;
+    if (moved && values[autoSlot] >= 0.5) { values[trimSlot] = trim; render(); return; }
+    show(trimSlot, trim);
+    noteParameter(trimSlot, trim);
+    if (pluginTakes(trimSlot, trim)) outlet(0, "param", trimSlot, trim);
+}
 function control(index, value) {
     const p = parameters[index];
     if (!p) return;
     const normalized = normalize(p, value);
     // The panel drags relative to the value it shows, so an older returned value must not reach it.
     if (phase === "ready" && takeLiveReturn(index, normalized)) return;
+    if (phase === "ready" && !restoringTrim && index === trimSlot && values[autoSlot] >= 0.5) {
+        liveTrim = normalized;
+        endLiveTurn();
+        return;
+    }
+    if (phase === "ready" && !restoringTrim && (index === driveSlot || index === punishSlot) &&
+        Math.abs(values[index] - normalized) > 1e-6) {
+        gainMoved = true;
+        endLiveTurn();
+    }
     show(index, normalized);
     if (phase !== "ready" || restoringTrim) return;
     noteParameter(index, normalized);
@@ -118,6 +146,8 @@ function syncPlugin() {
     restoreTask.cancel();
     restoringTrim = false;
     autoGainOffSent = false;
+    liveTrim = undefined;
+    gainMoved = false;
     if (phase !== "ready") return;
     forgetPluginValues();
     const origin = Number(patch.getnamed("trimOrigin").getvalueof());

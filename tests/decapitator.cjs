@@ -59,7 +59,8 @@ function instance(trimSource, auto, drive, trim, bank='none', audioRunning=true)
     const audio=()=>{for(const [task] of Array.from(scheduled)){scheduled.delete(task);task.callback();}};
     return {ctx,values,emitted,messages,scheduled,hidden,writes,plugin,sent,audio};
 }
-const banks = ({emitted,messages}) => emitted.filter(e=>e[1]==='snapshot').length + messages.filter(m=>m[0]==='bankTurn').length;
+const banks = ({emitted,messages}) => emitted.filter(e=>e[1]==='snapshot').length +
+    messages.filter(m=>m[0]==='bankTurn'&&m[1]!=='liveTurnEnded').length;
 
 {
     const {ctx,values,emitted,hidden,plugin}=instance(0,1,2.3,-5);
@@ -196,8 +197,35 @@ for(const origin of [0,-1,1.81,3.81]){
     assert.deepEqual(emitted.filter(e=>e[1]==='param'),[[0,'param',10,trim]]);
     ctx.autoTrim(2);
     ctx.control(10,-8);
+    ctx.liveTurnEnded();
     assert.equal(emitted.filter(e=>e[1]==='param').length,2);
     assert.equal(plugin.get(10),trim);
+}
+
+// Live changed Drive with AutoGain on, so Live's OutputTrim of 0 dB is older than the trim
+// Soundtoys applies. Undo and Redo of a later window drag restore trim and Drive in one
+// turn. AutoGain then derives the trim, as it did before the drag.
+{
+    const {ctx,values,messages,plugin,sent}=instance(1.78,1,7.8,0);
+    ctx.edited(10,(24-4.8)/24);ctx.edited(1,.3);
+    assert.ok(close(values.trimOrigin,1.3));
+    ctx.control(10,-4.8);ctx.control(1,3);
+    for (const [trim,drive] of [[0,7.8],[-4.8,3]]) {
+        const before=sent().length;
+        values.param10=trim;values.param1=drive;
+        ctx.control(10,trim);ctx.control(1,drive);
+        assert.ok(messages.some(m=>m[0]==='bankTurn'&&m[1]==='liveTurnEnded'));
+        ctx.liveTurnEnded();
+        assert.deepEqual(sent().slice(before).map(([i])=>i),[1],'Live sent its trim with Drive');
+        assert.ok(close(plugin.get(1),drive/10));
+        assert.ok(close(values.trimOrigin,1+drive/10));
+    }
+    // A trim from Live on its own is a manual trim.
+    values.param10=-2;
+    ctx.control(10,-2);
+    ctx.liveTurnEnded();
+    assert.ok(close(plugin.get(10),22/24));
+    assert.equal(values.trimOrigin,-1);
 }
 
 const {ctx,values,messages}=instance(0,1,2.3,-5);
@@ -205,9 +233,9 @@ ctx.latency(62); ctx.latency(110); ctx.latency(110); ctx.latency(62);
 for (const invalid of [NaN, Infinity, -1, 62.5]) ctx.latency(invalid);
 assert.deepEqual(messages.filter(m=>m[0]==='latency').map(m=>m[2]),[62,110,62]);
 ctx.edited(7,1);ctx.edited(1,.23);
-ctx.control(1,8.1);
+ctx.control(1,8.1);ctx.liveTurnEnded();
 assert.ok(Math.abs(values.trimOrigin-1.81)<1e-6);
-ctx.control(10,-4);assert.equal(values.trimOrigin,-1);
+ctx.control(10,-4);ctx.liveTurnEnded();assert.equal(values.trimOrigin,-1);
 ctx.control(1,8.1);assert.equal(values.trimOrigin,-1);
 ctx.control(2,1);assert.ok(Math.abs(values.trimOrigin-3.81)<1e-6);
 ctx.control(7,0);ctx.control(1,2);
