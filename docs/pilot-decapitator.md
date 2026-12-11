@@ -61,6 +61,9 @@ Decapitator direkt behåller latensen som rapporterades när den laddades, så L
 | Export | Decapitator direkt | Portabel `vst~` | Egen värd |
 |---|---|---|---|
 | Set i 96 kHz, export i 192 kHz | 95 sampel för sent, 31/31 impulser | 0, 31/31 | 0, 31/31 |
+| Set i 44,1 kHz, export i 96 kHz | 0, 31/31 | 0, 31/31 | 0, 31/31 |
+
+Alla enheter laddades vid 96 kHz. Det tidigare felet på 48 sampel för `vst~` vid export från 44,1 till 96 kHz kom inte tillbaka. Första impulsen låg en taktdel in i exporten, så en impuls på sampel noll är inte provad.
 
 ### Steg 1 · Sluta spara paketet
 
