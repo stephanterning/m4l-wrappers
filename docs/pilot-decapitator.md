@@ -50,8 +50,11 @@ Utvecklaren gör jämförelsen. QA gör sluttesterna. Testverktyget för baslinj
 | 96 kHz från start | 110 rapporterat, 0 fel | 110, 0 | 110, 0 |
 | Bytt till 48 kHz | 110 rapporterat, **48 sampel för tidigt** | 62, 0 | 62, 0 |
 | Tillbaka till 96 kHz | 110, 0 | 110, 0 | 110, 0 |
+| 176,4 kHz (UFX III) | 110 rapporterat, **95 sampel för sent** | 205, 0 | 205, 0 |
+| 192 kHz | 110 rapporterat, **95 sampel för sent** | 205, 0 | 205, 0 |
+| Tillbaka till 96 kHz | 110, 0 | 110, 0 | 110, 0 |
 
-Decapitator direkt behåller latensen från 96 kHz efter bytet, så Live kompenserar för mycket. Båda wrappers rapporterar ny latens och ligger rätt. I realtid finns alltså ingen skillnad mellan värdarna. Export vid 176,4 och 192 kHz återstår.
+Decapitator direkt behåller latensen som rapporterades när den laddades, så Live kompenserar fel efter ett frekvensbyte. Båda wrappers rapporterar ny latens och ligger rätt. I realtid finns alltså ingen skillnad mellan värdarna. Export med en annan frekvens än setets återstår.
 
 ### Steg 1 · Sluta spara paketet
 
