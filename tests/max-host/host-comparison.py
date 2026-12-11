@@ -2,12 +2,13 @@
 
 Put Impulse Source first on every test track, and leave one track with only the
 source as the dry reference. Put Alignment Probe on Main and start the transport.
-The source fires on each beat of Live's transport, so every track emits the same
-impulse at the same song time and Live's delay compensation decides where it lands.
+The source fires when the transport starts and on each beat, so every track emits the
+same impulse at the same song time and Live's delay compensation decides where it lands.
 The probe pans the dry track left and the plug-in tracks right, sets every Mix
 parameter on the plug-in tracks to 0% so the impulse passes through unshaped,
 unmutes one plug-in track at a time, and logs the onset offset from dry in samples
-with the reported latencies.
+with the reported latencies. Delete the probe before an individual-track export; it
+unmutes the plug-in tracks when it is removed.
 """
 import argparse
 import json
@@ -21,15 +22,34 @@ from host.portable_audio import _box, _patch, _wire
 LOG = "/tmp/m4l-alignment.log"
 
 
+# The first impulse lands on the first played sample, so an export that starts on a
+# beat tests whether the reported latency is in place before the first audio block.
+PULSE = """History phase(0), playing(0);
+start = in2 > 0.5 && playing < 0.5;
+wrap = in2 > 0.5 && in1 < phase - 0.5;
+phase = in1;
+playing = in2;
+out1 = (start || wrap) * 0.05;"""
+
+
 def source():
+    gen = _patch("dsp.gen")
+    for i in range(2):
+        _box(gen, f"in{i}", "newobj", 15 + i * 160, 20, text=f"in {i+1}")
+        _wire(gen, f"in{i}", 0, "pulse", i)
+    _box(gen, "pulse", "codebox", 15, 80, code=PULSE, numinlets=2, numoutlets=1, outlettype=[""])
+    _box(gen, "out", "newobj", 15, 280, text="out 1")
+    _wire(gen, "pulse", 0, "out", 0)
     patch = _patch()
-    objects = [("beat", "plugphasor~"), ("step", "delta~"), ("wrap", "<~ -0.5"),
-               ("level", "*~ 0.05"), ("output", "plugout~")]
-    for i, (name, text) in enumerate(objects):
-        _box(patch, name, "newobj", 15, 20 + i * 50, text=text)
-    for start, end in zip(["beat", "step", "wrap", "level"], ["step", "wrap", "level", "output"]):
-        _wire(patch, start, 0, end, 0)
-    _wire(patch, "level", 0, "output", 1)
+    _box(patch, "beat", "newobj", 15, 20, text="plugphasor~")
+    _box(patch, "sync", "newobj", 175, 20, text="plugsync~")
+    _box(patch, "pulse", "newobj", 15, 80, text="gen~", patcher=gen, numinlets=2,
+         numoutlets=1, outlettype=["signal"])
+    _box(patch, "output", "newobj", 15, 140, text="plugout~")
+    _wire(patch, "beat", 0, "pulse", 0)
+    _wire(patch, "sync", 0, "pulse", 1)
+    _wire(patch, "pulse", 0, "output", 0)
+    _wire(patch, "pulse", 0, "output", 1)
     return patch
 
 
@@ -120,6 +140,15 @@ function rotate() {
     });
 }
 const cycle = new Task(rotate, this);
+// Removing the probe before an individual-track export leaves every measured track playing.
+function notifydeleted() {
+    cycle.cancel();
+    report.task.cancel();
+    if (!roles) return;
+    for (const track of roles.tests) {
+        try { new LiveAPI(null, track.path).set("mute", 0); } catch (error) {}
+    }
+}
 function report() {
     report.task.schedule(2000);
     const track = roles && turn >= 0 ? roles.tests[turn] : null;
