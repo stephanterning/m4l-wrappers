@@ -36,7 +36,7 @@ Varje steg blir en egen commit.
 
 ### Steg 0 · Jämför värdarna och mät utgångsläget
 
-Utvecklaren gör jämförelsen. QA gör sluttesterna. Testverktyget för baslinjen byggs med `python3 tests/pilot/trace_decapitator.py`, med `--decapitator-host portable` för `vst~`. Det loggar till `/tmp/m4l-decapitator-trace.log`.
+Utvecklaren gör jämförelsen. QA gör sluttesterna. Testverktyget för baslinjen byggs med `python3 tests/pilot/trace_decapitator.py`. Det loggar till `/tmp/m4l-decapitator-trace.log`.
 
 **Fasläge i realtid, Live 12.4.16, 11 december.** `python3 tests/max-host/host-comparison.py <mapp>` bygger Impulse Source och Alignment Probe.
 - Impulse Source sitter först på fyra spår. Spåren är torrt, Decapitator direkt, portabel wrapper och egen värd.
@@ -68,7 +68,7 @@ Det dokumenterade felet på 48 sampel vid export från 44,1 till 96 kHz kommer f
 
 **Varmt setbyte.** Det dokumenterade hänget vid varmt setbyte gällde den egna värden, där en extra `vst~` slår upp pluginen. Den portabla versionen har bara en `vst~`. Ett set med tre portabla instanser och Decapitator direkt laddades om fem gånger i följd i 44,1 kHz utan att Live hängde sig. Efter varje byte var alla tre instanser laddade och visade sin panel utan varning. Saknad VST3 och **Retry** provas av QA.
 
-**Rapporter från Soundtoys i `vst~`, 11 december.** Den portabla testversionen från `python3 tests/pilot/trace_decapitator.py --decapitator-host portable`, med 2.0-b5:s kod, i Live 12.4.16 med transporten stoppad.
+**Rapporter från Soundtoys i `vst~`, 11 december.** Den portabla testversionen med 2.0-b5:s kod, i Live 12.4.16 med transporten stoppad.
 
 | Prov | Resultat |
 |---|---|

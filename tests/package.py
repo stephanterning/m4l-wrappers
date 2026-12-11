@@ -69,7 +69,6 @@ def verify(candidate, expected):
     after = json.loads(files[candidate.name][1].rstrip(b"\0"))["patcher"]
     # Check v2 additions first, then verify the remaining control contract against
     # the independently captured v1.4 fixtures.
-    is_native = "m4ldecapitator~.mxo" in files
     prior = deepcopy(after)
     product = candidate.name.split(" Wrapper V2.")[0]
     old_product_name = "Oxford" if product == "Oxford Inflator" else product
@@ -182,7 +181,7 @@ def verify(candidate, expected):
                 assert attr["parameter_invisible"] == 2
             prior["boxes"].remove(row)
             del prior["parameters"][box["id"]]
-        if name == "maxLookup" or (name == "maxPlugin" and not is_native):
+        if name == "maxPlugin":
             private = box["saved_attribute_attributes"].pop("valueof")
             assert private["parameter_type"] == 3 and private["parameter_invisible"] == 2
         if name == "driveLink":
@@ -259,19 +258,9 @@ def verify(candidate, expected):
     assert overlay["patching_rect"][2:] == overlay["presentation_rect"][2:]
     # The Visible parameter mode needs Live 12.4. The v8 objects need Max 9.
     assert (after["minimum_live_version"], after["minimum_max_version"]) == ("12.4", "9.1.4")
-    assert after["platform_compatibility"] == (1 if is_native else 0)
-    lookup = boxes["maxLookup" if is_native else "maxPlugin"]
-    assert lookup["text"].startswith("vst~ 2 2 @prefer VST3") and "@parameter_enable 1" in lookup["text"]
-    if is_native:
-        assert "Decapitator" in candidate.name and boxes["maxPlugin"]["text"] == "m4ldecapitator~"
-        assert (("maxPlugin",2),("maxHostControl",1)) in edges
-        assert not any("maxLookup" in (a[0],b[0]) for a,b in edges)
-        from io import BytesIO
-        import zipfile
-        with zipfile.ZipFile(BytesIO(files["m4ldecapitator~/zipfile"][1])) as bundle:
-            body = bundle.read("m4ldecapitator~.mxo/Contents/MacOS/m4ldecapitator~")
-            assert body[:4] == bytes.fromhex("cafebabe") and body == files["m4ldecapitator~/executable"][1]
-            assert "m4ldecapitator~.mxo/Contents/Resources/Steinberg License.txt" in bundle.namelist()
+    assert after["platform_compatibility"] == 0
+    host = boxes["maxPlugin"]
+    assert host["text"].startswith("vst~ 2 2 @prefer VST3") and "@parameter_enable 1" in host["text"]
     assert boxes[names["bankState"]]["restore"] == ["none"]
     for stage in ("driveRamp", "wrapperOutput"):
         check_embedded_graph(boxes[stage]["patcher"])
@@ -292,7 +281,6 @@ def verify(candidate, expected):
                      (("wrapperOutput",ch),(names["out"],ch))]:
             assert edge in edges, edge
     allowed = {b"JSON", b"TEXT", b"PNG "}
-    if is_native: allowed.update([b"iLaX", bytes(4)])
     assert {kind for kind, _ in files.values()} <= allowed
     assert b"m4lwrappergainstage~" not in files[candidate.name][1]
     for b in boxes.values():

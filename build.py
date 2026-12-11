@@ -1,7 +1,6 @@
 """Package the portable Max patches and scripts into standalone Live devices."""
 import argparse
 import json
-import sys
 from pathlib import Path
 import re
 import struct
@@ -59,15 +58,11 @@ def resources_for(config):
         yield name, b"TEXT", text.encode("utf-8")
 
 
-def build_device(device, output, decapitator_host="portable"):
+def build_device(device, output):
     config = json.loads((device / "device.json").read_text(encoding="utf-8"))
     patch = json.loads((device / "device.maxpat").read_text(encoding="utf-8"))["patcher"]
     boxes = {row["box"].get("varname"): row["box"] for row in patch["boxes"]}
     product = config["product"]
-    native = device.name == "decapitator" and decapitator_host == "macos"
-    if native:
-        product["sdkHost"] = True
-        patch["platform_compatibility"] = 1  # Mac Only: the SDK host is a macOS external.
     controller = (device / "controller.js").read_text(encoding="utf-8")
     definitions = device / "parameters.json"
     if definitions.exists():
@@ -83,9 +78,6 @@ def build_device(device, output, decapitator_host="portable"):
     path = output / (config["name"] + ".amxd")
     install_audio(patch)
     resources = list(resources_for(config))
-    if native:
-        from devices.decapitator.native.package import install
-        resources.extend(install(patch))
     freeze(patch, path, resources)
     print(path)
 
@@ -94,9 +86,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("devices", nargs="*", help="Device directory names (default: all)")
     parser.add_argument("--output", type=Path, default=ROOT / "dist" / "v2")
-    parser.add_argument("--decapitator-host", choices=("portable", "macos"),
-                        default="macos" if sys.platform == "darwin" else "portable",
-                        help="macOS SDK processor or portable vst~ comparison build")
     args = parser.parse_args()
     devices = {p.parent.name: p.parent for p in sorted((ROOT / "devices").glob("*/device.json"))}
     selected = args.devices or list(devices)
@@ -104,4 +93,4 @@ if __name__ == "__main__":
         parser.error("Available devices: " + ", ".join(devices))
     args.output.mkdir(parents=True, exist_ok=True)
     for name in selected:
-        build_device(devices[name], args.output, args.decapitator_host)
+        build_device(devices[name], args.output)

@@ -2,14 +2,9 @@
 inlets = 3;
 outlets = 4; // vst~, wrapper events, stereo Drive, output stage
 const patch = this.patcher;
-const nativeHost = () => patch.getnamed(product.sdkHost ? "maxLookup" : "maxPlugin");
 function loadedName() {
-    const id = nativeHost().getattr("currentplug");
+    const id = patch.getnamed("maxPlugin").getattr("currentplug");
     return Array.isArray(id) ? id[0] : id;
-}
-function lookupCommand(...args) {
-    if (product.sdkHost) nativeHost().message(...args);
-    else outlet(0, ...args);
 }
 const temp = "Tempfolder:/m4l-host-" + Date.now() + "-" + Math.floor(Math.random() * 0x100000000).toString(16);
 const exportPath = temp + "-export.vstpreset";
@@ -162,16 +157,15 @@ function load(encoded) {
         trimDisplay = undefined;
         restoredAutoTrim = false;
     }
-    if (product.sdkHost) outlet(0, "release");
     const current = loadedName();
     if (!firstLoad && current) {
-        lookupCommand("disable", 1);
-        lookupCommand("drop");
+        outlet(0, "disable", 1);
+        outlet(0, "drop");
     }
     // Max can already have restored this instance during Set loading.
     // Retry always performs a fresh name lookup.
     if (!firstLoad || current !== "C74_VST3:/" + product.name)
-        lookupCommand("plug_vst3", product.name);
+        outlet(0, "plug_vst3", product.name);
     inspectTask.schedule(250);
     if (product.uiQueueStartup) hostStep("inspect");
 }
@@ -179,15 +173,6 @@ function inspect() {
     const id = loadedName();
     if (!id && ++attempts < 12) { inspectTask.schedule(250); return; }
     if (!id) { fail("Install the VST3 in a standard VST3 folder so Max can find it."); return; }
-    if (product.sdkHost) {
-        if (id !== "C74_VST3:/" + product.name) { fail("Max did not resolve the expected Decapitator VST3."); return; }
-        // Keep this unconnected lookup disabled for the device lifetime. Dropping
-        // it while a Set is opening can stall Live inside Max's VST destructor.
-        lookupCommand("disable", 1);
-        phase = "restoring";
-        outlet(0, "loadstate", state);
-        return;
-    }
     outlet(0, "disable", 0);
     // Max can resolve another format with the same display name. Confirm the
     // portable VST3 class ID from the vendor preset before enabling audio.
@@ -291,26 +276,8 @@ function commitReady() {
     outlet(0, "get", -10);
     outlet(3, "wet", 1);
 }
-function nativeReady() {
-    if (!product.sdkHost || phase !== "restoring") return;
-    mapping = product.parameters.map((_,i) => i+1);
-    inverse = []; mapping.forEach((index,i) => { inverse[index] = i; });
-    commitReady();
-}
-function nativeValue(index, value) { if (product.sdkHost) parameterChanged(index, value); }
-function nativeFailure(detail) { if (product.sdkHost) fail(detail); }
-function plugstate(token) { if (product.sdkHost && phase === "ready") outlet(1,"plugstate",token); }
-function stateerror(detail) { if (product.sdkHost) outlet(1,"stateerror",detail); }
-function nativeBankChanged() { if (product.sdkHost && editorRequested) snapshot(); }
-function nativeEditor(open) {
-    if (!product.sdkHost) return;
-    if (!Number(open)) { endEditorSession(); return; }
-    if (!editorRequested) { editorRequested = true; outlet(1,"editorWindow",1); }
-    editorTask.schedule(250);
-}
 function snapshot() {
     if (phase !== "ready") return;
-    if (product.sdkHost) { outlet(0,"snapshot"); return; }
     try {
         // Start from an empty destination so a failed write cannot return a previous snapshot.
         writeFile(exportPath, []);
@@ -410,7 +377,6 @@ function endEditorSession() {
 }
 function checkEditorWindow() {
     if (!editorRequested) return;
-    if (product.sdkHost) { outlet(0,"editorstate"); return; }
     const rect = editorRect();
     // These editors revert to the pre-open rectangle on close. Sample it per
     // instance so window placement, scale and monitor choice need no constants.
@@ -423,7 +389,6 @@ function checkEditorWindow() {
 }
 function openPlugin() {
     if (phase !== "ready" || editorRequested) return;
-    if (product.sdkHost) { outlet(0,"showeditor"); return; }
     // Every edit in this window reaches Live as a parameter change, so the wrapper
     // has no use for knowing whether it is open. "open" leaves an open window behind
     // Live, so closing first brings it to the front.
@@ -437,7 +402,6 @@ function openPlugin() {
 }
 function closePlugin() {
     if (!editorRequested) return;
-    if (product.sdkHost) { outlet(0,"hideeditor"); return; }
     outlet(0, "wclose");
     endEditorSession();
 }
@@ -455,7 +419,6 @@ function refreshLatency() {
     scheduleLatencyCheck();
 }
 function latencyAfterEdit(slot) {
-    if (product.sdkHost) return; // The native processor handles VST3 latency notifications.
     if (product.latencyParameters?.includes(product.parameters[slot])) refreshLatency();
     else scheduleLatencyCheck();
 }

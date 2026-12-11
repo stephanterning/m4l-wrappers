@@ -2,7 +2,6 @@
 reconciliation and wrapper writes without changing its behavior.
 
 Each line in the log is: milliseconds, source (host or ctrl), event, details.
---decapitator-host selects the macOS SDK host (default) or the portable vst~ host.
 """
 from pilot_trace import main
 
@@ -19,7 +18,6 @@ __wrap("rememberTrimSource", null, () => __trace("trimOrigin", Number(patch.getn
 
 HOST = """
 __wrap("reconcile", (slot, desired) => __trace("reconcile", slot, desired, phase));
-__wrap("nativeBankChanged", () => __trace("nativeBankChanged", editorRequested));
 """
 
 if __name__ == "__main__":

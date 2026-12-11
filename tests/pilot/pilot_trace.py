@@ -96,12 +96,7 @@ def main(device, name, ctrl, default_log, host=""):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "build" / "pilot-trace")
     parser.add_argument("--log", default=default_log)
-    if device == "decapitator":
-        parser.add_argument("--decapitator-host", choices=("portable", "macos"), default="macos")
     args = parser.parse_args()
-    options = {"decapitator_host": args.decapitator_host} if device == "decapitator" else {}
-    if options:
-        name += " SDK" if args.decapitator_host == "macos" else " Portable"
     original_freeze = build.freeze
 
     def traced_freeze(patch, path, resources):
@@ -113,5 +108,5 @@ def main(device, name, ctrl, default_log, host=""):
 
     build.freeze = traced_freeze
     args.output.mkdir(parents=True, exist_ok=True)
-    build.build_device(ROOT / "devices" / device, args.output, **options)
+    build.build_device(ROOT / "devices" / device, args.output)
     print(args.output / (name + ".amxd"), "logs to", args.log)
