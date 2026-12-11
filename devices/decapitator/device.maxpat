@@ -1987,7 +1987,8 @@
               "parameter_initial": [
                 0
               ],
-              "parameter_invisible": 1,
+              "parameter_invisible": 3,
+              "parameter_visible_undoable": 0,
               "parameter_modmode": 0,
               "parameter_longname": "Decapitator compact view",
               "parameter_shortname": "Compact view"
