@@ -1,0 +1,177 @@
+# Decapitator transfer handover for Live QA
+
+11 December 2026 · Follows [the Spectre transfer](spectre-transfer-qa-handover.md) · Based on `ad6846b` plus documentation, local commits after `6ec1a4a`, nothing pushed
+
+## What this run decides
+
+You accepted the Spectre transfer. Decapitator now follows the same pattern, so that Decapitator Wrapper V2 behaves like Oxford Inflator Wrapper and Spectre Wrapper. The plan, the measurements and the decisions are in [docs/pilot-decapitator.md](../../docs/pilot-decapitator.md). [The host comparison handover](decapitator-host-comparison-handover.md) is superseded by this one.
+
+This is the largest change since b5:
+- Decapitator no longer runs in its own macOS plug-in host (`m4ldecapitator~`). It runs in Max's `vst~` on every platform, like Oxford and Spectre.
+- It no longer saves the Soundtoys bank. AutoGain's trim is rebuilt from Live's parameters and `trimOrigin`.
+- The vendor window is no longer tracked. There is no dark overlay.
+
+The shared code also lost the bank capture, the editor value queue and the window tracking. Oxford and Spectre no longer used them, but they need a short regression check.
+
+## Owner decisions
+
+- The owner chose `vst~` after the host comparison. Both hosts were aligned with the dry reference in every measured case. The 48-sample error in older documents was the direct VST3, which keeps the latency it had when it was loaded.
+- Everything needed to restore Decapitator is in the wrapper's 11 parameters plus `trimOrigin`. A bank in an older Set is still read and kept.
+- Soundtoys' A/B slots and preset name are not kept, as with Oxford and Spectre.
+
+## Devices
+
+| Build | Location | SHA-256 |
+|---|---|---|
+| Candidate | `dist/v2/`, built from `ad6846b`. Do not rebuild: every build changes the hash. | Decapitator `5f769a4ffeea82403acdac171f1140245782adc481afe7c66e38a65539fc2883` · Oxford `a475bbc42853ca2618bbc8c4b341336b92721770a65a72eb578baa67f7357235` · Spectre `a7f0e95322e324469a4bc3c3edebaf57714aba231b2d380c4cbe206e102cb5a1` |
+| b5, released | `dist/v2.0-b5/` | Decapitator `71de8629c9df9aa4e83ecd867b691bb153954cf667ff5f58791c5d3996d87a66` · Oxford `d51aac44f907e8a6661996cec37f6fa1afdb28b9345df18c1d953abb128a5045` · Spectre `d82142663b1b87b5085f4f584a79a2ba2155f9ee61e83ab7bfe31c449e09f0fa` |
+
+The panel still says 2.0-b5. Never load two Decapitator builds in one Live session.
+
+All automated checks pass: `tests/package.py dist/v2`, `tests/max-host/adapter.cjs`, `tests/editor-state.cjs`, `tests/oxford.cjs`, `tests/spectre.cjs` and `tests/decapitator.cjs`.
+
+Live is at 96 kHz. Someone else changed it during my tests, and I left it. Live 12.4.17 is staged and installs the next time Live starts. My tests used 12.4.16. Record the version and sample rate you test with.
+
+## What changed in Decapitator
+
+| Commit | Change | Effect for the user |
+|---|---|---|
+| `8d53735` | `vst~` on every platform. The SDK host, its lookup instance and the build flag are gone. | One host for macOS and Windows. Latency is reported the same way as before. |
+| `996a092` | No bank for a new instance, during editing or when the window closes. A Soundtoys-window edit becomes one write to Live. A Drive drag with AutoGain on writes OutputTrim and Drive. A panel edit goes to the plug-in and is written once to Live. Live's returns of the wrapper's own writes reach neither the plug-in nor the panel. AutoGain's trim is rebuilt on load (see below). | Inserting Decapitator should be one Undo step. No dark overlay, and **Open plug-in** brings the window to the front. The wrapper's controls work with the window open. |
+| `7b65ed5` | `decapView` uses the Visible parameter mode with Undo off. | Collapse and Expand no longer add Undo entries. |
+| `ad6846b` | Shared bank capture, editor queue and window tracking removed. | None intended. |
+
+### How AutoGain is restored
+
+On load the wrapper sends Live's values to the plug-in:
+- AutoGain first.
+- OutputTrim last, and only if the last trim was set by hand (`trimOrigin` −1).
+- If AutoGain was turned off after it set the trim (`trimOrigin` 1 or higher), the wrapper first turns AutoGain on with the Drive and Punish that `trimOrigin` records. Soundtoys computes the trim only while it processes audio, so the wrapper waits for the device's first processed audio, then 100 ms more, and then sends Live's values. The device passes dry signal meanwhile.
+
+My checks in Live 12.4.16, with Impulse Source and the wrapper's own meters, after save and reopen:
+- AutoGain on, Drive changed, AutoGain off, Drive changed again: same level as before saving. Without waiting for audio it came back 3.5 dB too loud.
+- AutoGain on with a manual trim of −7.56 dB and Drive 1.57: same level.
+
+## Baseline from b5
+
+- **Soundtoys window drag.** In your b5 retest one drag took 15 Undo steps.
+- **Window.** A dark overlay covered the device while the window was open. Clicking it closed the window.
+- **AutoGain.** The SDK host saved the bank after each edit, and the bank carried the trim.
+
+## Tests for Decapitator
+
+Run each test on the candidate and on b5, and on the direct Decapitator VST3 where it applies. Record Undo counts and labels.
+
+### 1. Undo after a Soundtoys-window drag · required
+
+Use a fresh Set with the transport stopped and no Macro or automation.
+
+1. With AutoGain off, make one long, slow hand drag of Drive. Press Undo until the start value returns, then Redo until the edited value returns.
+2. Turn AutoGain on and repeat. Soundtoys reports OutputTrim and Drive for this drag, and the wrapper writes both to Live. Report how many steps the drag takes and whether every step restores a matching trim and Drive.
+3. Repeat step 2 on the direct VST3. Note whether Live's OutputTrim follows the drag there.
+
+Pass: the start values and level return, Redo reaches the end values, and there are no "Change in …" entries. One or two steps per drag is acceptable if every step can be undone and redone. Repeat once with the window open during Undo and Redo, and confirm that the window follows.
+
+### 2. Panel drag · required
+
+1. Make a long hand drag of Drive in the wrapper's panel, with AutoGain off and on. Pass: as test 1.
+2. Make at least 20 short, fast panel drags of Drive, Tone and Mix. After each release, compare Live's value (observer) with the panel, the Soundtoys display and the rendered signal. Pass: all four agree after every release.
+3. Click each Style button and toggle Punish, Thump and AutoGain. Pass: Live, the panel and the Soundtoys window show the same value, and each change is one Undo step.
+
+### 3. AutoGain recall · required
+
+For each case, record the output level before saving, then save, close, reopen from disk and record it again. Use a steady test signal, and also play the direct VST3 with the same settings where it can show the same state.
+
+1. AutoGain on, Drive changed from the panel and from automation. Live's OutputTrim does not follow these changes, and the panel shows "Auto".
+2. AutoGain on, Drive changed, then AutoGain off, then Drive changed again. This was the +3.50 dB case in the review.
+3. As case 2 with Punish on during the AutoGain step.
+4. AutoGain on and a manual OutputTrim set last. Save about 20 ms after the change, for example with a Macro edit just before Cmd+S. This was the −6.80 dB case in the review.
+5. Case 2 again, but reopen with the audio engine off. Turn the engine on, then check the level.
+6. Case 2 again, then hide the plug-in and use Retry as in test 11.
+
+Pass: the reopened level equals the level before saving within 0.1 dB, and Live's values are unchanged. Report how long the dry passage lasts on reopen in case 2.
+
+### 4. Automation · required
+
+Use an envelope on Drive and start playback with `automation_state = 1`.
+
+1. Open the Soundtoys window without touching it. Pass: automation keeps running.
+2. Drag Drive in the window. Pass: automation is taken over (state 2), as with the direct VST3. Re-Enable Automation resumes the envelope, and the plug-in follows.
+3. Repeat step 2 with a panel drag.
+
+Also confirm that ordinary playback of an envelope writes nothing to Live.
+
+### 5. Rack Macro · required
+
+Use your Oxford procedure with Drive mapped to Macro 1 at 4/127. Make at least 30 drags in the Soundtoys window and at least 30 in the panel, with AutoGain off. Then make ten of each with AutoGain on.
+
+Pass: after every release, the plug-in returns to the Macro value, Live and the Macro are unchanged, and the rendered level matches the level before the drag. Brief excursions during a drag are not a failure.
+
+### 6. Save with the window open, then reopen · required
+
+Edit Drive and Tone in the window, save with the window still open, close the Set and reopen it. Pass: the same values in Live, the panel and the window, and the same level.
+
+### 7. Audio engine off · required
+
+Set both Core Audio devices to *No Device*. Make an edit in the window and one in the panel, save, reopen and check that both return. Then make another edit and press Undo. Record when the plug-in follows, and compare with the direct VST3.
+
+### 8. New instance and older Sets · required
+
+1. Insert the candidate on an empty track. Pass: one Undo step removes the device, and no "Change in …" entry precedes it.
+2. Open a Set saved with b5 where Decapitator has AutoGain on, and one where AutoGain was turned off after an automatic trim. b5 saved the bank through the SDK host. Pass: the candidate opens without a warning and with the same level as b5.
+
+### 9. Panel view · required
+
+Collapse and Expand. Pass: no new Undo entry, Redo survives, the view returns after save and reopen, and "Compact view" is not in the automation chooser.
+
+### 10. Vendor window and wrapper controls · required
+
+- No dark overlay appears when the window opens.
+- With the window open, a panel edit and a wrapper fader both reach the plug-in, and Undo of each works.
+- Click in Live so the window goes behind it, then click **Open plug-in**. Pass: the window comes to the front at the same position.
+- Close the window with its own close button, then click **Open plug-in**. Pass: it reopens.
+- Gain Match works with the window open. An edit in the window greys out the Gain Match buttons until a fresh three-second window.
+
+### 11. Missing plug-in, Retry and set switch · required
+
+1. As in b5: hide or inject a failed Decapitator lookup, open a Set with saved values on two named tracks, check the English warning with both track names and the dry signal, restore the lookup and click Retry. Pass: the settings return.
+2. Switch ten times between two Sets with three Decapitator instances each. Pass: no hang, crash, warning or dry audio.
+
+### 12. CPU, latency and minimum version · required
+
+- Compare CPU per track with the direct VST3 using Live's CPU meter, with three instances of each.
+- Compare the reported latency with the direct VST3 at the rate you test with and after one sample rate change. The direct VST3 keeps the latency it had when it was loaded, so compare against a dry reference, not against the direct VST3 alone.
+- If Live 12.3 or older is available, check that the wrapper is rejected there.
+
+## Oxford and Spectre regression · short
+
+On the candidate Oxford and Spectre:
+- one vendor-window drag with Undo and Redo
+- ten Rack Macro drags with the rendered level checked after each release
+- **Open plug-in** bringing the window forward
+- inserting each device is one Undo step
+
+Pass: as in your Spectre run and your second Oxford retest.
+
+## Optional trace device
+
+`python3 tests/pilot/trace_decapitator.py` builds `build/pilot-trace/Decapitator Trace.amxd`. It behaves like the candidate and logs to `/tmp/m4l-decapitator-trace.log`:
+- every plug-in report and panel edit
+- every Live return and Live write
+- AutoGain mode changes, the first processed audio and the delayed send on load
+- every change of the trim source
+
+The acceptance limit is zero bank writes and at most one Live write per edited value.
+
+## Out of scope
+
+Windows.
+
+## What to report
+
+For each test, report:
+- pass or fail
+- the measured values
+- the candidate, b5 and direct VST3 side by side where all three were run
+
+End with a verdict: "Decapitator transfer accepted" or "Decapitator transfer not accepted", naming each failed criterion.

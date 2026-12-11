@@ -9,7 +9,7 @@ Decapitator ska få samma grund som Oxford och Spectre: varje värde har en äga
 ## Skillnader mot Oxford och Spectre
 
 - **AutoGain.** När AutoGain är på räknar Soundtoys om OutputTrim inne i pluginen. Wrappern lagrar därför Drive och Punish från senaste gången AutoGain var på i `trimOrigin`, en dold parameter utanför Undo. Vid återställning återskapar den trimmet i rätt ordning (`reconcile` i värden). Live-värdet för OutputTrim hoppas över när AutoGain är på.
-- **Egen pluginvärd på macOS.** `m4ldecapitator~` kör Decapitator med VST3 SDK i stället för Max `vst~`. Den rapporterar ändringar på ett annat sätt:
+- **Egen pluginvärd på macOS i 2.0-b5**, borttagen i steg 7. `m4ldecapitator~` körde Decapitator med VST3 SDK i stället för Max `vst~`. Den rapporterade ändringar på ett annat sätt:
   - Den ekar inte värden som wrappern skickar.
   - Ändringar från Soundtoys fönster rapporteras med en kort fördröjning, via Max kö.
   - När pluginen själv ändrar sina värden rapporteras alla 11 på en gång.
@@ -108,6 +108,36 @@ När ingen enhet använder dem tas `editorEditsSaveBank`, `editorDeactivatesCont
 - **Behålls den egna värden:** logga vilken tråd som kör varje anrop och flytta `process()` till ljudtråden, enligt genomlysningens avsnitt 4.
 - **Väljs `vst~`:** ta bort `m4ldecapitator~` och den extra uppslagsinstansen.
 
+### Resultat av steg 1–7, 11 december
+
+Steg 7 gjordes först, så att resten bara behövde hantera `vst~`. Alla automatiska prov går igenom.
+
+- **Värdbeslutet** (`8d53735`). `m4ldecapitator~`, den extra uppslagsinstansen, SDK-verktygen i `tests/max-host/sdk-latency` och flaggan `--decapitator-host` är borta. Decapitator byggs nu likadant på macOS och Windows, och bygget behöver varken VST3 SDK eller Max SDK.
+- **Steg 1–4** (`996a092`), i en commit som för Spectre:
+  - Inget paket sparas för en ny instans, under redigering eller när fönstret stängs.
+  - En ändring i Soundtoys fönster blir en skrivning till Lives parameter. Ett drag i Drive med AutoGain på ger två: OutputTrim och Drive, i den ordning Soundtoys rapporterar dem.
+  - Ett drag i panelen skickas till pluginen och skrivs en gång till Live. Lives svar på wrapperns egna skrivningar når varken pluginen eller panelen.
+  - Fönstret bevakas inte, och **Open plug-in** tar fram det.
+- **Steg 5** (`7b65ed5`). `decapView` hålls utanför Undo.
+- **Steg 6** (`ad6846b`). Paketexporten, kön för editorvärden, bevakningen av fönstret och det mörka lagret är borta ur den gemensamma koden och adaptern. Oxford och Spectre använde dem inte längre.
+
+**Svar på fråga 3: Lives reglage och `trimOrigin` räcker.** När wrappern laddas skickar den Lives värden till pluginen i Decapitators standardläge:
+- AutoGain först.
+- OutputTrim sist, och bara om det senaste trimmet var manuellt.
+- När AutoGain har slagits av efter ett automatiskt trim återskapas det trimmet först. Wrappern slår då på AutoGain med den Drive och Punish som `trimOrigin` anger. Resten skickas när pluginen har bearbetat ljud.
+
+Två saker kom fram i Live 12.4.16:
+- Soundtoys räknar bara om trimmet när det bearbetar ljud. Skickas alla steg i samma ljudblock blir det inget trim.
+- Medan ett set öppnas kör Max sina timers innan Live bearbetar de nya enheterna. Varken en fast väntan eller `dspstate~` räckte, och nivån blev 3,5 dB för hög. Patchen har därför `sig~ 1` till `edge~`, som meddelar adaptern när enhetens första ljudblock har bearbetats. Andra steget kommer 100 ms därefter, och under tiden går torr signal igenom.
+
+Proven gjordes med Impulse Source, Mix 100 % och wrapperns egna mätare. Varje set sparades och öppnades igen.
+- **AutoGain av efter ett automatiskt trim.** Drive ändrades med AutoGain på, sedan slogs AutoGain av och Drive ändrades igen. Efter omöppningen var nivån densamma som före sparningen. Utan väntan på ljud blev den 3,5 dB för hög.
+- **AutoGain på med ett manuellt trim.** Trim −7,56 dB och Drive 1,57. Nivån var densamma efter omöppningen.
+
+Någon annan bytte Live till 96 kHz under provet. Den inställningen är orörd.
+
+Svar på fråga 2, delvis: med AutoGain på skrivs Soundtoys rapporterade trim till Lives OutputTrim. Ändras Drive på annat sätt följer inte Lives OutputTrim med, och panelen visar "Auto". Om ett drag i fönstret blir ett eller två Undo-steg, och vad Decapitator direkt i Live gör, är inte mätt.
+
 ### Steg 8 · QA
 
-Samma prov som för Spectre, plus AutoGain och återställning.
+Samma prov som för Spectre, plus AutoGain och återställning: [Decapitator-överlämningen](../tests/portable/decapitator-transfer-qa-handover.md).

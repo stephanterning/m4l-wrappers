@@ -59,6 +59,8 @@ The initial SDK experiments used Live 13.0b26 to export eight seconds of stereo 
 | Two direct plug-ins, one chain with 137 samples of additional declared and physical latency, Mix 0% | 23,152 / 23,152 | 0 on all 23 |
 | Portable v2 with Max processing, Mix 0% | 23,152 / 23,104 | −48 on all 23 |
 | Initial SDK probe that changed its declared latency during export | 23,152 / 23,214 | +62 and −48 in the same file |
+
+The −48 row compared against the direct VST3, not against dry. A comparison with a dry reference on 11 December 2026 placed the portable `vst~` build on dry in every measured case, and the direct VST3 48 samples late. Decapitator now runs in `vst~`. See [docs/pilot-decapitator.md](../../docs/pilot-decapitator.md).
 | SDK host in the v2 device, Mix 0% | 23,152 / 23,152 | 0 on all 23 |
 | SDK v2, Style A, Drive 6, Mix 100%, AutoGain off, manual OutputTrim −6 dB | 23,154 / 23,154 | 0 on all 23 |
 | SDK v2, same Style, Drive and Mix, AutoGain on | 23,154 / 23,154 | 0 on all 23 |

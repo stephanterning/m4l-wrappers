@@ -1,5 +1,7 @@
 # Decapitator host comparison and baseline for Live QA
 
+> **Superseded.** Do not run this handover. The developer ran Part A in Live, and the owner chose `vst~` (`a9e5991`). The SDK host and the build flag below no longer exist. The open Part A and Part B checks are in [the Decapitator transfer handover](decapitator-transfer-qa-handover.md).
+
 11 December 2026 · Follows [the Spectre transfer](spectre-transfer-qa-handover.md) · Based on `27c451a` plus this handover, nothing pushed
 
 ## What this run decides
