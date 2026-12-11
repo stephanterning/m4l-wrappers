@@ -21,16 +21,14 @@ Decapitator ska få samma grund som Oxford och Spectre: varje värde har en äga
 
 - **Allt som behövs för att återskapa Decapitator finns bland wrapperns 11 reglage** och AutoGain-nivån som wrappern räknar fram. Det har ägaren bekräftat. Paketet i ett äldre set läses fortfarande in.
 - **A/B och presets i Soundtoys fönster följer inte med**, som för Oxford och Spectre.
-- **Pluginvärden väljs efter en jämförelse.** QA kör den egna värden, den portabla `vst~`-versionen, Decapitator direkt i Live och en torr referens i samma körning. Ägaren väljer sedan värd.
+- **Decapitator körs i `vst~`, som Oxford och Spectre, 11 december.** Jämförelsen i steg 0 motbevisade de dokumenterade problemen för den portabla versionen. Ägaren valde att bygga Decapitator på samma sätt som de två andra. Den egna värden `m4ldecapitator~` tas bort.
 
 ## Öppna frågor
 
-1. **Vilken värd?** Om `vst~` ligger lika med direkt VST3 i alla fall, och den egna värden bara är bättre där direkt VST3 också ligger fel, gäller valet:
-   - Paritet med direkt VST3: `vst~`, en enda grund, enklare och möjligt på Windows.
-   - Korrekthet mot torrsignalen: den egna värden.
+1. ~~**Vilken värd?**~~ Besvarad: `vst~`, se Beslut.
 2. **Hur ska en AutoGain-ändring av OutputTrim synas i Live?** Med den raka vägen skulle Soundtoys ändring av trimmet skrivas till Lives OutputTrim och bli en egen Undo-post. Wrappern ska göra som Decapitator direkt i Live, och det måste mätas först.
 3. **Räcker Lives reglage och `trimOrigin` utan paket?** Trimmet efter att AutoGain slagits av måste återskapas från pluginens grundläge. I b5 kom det från paketet. Felen +3,50 dB och −6,80 dB i genomlysningens avsnitt 5 måste provas igen.
-4. **Ekar `vst~` för Decapitator** som för Oxford och Spectre, och hur rapporterar den egna värden ändringar från fönstret?
+4. ~~**Ekar `vst~` för Decapitator**~~ Besvarad: ja, se rapporterna nedan.
 
 ## Steg i ordning
 
@@ -69,6 +67,17 @@ I de två första exporterna laddades alla enheter vid 96 kHz. I den sista ladda
 Det dokumenterade felet på 48 sampel vid export från 44,1 till 96 kHz kommer från Decapitator direkt, inte från `vst~`. Den direkta pluginen rapporterar kvar 62 sampel när den egentligen har 110. Den tidigare mätningen saknade torrt referensspår, så felet tolkades som att `vst~` låg 48 sampel för tidigt.
 
 **Varmt setbyte.** Det dokumenterade hänget vid varmt setbyte gällde den egna värden, där en extra `vst~` slår upp pluginen. Den portabla versionen har bara en `vst~`. Ett set med tre portabla instanser och Decapitator direkt laddades om fem gånger i följd i 44,1 kHz utan att Live hängde sig. Efter varje byte var alla tre instanser laddade och visade sin panel utan varning. Saknad VST3 och **Retry** provas av QA.
+
+**Rapporter från Soundtoys i `vst~`, 11 december.** Den portabla testversionen från `python3 tests/pilot/trace_decapitator.py --decapitator-host portable`, med 2.0-b5:s kod, i Live 12.4.16 med transporten stoppad.
+
+| Prov | Resultat |
+|---|---|
+| Ekon | Varje värde som wrappern skickar rapporteras tillbaka direkt, som i Oxford och Spectre. |
+| Drag i Drive i Soundtoys fönster, AutoGain på | Soundtoys rapporterade ett nytt OutputTrim före varje nytt Drive-värde: −3,7 dB vid Drive 2,3 och −7,5 dB vid Drive 4,7. Wrappern skrev båda till Live. |
+| Drag i Drive i wrapperns panel, AutoGain på | Ingen rapport om OutputTrim. En avläsning av OutputTrim med `get` gav fortfarande −7,5 dB efter Drive 9,0. |
+| Punish och AutoGain i Soundtoys fönster, AutoGain på | Ingen rapport om OutputTrim. Avläsningen var oförändrad. |
+
+Soundtoys rapporterar alltså trimmet bara när Drive dras i det egna fönstret. När Drive eller Punish ändras på något annat sätt räknar pluginen om trimmet utan att rapportera det, och `get` ger det senast rapporterade värdet. Lives OutputTrim kan därför inte hållas rätt. Den ursprungliga Drive och Punish i `trimOrigin` behövs fortfarande för att återskapa trimmet.
 
 ### Steg 1 · Sluta spara paketet
 
