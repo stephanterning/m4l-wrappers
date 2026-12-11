@@ -15,6 +15,7 @@ Spectre ska få samma grundprincip som Oxford: varje värde har en ägare, och v
 
 ## Beslut
 
+- **Överföringen är godkänd, 11 december.** QA godkände `4944bea`. Spectre och Oxford följer nu samma väg. Nästa steg enligt genomlysningen är Decapitator.
 - **Allt som behövs för att återskapa Spectre finns bland wrapperns 39 reglage.** Det har ägaren bekräftat. Paketet behövs alltså inte för en ny instans eller under redigering. Paketet i ett äldre set läses fortfarande in och finns kvar om setet sparas om medan pluginen saknas.
 - **A/B och presetnamn i Wavesfactorys fönster följer inte med**, som i Oxford.
 - **Live 12.4 och Max 9.1.4 blir lägsta krav för Spectre**, så att vyläget kan hållas utanför Undo.
@@ -126,3 +127,17 @@ Kvar att mäta i Live:
 ### Steg 7 · QA
 
 Överlämning med Oxfords prov, prov för wrapperns panel och en kontroll av att Decapitator fortfarande fungerar som i b5: [Spectre-överlämningen](../tests/portable/spectre-transfer-qa-handover.md).
+
+#### QA-körningen, 11 december: godkänd
+
+[QA:s rapport](../tests/portable/spectre-transfer-independent-qa.md) godkände `4944bea` i Live 12.4.16. Alla tolv provområden gick igenom, och kontrollerna av Oxford och Decapitator också.
+
+- **Undo.** Ett långsamt XY-drag i Wavesfactorys fönster gav ett Undo-steg och ett Redo-steg som återställde både frekvens och gain. Samma sak gällde ett drag i wrapperns panel. Det XY-steg som var den öppna frågan blev alltså ett steg, som med direkt VST3 i Live.
+- **Panelfelet från steg 0 kom inte tillbaka.** Alla 20 snabba släpp stämde mellan Live, panelen, Wavesfactorys fönster och en oberoende ljudreferens. Panelen följde musen under långa drag.
+- **Rack Macro.** 30 släpp i fönstret och 30 i panelen gick alla tillbaka till makrots värde, med samma nivå som b5.
+- **Automation.** Att öppna fönstret tog inte över automationen. Ett drag i fönstret eller panelen tog över, och Re-Enable lämnade tillbaka kontrollen. Under uppspelning skrevs ingenting till Live och inget paket sparades.
+- **Ny instans, vyläget och fönstret.** En ny instans gav ett Undo-steg. Att fälla ihop panelen lämnade historiken orörd. Inget mörkt lager visades, och **Open plug-in** tog fram fönstret.
+- **Gain Match** fungerade med fönstret öppet, och QA:s mätare bekräftade korrigeringarna.
+- **Ljudmotorn av, spara med fönstret öppet, Retry och latens** betedde sig som i b5 eller bättre.
+
+QA hittade också ett fel i b5: ett set som sparats ihopfällt efter att en paketpost ångrats öppnades med ett fel vid återställningen och torr signal. Kandidaten har inte den paketposten. [Mätvärdena för alla 160 släpp](../tests/portable/spectre-transfer-release-peaks.csv) finns i en egen fil.
