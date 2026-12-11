@@ -1,0 +1,641 @@
+1796982832469	scan	dry	12:Audio	tests	13:Audio,14:Audio,15:Audio
+1796983053123	scan	dry	12:Audio	tests	13:Audio,14:Audio,15:Audio
+1796983053138	level	13	quietL	45258	quietR	45258	peakL	0.0445	peakR	0.0445
+1796983055139	level	13	quietL	3112	quietR	3112	peakL	0.0445	peakR	0.0445
+1796983057145	level	14	quietL	7794	quietR	7794	peakL	0.0445	peakR	0.0445
+1796983178218	route	12	Main	{"output_routing_type": {"display_name": "Main", "identifier": 1}}
+1796983178383	route	13	Main	{"output_routing_type": {"display_name": "Main", "identifier": 1}}
+1796983178549	route	14	Main	{"output_routing_type": {"display_name": "Main", "identifier": 1}}
+1796983178714	route	15	Main	{"output_routing_type": {"display_name": "Main", "identifier": 1}}
+1796983178737	scan	dry	12:Audio	tests	13:Audio,14:Audio,15:Audio
+1796983178739	level	13	quietL	32251	quietR	32251	peakL	0.0000	peakR	0.0000	raw	20000	
+1796983180083	13:Audio	96000	4	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983180563	13:Audio	96000	5	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983180739	level	13	quietL	39282	quietR	39282	peakL	0.0707	peakR	0.0707	raw	520000	
+1796983181064	13:Audio	96000	6	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983181545	13:Audio	96000	7	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983182047	13:Audio	96000	8	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983182525	13:Audio	96000	9	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983183987	14:Audio	96000	12	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983184483	14:Audio	96000	13	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983184964	14:Audio	96000	14	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983185443	14:Audio	96000	15	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983185945	14:Audio	96000	16	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983186424	14:Audio	96000	17	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983187885	15:Audio	96000	20	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983188387	15:Audio	96000	21	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983188867	15:Audio	96000	22	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983189348	15:Audio	96000	23	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983189843	15:Audio	96000	24	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983190323	15:Audio	96000	25	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983191784	13:Audio	96000	28	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983192285	13:Audio	96000	29	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983192765	13:Audio	96000	30	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983193267	13:Audio	96000	31	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983193749	13:Audio	96000	32	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983194227	13:Audio	96000	33	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983194723	13:Audio	96000	34	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983196184	14:Audio	96000	37	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983196664	14:Audio	96000	38	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983197165	14:Audio	96000	39	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983197647	14:Audio	96000	40	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983198127	14:Audio	96000	41	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983198627	14:Audio	96000	42	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983200083	15:Audio	96000	45	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983200563	15:Audio	96000	46	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983201064	15:Audio	96000	47	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983201546	15:Audio	96000	48	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983202047	15:Audio	96000	49	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983202525	15:Audio	96000	50	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983203987	13:Audio	96000	53	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983204483	13:Audio	96000	54	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983204963	13:Audio	96000	55	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983205443	13:Audio	96000	56	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983205945	13:Audio	96000	57	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983206424	13:Audio	96000	58	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983207885	14:Audio	96000	61	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983208387	14:Audio	96000	62	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983208867	14:Audio	96000	63	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983209349	14:Audio	96000	0	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983209844	14:Audio	96000	1	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983210324	14:Audio	96000	2	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983211784	15:Audio	96000	5	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983212285	15:Audio	96000	6	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983212766	15:Audio	96000	7	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983213267	15:Audio	96000	8	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983213749	15:Audio	96000	9	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983214227	15:Audio	96000	10	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983214723	15:Audio	96000	11	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983216184	13:Audio	96000	14	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983216664	13:Audio	96000	15	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983217165	13:Audio	96000	16	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983217647	13:Audio	96000	17	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983218125	13:Audio	96000	18	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983218627	13:Audio	96000	19	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983220083	14:Audio	96000	22	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983220563	14:Audio	96000	23	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983221064	14:Audio	96000	24	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983221546	14:Audio	96000	25	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983222047	14:Audio	96000	26	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983222525	14:Audio	96000	27	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983223987	15:Audio	96000	30	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983224483	15:Audio	96000	31	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983224963	15:Audio	96000	32	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983225444	15:Audio	96000	33	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983225945	15:Audio	96000	34	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983226425	15:Audio	96000	35	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983227886	13:Audio	96000	38	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983228387	13:Audio	96000	39	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983228867	13:Audio	96000	40	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983229349	13:Audio	96000	41	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983229844	13:Audio	96000	42	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983230325	13:Audio	96000	43	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983231784	14:Audio	96000	46	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983232285	14:Audio	96000	47	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983232766	14:Audio	96000	48	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983233267	14:Audio	96000	49	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983233748	14:Audio	96000	50	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983234227	14:Audio	96000	51	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983234723	14:Audio	96000	52	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983236184	15:Audio	96000	55	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983236664	15:Audio	96000	56	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983237166	15:Audio	96000	57	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983237646	15:Audio	96000	58	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983238126	15:Audio	96000	59	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983238627	15:Audio	96000	60	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983240083	13:Audio	96000	63	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983240563	13:Audio	96000	0	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983241064	13:Audio	96000	1	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983241546	13:Audio	96000	2	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983242046	13:Audio	96000	3	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983242526	13:Audio	96000	4	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983243987	14:Audio	96000	7	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983244483	14:Audio	96000	8	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983244963	14:Audio	96000	9	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983245445	14:Audio	96000	10	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983245946	14:Audio	96000	11	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983246424	14:Audio	96000	12	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983247886	15:Audio	96000	15	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983248387	15:Audio	96000	16	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983248867	15:Audio	96000	17	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983249349	15:Audio	96000	18	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983249846	15:Audio	96000	19	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983250323	15:Audio	96000	20	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983251784	13:Audio	96000	23	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983252286	13:Audio	96000	24	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983252766	13:Audio	96000	25	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983253267	13:Audio	96000	26	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983253748	13:Audio	96000	27	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983254227	13:Audio	96000	28	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983254724	13:Audio	96000	29	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983256184	14:Audio	96000	32	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983256664	14:Audio	96000	33	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983257166	14:Audio	96000	34	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983257647	14:Audio	96000	35	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983258126	14:Audio	96000	36	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983258627	14:Audio	96000	37	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983260083	15:Audio	96000	40	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983260563	15:Audio	96000	41	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983261064	15:Audio	96000	42	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983261547	15:Audio	96000	43	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983262046	15:Audio	96000	44	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983262526	15:Audio	96000	45	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983263987	13:Audio	96000	48	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983264483	13:Audio	96000	49	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983264964	13:Audio	96000	50	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983265446	13:Audio	96000	51	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983265946	13:Audio	96000	52	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983266424	13:Audio	96000	53	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983267886	14:Audio	96000	56	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983268387	14:Audio	96000	57	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983268867	14:Audio	96000	58	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983269348	14:Audio	96000	59	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983269843	14:Audio	96000	60	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983270323	14:Audio	96000	61	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983271827	15:Audio	96000	0	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983272286	15:Audio	96000	1	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983272766	15:Audio	96000	2	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983273267	15:Audio	96000	3	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983273751	15:Audio	96000	4	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983274227	15:Audio	96000	5	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983274723	15:Audio	96000	6	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983276184	13:Audio	96000	9	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983276666	13:Audio	96000	10	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983277166	13:Audio	96000	11	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983277647	13:Audio	96000	12	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983278126	13:Audio	96000	13	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983278627	13:Audio	96000	14	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983280083	14:Audio	96000	17	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983280563	14:Audio	96000	18	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983281064	14:Audio	96000	19	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983281546	14:Audio	96000	20	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983282047	14:Audio	96000	21	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983282526	14:Audio	96000	22	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983283987	15:Audio	96000	25	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983284483	15:Audio	96000	26	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983284963	15:Audio	96000	27	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983285444	15:Audio	96000	28	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983285945	15:Audio	96000	29	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983286424	15:Audio	96000	30	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983287886	13:Audio	96000	33	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983288388	13:Audio	96000	34	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983288867	13:Audio	96000	35	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983289348	13:Audio	96000	36	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983289843	13:Audio	96000	37	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983290323	13:Audio	96000	38	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983291785	14:Audio	96000	41	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983292286	14:Audio	96000	42	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983292766	14:Audio	96000	43	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983293268	14:Audio	96000	44	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983293749	14:Audio	96000	45	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983294227	14:Audio	96000	46	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983294723	14:Audio	96000	47	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983296185	15:Audio	96000	50	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983296664	15:Audio	96000	51	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983297166	15:Audio	96000	52	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983297647	15:Audio	96000	53	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983298126	15:Audio	96000	54	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983298627	15:Audio	96000	55	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983300084	13:Audio	96000	58	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983300563	13:Audio	96000	59	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983301066	13:Audio	96000	60	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983301546	13:Audio	96000	61	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983302046	13:Audio	96000	62	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983302526	13:Audio	96000	63	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983303987	14:Audio	96000	2	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983304483	14:Audio	96000	3	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983304964	14:Audio	96000	4	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983305444	14:Audio	96000	5	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983305946	14:Audio	96000	6	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983306424	14:Audio	96000	7	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983307886	15:Audio	96000	10	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983308387	15:Audio	96000	11	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983308867	15:Audio	96000	12	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983309347	15:Audio	96000	13	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983309845	15:Audio	96000	14	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983310323	15:Audio	96000	15	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983311785	13:Audio	96000	18	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983312286	13:Audio	96000	19	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983312766	13:Audio	96000	20	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983313267	13:Audio	96000	21	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983313748	13:Audio	96000	22	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983314227	13:Audio	96000	23	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983314723	13:Audio	96000	24	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983316185	14:Audio	96000	27	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983316665	14:Audio	96000	28	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983317166	14:Audio	96000	29	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983317647	14:Audio	96000	30	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983318128	14:Audio	96000	31	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983318627	14:Audio	96000	32	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983320083	15:Audio	96000	35	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983320563	15:Audio	96000	36	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983321065	15:Audio	96000	37	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983321546	15:Audio	96000	38	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983322047	15:Audio	96000	39	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983322526	15:Audio	96000	40	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983323987	13:Audio	96000	43	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983324485	13:Audio	96000	44	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983324963	13:Audio	96000	45	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983325449	13:Audio	96000	46	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983325946	13:Audio	96000	47	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983326425	13:Audio	96000	48	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983327886	14:Audio	96000	51	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983328387	14:Audio	96000	52	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983328867	14:Audio	96000	53	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983329348	14:Audio	96000	54	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983329845	14:Audio	96000	55	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983330323	14:Audio	96000	56	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983331785	15:Audio	96000	59	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983332286	15:Audio	96000	60	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983332766	15:Audio	96000	61	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983333267	15:Audio	96000	62	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983333749	15:Audio	96000	63	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983334227	15:Audio	96000	0	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983334723	15:Audio	96000	1	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983336185	13:Audio	96000	4	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983336665	13:Audio	96000	5	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983337166	13:Audio	96000	6	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983337647	13:Audio	96000	7	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983338126	13:Audio	96000	8	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983338627	13:Audio	96000	9	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983340083	14:Audio	96000	12	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983340563	14:Audio	96000	13	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983341065	14:Audio	96000	14	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983341547	14:Audio	96000	15	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983342047	14:Audio	96000	16	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983342526	14:Audio	96000	17	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983343987	15:Audio	96000	20	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983344483	15:Audio	96000	21	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983344963	15:Audio	96000	22	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983345444	15:Audio	96000	23	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983345946	15:Audio	96000	24	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983346425	15:Audio	96000	25	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983347886	13:Audio	96000	28	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983348387	13:Audio	96000	29	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983348867	13:Audio	96000	30	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983349349	13:Audio	96000	31	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983349845	13:Audio	96000	32	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983350324	13:Audio	96000	33	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983351785	14:Audio	96000	36	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983352286	14:Audio	96000	37	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983352766	14:Audio	96000	38	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983353267	14:Audio	96000	39	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983353749	14:Audio	96000	40	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983354227	14:Audio	96000	41	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983354724	14:Audio	96000	42	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983356185	15:Audio	96000	45	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983356665	15:Audio	96000	46	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983357166	15:Audio	96000	47	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983357647	15:Audio	96000	48	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983358126	15:Audio	96000	49	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983358627	15:Audio	96000	50	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983360083	13:Audio	96000	53	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983360563	13:Audio	96000	54	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983361065	13:Audio	96000	55	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983361546	13:Audio	96000	56	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983362047	13:Audio	96000	57	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983362528	13:Audio	96000	58	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983363987	14:Audio	96000	61	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983364483	14:Audio	96000	62	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983364963	14:Audio	96000	63	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983365443	14:Audio	96000	0	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983365946	14:Audio	96000	1	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983366425	14:Audio	96000	2	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983367886	15:Audio	96000	5	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983368387	15:Audio	96000	6	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983368867	15:Audio	96000	7	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983369350	15:Audio	96000	8	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983369845	15:Audio	96000	9	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983370323	15:Audio	96000	10	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983371785	13:Audio	96000	13	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983372286	13:Audio	96000	14	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983372766	13:Audio	96000	15	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983373267	13:Audio	96000	16	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983373749	13:Audio	96000	17	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983374227	13:Audio	96000	18	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983374725	13:Audio	96000	19	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983376185	14:Audio	96000	22	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983376665	14:Audio	96000	23	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983377166	14:Audio	96000	24	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983377648	14:Audio	96000	25	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983378126	14:Audio	96000	26	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983378627	14:Audio	96000	27	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983380083	15:Audio	96000	30	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983380563	15:Audio	96000	31	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983381065	15:Audio	96000	32	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983381546	15:Audio	96000	33	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983382047	15:Audio	96000	34	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983382526	15:Audio	96000	35	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983383988	13:Audio	96000	38	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983384483	13:Audio	96000	39	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983384963	13:Audio	96000	40	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983385444	13:Audio	96000	41	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983385946	13:Audio	96000	42	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983386425	13:Audio	96000	43	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983387886	14:Audio	96000	46	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983388387	14:Audio	96000	47	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983388868	14:Audio	96000	48	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983389349	14:Audio	96000	49	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983389844	14:Audio	96000	50	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983390324	14:Audio	96000	51	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983391785	15:Audio	96000	54	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983392286	15:Audio	96000	55	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983392768	15:Audio	96000	56	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983393268	15:Audio	96000	57	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983393752	15:Audio	96000	58	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983394228	15:Audio	96000	59	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983394723	15:Audio	96000	60	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983396185	13:Audio	96000	63	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983396665	13:Audio	96000	0	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983397166	13:Audio	96000	1	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983397648	13:Audio	96000	2	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983398126	13:Audio	96000	3	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983398628	13:Audio	96000	4	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983400083	14:Audio	96000	7	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983400564	14:Audio	96000	8	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983401065	14:Audio	96000	9	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983401546	14:Audio	96000	10	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983402048	14:Audio	96000	11	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983402526	14:Audio	96000	12	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983403989	15:Audio	96000	15	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983404484	15:Audio	96000	16	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983404964	15:Audio	96000	17	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983405444	15:Audio	96000	18	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983405946	15:Audio	96000	19	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983406425	15:Audio	96000	20	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983407888	13:Audio	96000	23	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983408388	13:Audio	96000	24	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983408868	13:Audio	96000	25	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983409349	13:Audio	96000	26	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983409844	13:Audio	96000	27	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983410324	13:Audio	96000	28	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983411785	14:Audio	96000	31	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983412286	14:Audio	96000	32	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983412766	14:Audio	96000	33	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983413268	14:Audio	96000	34	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983413748	14:Audio	96000	35	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983414228	14:Audio	96000	36	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983414724	14:Audio	96000	37	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983416185	15:Audio	96000	40	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983416665	15:Audio	96000	41	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983417166	15:Audio	96000	42	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983417648	15:Audio	96000	43	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983418126	15:Audio	96000	44	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983418628	15:Audio	96000	45	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983420084	13:Audio	96000	48	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983420564	13:Audio	96000	49	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983421065	13:Audio	96000	50	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983421545	13:Audio	96000	51	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983422048	13:Audio	96000	52	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983422526	13:Audio	96000	53	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983423988	14:Audio	96000	56	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983424484	14:Audio	96000	57	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983424964	14:Audio	96000	58	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983425445	14:Audio	96000	59	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983425946	14:Audio	96000	60	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983426425	14:Audio	96000	61	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983427886	15:Audio	96000	0	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983428390	15:Audio	96000	1	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983428868	15:Audio	96000	2	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983429349	15:Audio	96000	3	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983429845	15:Audio	96000	4	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983430324	15:Audio	96000	5	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983431785	13:Audio	96000	8	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983432286	13:Audio	96000	9	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983432766	13:Audio	96000	10	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983433268	13:Audio	96000	11	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983433749	13:Audio	96000	12	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983434228	13:Audio	96000	13	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983434724	13:Audio	96000	14	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983436185	14:Audio	96000	17	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983436665	14:Audio	96000	18	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983437166	14:Audio	96000	19	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983437648	14:Audio	96000	20	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983438127	14:Audio	96000	21	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983438628	14:Audio	96000	22	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983440084	15:Audio	96000	25	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983440564	15:Audio	96000	26	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983441065	15:Audio	96000	27	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983441546	15:Audio	96000	28	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983442048	15:Audio	96000	29	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983442526	15:Audio	96000	30	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983443988	13:Audio	96000	33	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983444484	13:Audio	96000	34	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983444964	13:Audio	96000	35	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983445445	13:Audio	96000	36	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983445946	13:Audio	96000	37	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983446425	13:Audio	96000	38	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983447886	14:Audio	96000	41	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983448388	14:Audio	96000	42	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983448868	14:Audio	96000	43	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983449349	14:Audio	96000	44	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983449845	14:Audio	96000	45	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983450324	14:Audio	96000	46	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983451785	15:Audio	96000	49	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983452286	15:Audio	96000	50	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983452766	15:Audio	96000	51	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983453268	15:Audio	96000	52	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983453749	15:Audio	96000	53	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983454228	15:Audio	96000	54	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983454724	15:Audio	96000	55	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983456185	13:Audio	96000	58	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983456665	13:Audio	96000	59	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983457166	13:Audio	96000	60	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983457648	13:Audio	96000	61	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983458127	13:Audio	96000	62	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983458628	13:Audio	96000	63	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983460084	14:Audio	96000	2	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983460564	14:Audio	96000	3	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983461065	14:Audio	96000	4	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983461546	14:Audio	96000	5	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983462047	14:Audio	96000	6	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983462526	14:Audio	96000	7	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983463988	15:Audio	96000	10	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983464484	15:Audio	96000	11	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983464964	15:Audio	96000	12	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983465444	15:Audio	96000	13	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983465950	15:Audio	96000	14	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983466426	15:Audio	96000	15	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983467886	13:Audio	96000	18	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983468388	13:Audio	96000	19	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983468868	13:Audio	96000	20	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983469349	13:Audio	96000	21	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983469844	13:Audio	96000	22	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983470324	13:Audio	96000	23	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983471785	14:Audio	96000	26	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983472287	14:Audio	96000	27	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983472766	14:Audio	96000	28	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983473268	14:Audio	96000	29	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983473748	14:Audio	96000	30	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983474228	14:Audio	96000	31	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983474724	14:Audio	96000	32	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983476185	15:Audio	96000	35	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983476665	15:Audio	96000	36	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983477167	15:Audio	96000	37	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983477648	15:Audio	96000	38	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983478127	15:Audio	96000	39	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983478629	15:Audio	96000	40	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983480084	13:Audio	96000	43	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983480564	13:Audio	96000	44	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983481065	13:Audio	96000	45	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983481546	13:Audio	96000	46	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983482048	13:Audio	96000	47	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983482527	13:Audio	96000	48	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983483988	14:Audio	96000	51	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983484484	14:Audio	96000	52	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983484964	14:Audio	96000	53	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983485445	14:Audio	96000	54	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983485947	14:Audio	96000	55	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983486425	14:Audio	96000	56	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983487887	15:Audio	96000	59	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983488388	15:Audio	96000	60	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983488868	15:Audio	96000	61	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983491850	15:Audio	96000	0	0	Impulse Source=0,Decapitator Wrapper V2=62	Impulse Source=0
+1796983491988	15:Audio	48000	1	0	Impulse Source=0,Decapitator Wrapper V2=62	Impulse Source=0
+1796983492490	15:Audio	48000	2	0	Impulse Source=0,Decapitator Wrapper V2=62	Impulse Source=0
+1796983493951	13:Audio	48000	5	-48	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983494431	13:Audio	48000	6	-48	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983494926	13:Audio	48000	7	-48	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983495406	13:Audio	48000	8	-48	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983495905	13:Audio	48000	9	-48	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983496383	13:Audio	48000	10	-48	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983496863	13:Audio	48000	11	-48	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983498325	14:Audio	48000	14	0	Impulse Source=0,Decapitator Wrapper V2=62	Impulse Source=0
+1796983498826	14:Audio	48000	15	0	Impulse Source=0,Decapitator Wrapper V2=62	Impulse Source=0
+1796983499306	14:Audio	48000	16	0	Impulse Source=0,Decapitator Wrapper V2=62	Impulse Source=0
+1796983499807	14:Audio	48000	17	0	Impulse Source=0,Decapitator Wrapper V2=62	Impulse Source=0
+1796983500287	14:Audio	48000	18	0	Impulse Source=0,Decapitator Wrapper V2=62	Impulse Source=0
+1796983500767	14:Audio	48000	19	0	Impulse Source=0,Decapitator Wrapper V2=62	Impulse Source=0
+1796983502251	15:Audio	48000	22	0	Impulse Source=0,Decapitator Wrapper V2=62	Impulse Source=0
+1796983502731	15:Audio	48000	23	0	Impulse Source=0,Decapitator Wrapper V2=62	Impulse Source=0
+1796983503210	15:Audio	48000	24	0	Impulse Source=0,Decapitator Wrapper V2=62	Impulse Source=0
+1796983503711	15:Audio	48000	25	0	Impulse Source=0,Decapitator Wrapper V2=62	Impulse Source=0
+1796983504191	15:Audio	48000	26	0	Impulse Source=0,Decapitator Wrapper V2=62	Impulse Source=0
+1796983504682	15:Audio	48000	27	0	Impulse Source=0,Decapitator Wrapper V2=62	Impulse Source=0
+1796983506146	13:Audio	48000	30	-48	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983506623	13:Audio	48000	31	-48	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983507103	13:Audio	48000	32	-48	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983507605	13:Audio	48000	33	-48	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983508085	13:Audio	48000	34	-48	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983508586	13:Audio	48000	35	-48	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983510047	14:Audio	48000	38	0	Impulse Source=0,Decapitator Wrapper V2=62	Impulse Source=0
+1796983510528	14:Audio	48000	39	0	Impulse Source=0,Decapitator Wrapper V2=62	Impulse Source=0
+1796983511029	14:Audio	48000	40	0	Impulse Source=0,Decapitator Wrapper V2=62	Impulse Source=0
+1796983511509	14:Audio	48000	41	0	Impulse Source=0,Decapitator Wrapper V2=62	Impulse Source=0
+1796983511989	14:Audio	48000	42	0	Impulse Source=0,Decapitator Wrapper V2=62	Impulse Source=0
+1796983512490	14:Audio	48000	43	0	Impulse Source=0,Decapitator Wrapper V2=62	Impulse Source=0
+1796983513951	15:Audio	48000	46	0	Impulse Source=0,Decapitator Wrapper V2=62	Impulse Source=0
+1796983514431	15:Audio	48000	47	0	Impulse Source=0,Decapitator Wrapper V2=62	Impulse Source=0
+1796983514922	15:Audio	48000	48	0	Impulse Source=0,Decapitator Wrapper V2=62	Impulse Source=0
+1796983515402	15:Audio	48000	49	0	Impulse Source=0,Decapitator Wrapper V2=62	Impulse Source=0
+1796983515882	15:Audio	48000	50	0	Impulse Source=0,Decapitator Wrapper V2=62	Impulse Source=0
+1796983516383	15:Audio	48000	51	0	Impulse Source=0,Decapitator Wrapper V2=62	Impulse Source=0
+1796983516863	15:Audio	48000	52	0	Impulse Source=0,Decapitator Wrapper V2=62	Impulse Source=0
+1796983518325	13:Audio	48000	55	-48	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983518826	13:Audio	48000	56	-48	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983519306	13:Audio	48000	57	-48	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983519807	13:Audio	48000	58	-48	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983522712	13:Audio	48000	0	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983522888	13:Audio	96000	1	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983524345	14:Audio	96000	4	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983524847	14:Audio	96000	5	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983525327	14:Audio	96000	6	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983525808	14:Audio	96000	7	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983526311	14:Audio	96000	8	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983526788	14:Audio	96000	9	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983528244	15:Audio	96000	12	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983528745	15:Audio	96000	13	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983529225	15:Audio	96000	14	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983529706	15:Audio	96000	15	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983530207	15:Audio	96000	16	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983530688	15:Audio	96000	17	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983532148	13:Audio	96000	20	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983532645	13:Audio	96000	21	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983533124	13:Audio	96000	22	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983533625	13:Audio	96000	23	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983534106	13:Audio	96000	24	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983534585	13:Audio	96000	25	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983536548	14:Audio	96000	29	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983537028	14:Audio	96000	30	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983537524	14:Audio	96000	31	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983538004	14:Audio	96000	32	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983538484	14:Audio	96000	33	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983538985	14:Audio	96000	34	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983540447	15:Audio	96000	37	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983540927	15:Audio	96000	38	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983541428	15:Audio	96000	39	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983541909	15:Audio	96000	40	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983542404	15:Audio	96000	41	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983542884	15:Audio	96000	42	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983544345	13:Audio	96000	45	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983544847	13:Audio	96000	46	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983545327	13:Audio	96000	47	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983545808	13:Audio	96000	48	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983546311	13:Audio	96000	49	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983546788	13:Audio	96000	50	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983548244	14:Audio	96000	53	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983548745	14:Audio	96000	54	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983549225	14:Audio	96000	55	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983549706	14:Audio	96000	56	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983550208	14:Audio	96000	57	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983550688	14:Audio	96000	58	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983552148	15:Audio	96000	61	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983552644	15:Audio	96000	62	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983553124	15:Audio	96000	63	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983553625	15:Audio	96000	0	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983554107	15:Audio	96000	1	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983554587	15:Audio	96000	2	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983556548	13:Audio	96000	6	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983557028	13:Audio	96000	7	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983557524	13:Audio	96000	8	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983558005	13:Audio	96000	9	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983558485	13:Audio	96000	10	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983558985	13:Audio	96000	11	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983560447	14:Audio	96000	14	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983560928	14:Audio	96000	15	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983561428	14:Audio	96000	16	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983561910	14:Audio	96000	17	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983562404	14:Audio	96000	18	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983562885	14:Audio	96000	19	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983564345	15:Audio	96000	22	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983564847	15:Audio	96000	23	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983565327	15:Audio	96000	24	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983565810	15:Audio	96000	25	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983566309	15:Audio	96000	26	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983566788	15:Audio	96000	27	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983568244	13:Audio	96000	30	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983568746	13:Audio	96000	31	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983569225	13:Audio	96000	32	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983569706	13:Audio	96000	33	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983570208	13:Audio	96000	34	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983570687	13:Audio	96000	35	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983572148	14:Audio	96000	38	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983572644	14:Audio	96000	39	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983573124	14:Audio	96000	40	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983573625	14:Audio	96000	41	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983574106	14:Audio	96000	42	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983574585	14:Audio	96000	43	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983576548	15:Audio	96000	47	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983577028	15:Audio	96000	48	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983577524	15:Audio	96000	49	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983578005	15:Audio	96000	50	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983578484	15:Audio	96000	51	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983578986	15:Audio	96000	52	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983580447	13:Audio	96000	55	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983580928	13:Audio	96000	56	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983581428	13:Audio	96000	57	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983581910	13:Audio	96000	58	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983582406	13:Audio	96000	59	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983582886	13:Audio	96000	60	0	Impulse Source=0,Decapitator=110	Impulse Source=0
+1796983584346	14:Audio	96000	63	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983584847	14:Audio	96000	0	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983585327	14:Audio	96000	1	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983585808	14:Audio	96000	2	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983586310	14:Audio	96000	3	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983586788	14:Audio	96000	4	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983588244	15:Audio	96000	7	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983588746	15:Audio	96000	8	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983589226	15:Audio	96000	9	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983589708	15:Audio	96000	10	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983590209	15:Audio	96000	11	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0
+1796983590687	15:Audio	96000	12	0	Impulse Source=0,Decapitator Wrapper V2=110	Impulse Source=0

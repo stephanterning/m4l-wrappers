@@ -38,7 +38,20 @@ Varje steg blir en egen commit.
 
 ### Steg 0 · Jämför värdarna och mät utgångsläget
 
-QA gör båda delarna i en körning enligt [överlämningen](../tests/portable/decapitator-host-comparison-handover.md). Testverktyget byggs med `python3 tests/pilot/trace_decapitator.py`, med `--decapitator-host portable` för `vst~`. Det loggar till `/tmp/m4l-decapitator-trace.log`.
+Utvecklaren gör jämförelsen. QA gör sluttesterna. Testverktyget för baslinjen byggs med `python3 tests/pilot/trace_decapitator.py`, med `--decapitator-host portable` för `vst~`. Det loggar till `/tmp/m4l-decapitator-trace.log`.
+
+**Fasläge i realtid, Live 12.4.16, 11 december.** `python3 tests/max-host/host-comparison.py <mapp>` bygger Impulse Source och Alignment Probe.
+- Impulse Source sitter först på fyra spår. Spåren är torrt, Decapitator direkt, portabel wrapper och egen värd.
+- Alignment Probe sitter på Main. Den skickar spåren direkt till Main, panorerar torrt åt vänster och testspåren åt höger, sätter Mix till 0 % och slår på ett testspår i taget.
+- Loggen finns i [decapitator-host-alignment.tsv](../tests/portable/decapitator-host-alignment.tsv).
+
+| Läge | Decapitator direkt | Portabel `vst~` | Egen värd |
+|---|---|---|---|
+| 96 kHz från start | 110 rapporterat, 0 fel | 110, 0 | 110, 0 |
+| Bytt till 48 kHz | 110 rapporterat, **48 sampel för tidigt** | 62, 0 | 62, 0 |
+| Tillbaka till 96 kHz | 110, 0 | 110, 0 | 110, 0 |
+
+Decapitator direkt behåller latensen från 96 kHz efter bytet, så Live kompenserar för mycket. Båda wrappers rapporterar ny latens och ligger rätt. I realtid finns alltså ingen skillnad mellan värdarna. Export vid 176,4 och 192 kHz återstår.
 
 ### Steg 1 · Sluta spara paketet
 
