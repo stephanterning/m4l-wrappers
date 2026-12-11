@@ -137,25 +137,8 @@ function edited(index, normalized) {
         if (api && Number(api.get("is_enabled")) !== 0) writeEditorTrim();
         else { editorTrim = undefined; pluginValues[trimSlot] = NaN; }
     }
-    if (!editReachesLive(index, normalized)) return;
-    show(index, normalized);
-    if (index === driveSlot && rejectedEdits.has(driveSlot) && values[autoSlot] >= 0.5) autoGainSettle.schedule(300);
+    if (editReachesLive(index, normalized)) show(index, normalized);
 }
-// Soundtoys can keep the trim of the dragged Drive after the wrapper returns Drive to a
-// Macro value during the drag. Once the drag has stopped, a small Drive step and the
-// return make AutoGain derive the trim for the Macro value.
-const autoGainSettle = new Task(function () {
-    if (phase !== "ready" || restoringTrim || values[autoSlot] < 0.5) return;
-    const drive = toPlugin(driveSlot, parameter(driveSlot).getvalueof());
-    const step = drive >= 0.001 ? drive - 0.001 : drive + 0.001;
-    pluginValues[driveSlot] = step;
-    outlet(0, "param", driveSlot, step);
-    autoGainReturn.schedule(30);
-}, this);
-const autoGainReturn = new Task(function () {
-    if (phase !== "ready" || restoringTrim) return;
-    sendToPlugin(driveSlot, toPlugin(driveSlot, parameter(driveSlot).getvalueof()));
-}, this);
 function writeEditorTrim() {
     const trim = editorTrim;
     editorTrim = undefined;
@@ -188,8 +171,6 @@ function syncPlugin() {
     desired.forEach((v, i) => { values[i] = v; });
     render();
     restoreTask.cancel();
-    autoGainSettle.cancel();
-    autoGainReturn.cancel();
     restoringTrim = false;
     autoGainOffSent = false;
     liveTrim = undefined;
@@ -277,7 +258,5 @@ function cleanup() {
     resetEditorCapture();
     loadTimeout.cancel();
     restoreTask.cancel();
-    autoGainSettle.cancel();
-    autoGainReturn.cancel();
     clear();
 }

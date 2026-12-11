@@ -172,10 +172,9 @@ for(const origin of [0,-1,1.81,3.81]){
 
 // A Rack Macro holds Drive. The trim Soundtoys reports for a window drag belongs to the
 // rejected Drive, so it stays out of Live, even when the Drive report comes a turn later.
-// Drive returns to the Macro value. After the drag, a small Drive step and the return make
-// AutoGain derive the trim for the Macro value.
+// Drive returns to the Macro value.
 {
-    const {ctx,values,writes,plugin,messages,sent,audio,scheduled}=instance(1.31,1,3.1,-6);
+    const {ctx,values,writes,plugin,messages,scheduled}=instance(1.31,1,3.1,-6);
     values.macro=1;
     ctx.edited(10,.5);ctx.liveTurnEnded();ctx.edited(1,.7);
     ctx.liveTurnEnded();ctx.liveTurnEnded();
@@ -184,16 +183,7 @@ for(const origin of [0,-1,1.81,3.81]){
     ctx.returnRejectedEdits();ctx.liveTurnEnded();
     assert.ok(close(plugin.get(1),.31));
     assert.ok(close(values.param10,-6));
-    assert.deepEqual([...scheduled.values()],[300]);
-    const before=sent().length;
-    audio();
-    assert.ok(close(plugin.get(1),.309));
-    ctx.edited(1,plugin.get(1));
-    assert.deepEqual([...scheduled.values()],[30],'the echo of the Drive step started another step');
-    audio();
-    assert.deepEqual(sent().slice(before).map(([i])=>i),[1,1]);
-    assert.ok(close(plugin.get(1),.31));
-    assert.deepEqual(writes,[]);
+    assert.equal(scheduled.size,0);
     ctx.control(10,-6);ctx.liveTurnEnded();
     assert.ok(close(plugin.get(10),.75),'a trim from Live after a rejected drag did not reach the plug-in');
 }
