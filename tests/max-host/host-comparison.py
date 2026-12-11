@@ -1,10 +1,13 @@
 """Build the Live devices for the Decapitator host comparison.
 
-Each test track holds Impulse Source, a rack with Keep Left in one chain and the
-plug-in followed by Keep Right in the other, then Alignment Probe. The probe
-measures the test channel's onset against the dry channel in samples, logs it
-with the track's reported device latencies, and sets every Mix parameter on its
-track to 0% so that the impulse passes through each plug-in unshaped.
+Put Impulse Source first on every test track, and leave one track with only the
+source as the dry reference. Put Alignment Probe on Main and start the transport.
+The source fires on each beat of Live's transport, so every track emits the same
+impulse at the same song time and Live's delay compensation decides where it lands.
+The probe pans the dry track left and the plug-in tracks right, sets every Mix
+parameter on the plug-in tracks to 0% so the impulse passes through unshaped,
+unmutes one plug-in track at a time, and logs the onset offset from dry in samples
+with the reported latencies.
 """
 import argparse
 import json
@@ -20,25 +23,13 @@ LOG = "/tmp/m4l-alignment.log"
 
 def source():
     patch = _patch()
-    for i, (name, text) in enumerate([("count", "count~ 0 32768 1 1"), ("impulse", "==~ 64"),
-                                      ("level", "*~ 0.05"), ("output", "plugout~")]):
+    objects = [("beat", "plugphasor~"), ("step", "delta~"), ("wrap", "<~ -0.5"),
+               ("level", "*~ 0.05"), ("output", "plugout~")]
+    for i, (name, text) in enumerate(objects):
         _box(patch, name, "newobj", 15, 20 + i * 50, text=text)
-    _wire(patch, "count", 0, "impulse", 0)
-    _wire(patch, "impulse", 0, "level", 0)
-    _wire(patch, "level", 0, "output", 0)
+    for start, end in zip(["beat", "step", "wrap", "level"], ["step", "wrap", "level", "output"]):
+        _wire(patch, start, 0, end, 0)
     _wire(patch, "level", 0, "output", 1)
-    return patch
-
-
-def keep(channel):
-    patch = _patch()
-    _box(patch, "in", "newobj", 15, 20, text="plugin~")
-    _box(patch, "silence", "newobj", 175, 70, text="*~ 0.")
-    _box(patch, "out", "newobj", 15, 120, text="plugout~")
-    kept = 0 if channel == "left" else 1
-    _wire(patch, "in", kept, "out", kept)
-    _wire(patch, "in", 1 - kept, "silence", 0)
-    _wire(patch, "silence", 0, "out", 1 - kept)
     return patch
 
 
@@ -54,21 +45,19 @@ if (gl && gr) { d = tr - tl; pairs = pairs + 1; gl = 0; gr = 0; }
 if (gl && n - tl > 20000) gl = 0;
 if (gr && n - tr > 20000) gr = 0;
 out1 = (pairs % 64) * 100000 + d + 20000;
-out2 = samplerate;"""
+out2 = samplerate;
+out3 = min(ql, 1000000);
+out4 = min(qr, 1000000);"""
 
-LOGGER = """inlets = 2;
+LOGGER = """inlets = 6;
 outlets = 0;
-const logFile = %s;
-let rate = 0, last = -1;
+const logFile = LOGFILE;
+let rate = 0, last = -1, turn = -1, since = 0, roles = null, failure = "";
+const levels = [0, 0, 0, 0];
 function write(line) {
     let f = new File(logFile, "readwrite");
     if (!f.isopen) { f.close(); f = new File(logFile, "write"); }
     if (f.isopen) { f.position = f.eof; f.writestring(line + "\\n"); f.close(); }
-}
-function track() {
-    const api = new LiveAPI(null, "this_device");
-    api.goto("canonical_parent");
-    return api;
 }
 function walk(path, visit) {
     const owner = new LiveAPI(null, path);
@@ -79,31 +68,98 @@ function walk(path, visit) {
             for (let c = 0; c < device.getcount("chains"); c++) walk(device.unquotedpath + " chains " + c, visit);
     }
 }
-function latencies() {
+function latencies(path) {
     const parts = [];
-    walk(track().unquotedpath, device => {
+    walk(path, device => {
         let latency = "?";
         try { latency = String(device.get("latency_in_samples")); } catch (error) {}
         parts.push(String(device.get("name")) + "=" + latency);
     });
     return parts.join(",");
 }
-function dryMix() {
-    walk(track().unquotedpath, device => {
+function scan() {
+    const song = new LiveAPI(null, "live_set"), dry = [], tests = [];
+    for (let t = 0; t < song.getcount("tracks"); t++) {
+        const path = "live_set tracks " + t, names = [];
+        walk(path, device => names.push(String(device.get("name"))));
+        if (names[0] !== "Impulse Source") continue;
+        (names.length === 1 ? dry : tests).push({path, index: t, name: String(new LiveAPI(null, path).get("name"))});
+    }
+    roles = {dry: dry[0], tests};
+    // Template buses can sum or process the signal, so measured tracks go straight to Main.
+    for (const track of dry.concat(tests)) {
+        const api = new LiveAPI(null, track.path);
+        try {
+            const raw = String(api.get("available_output_routing_types"));
+            const main = JSON.parse(raw.slice(raw.indexOf("{"))).available_output_routing_types
+                .find(t => /^(Main|Master)$/.test(t.display_name));
+            if (main) api.set("output_routing_type", {identifier: main.identifier});
+            write([Date.now(), "route", track.index, main ? main.display_name : "none",
+                   String(api.get("output_routing_type"))].join("\\t"));
+        } catch (error) { write([Date.now(), "route", track.index, String(error)].join("\\t")); }
+    }
+    for (const track of tests) walk(track.path, device => {
         for (let p = 0; p < device.getcount("parameters"); p++) {
             const parameter = new LiveAPI(null, device.unquotedpath + " parameters " + p);
             if (String(parameter.get("name")) === "Mix") parameter.set("value", Number(parameter.get("min")));
         }
     });
+    write([Date.now(), "scan", "dry", dry.map(t => t.index + ":" + t.name).join(","),
+           "tests", tests.map(t => t.index + ":" + t.name).join(",")].join("\\t"));
+}
+function rotate() {
+    cycle.schedule(4000);
+    if (!roles || !roles.dry || !roles.tests.length) return;
+    turn = (turn + 1) % roles.tests.length;
+    since = Date.now();
+    new LiveAPI(null, roles.dry.path + " mixer_device panning").set("value", -1);
+    new LiveAPI(null, roles.dry.path).set("mute", 0);
+    roles.tests.forEach((track, i) => {
+        new LiveAPI(null, track.path + " mixer_device panning").set("value", 1);
+        new LiveAPI(null, track.path).set("mute", i === turn ? 0 : 1);
+    });
+}
+const cycle = new Task(rotate, this);
+function report() {
+    report.task.schedule(2000);
+    const track = roles && turn >= 0 ? roles.tests[turn] : null;
+    write([Date.now(), "level", track ? track.index : "-", "quietL", levels[0], "quietR", levels[1],
+           "peakL", levels[2].toFixed(4), "peakR", levels[3].toFixed(4), "raw", last, failure].join("\\t"));
+}
+report.task = new Task(report, this);
+// The newest probe on Main replaces older copies so it can be updated without deleting devices by hand.
+function replaceOlderProbes() {
+    const main = new LiveAPI(null, "live_set master_track"), self = new LiveAPI(null, "this_device");
+    for (let i = main.getcount("devices") - 1; i >= 0; i--) {
+        const device = new LiveAPI(null, "live_set master_track devices " + i);
+        if (String(device.get("name")) === "Alignment Probe" && device.id !== self.id) main.call("delete_device", i);
+    }
+}
+// live.thisdevice starts the probe. Send "bang" again after adding or removing tracks.
+function bang() {
+    replaceOlderProbes();
+    scan();
+    cycle.cancel();
+    rotate();
+    report.task.cancel();
+    report();
+    const song = new LiveAPI(null, "live_set");
+    if (Number(song.get("is_playing")) !== 1) song.call("start_playing");
 }
 function msg_float(v) {
+    if (inlet >= 2) { levels[inlet - 2] = v; return; }
     if (inlet === 1) { rate = v; return; }
     if (v === last) return;
     last = v;
-    const pairs = Math.floor(v / 100000), offset = Math.round(v - pairs * 100000 - 20000);
-    write([Date.now(), String(track().get("name")), rate, pairs, offset, latencies()].join("\\t"));
+    // Skip impulses that straddle a mute change.
+    if (!roles || turn < 0 || Date.now() - since < 1000) return;
+    try {
+        const pairs = Math.floor(v / 100000), offset = Math.round(v - pairs * 100000 - 20000);
+        const track = roles.tests[turn];
+        write([Date.now(), track.index + ":" + track.name, rate, pairs, offset,
+               latencies(track.path), latencies(roles.dry.path)].join("\\t"));
+    } catch (error) { failure = String(error); }
 }
-function bang() { dryMix(); }
 """
 
 
@@ -112,20 +168,24 @@ def probe():
     for i in range(2):
         _box(gen, f"in{i}", "newobj", 15 + i * 160, 20, text=f"in {i+1}")
         _wire(gen, f"in{i}", 0, "onset", i)
-    _box(gen, "onset", "codebox", 15, 80, code=ONSET, numinlets=2, numoutlets=2, outlettype=["", ""])
-    for i in range(2):
+    _box(gen, "onset", "codebox", 15, 80, code=ONSET, numinlets=2, numoutlets=4, outlettype=["", "", "", ""])
+    for i in range(4):
         _box(gen, f"out{i}", "newobj", 15 + i * 160, 280, text=f"out {i+1}")
         _wire(gen, "onset", i, f"out{i}", 0)
     patch = _patch()
     _box(patch, "in", "newobj", 15, 20, text="plugin~")
     _box(patch, "measure", "newobj", 15, 80, text="gen~", patcher=gen, numinlets=2,
-         numoutlets=2, outlettype=["signal", "signal"])
+         numoutlets=4, outlettype=["signal"] * 4)
     _box(patch, "pairs", "newobj", 15, 140, text="snapshot~ 20")
     _box(patch, "rate", "newobj", 175, 140, text="snapshot~ 500")
-    _box(patch, "log", "v8.codebox", 15, 200, code=LOGGER % json.dumps(LOG), numinlets=2, numoutlets=0)
-    # Live's API is available once live.thisdevice reports. Racked plug-ins load later.
-    _box(patch, "device", "newobj", 330, 80, text="live.thisdevice")
-    _box(patch, "start", "newobj", 330, 140, text="delay 3000")
+    for i in range(2):
+        _box(patch, f"quiet{i}", "newobj", 335 + i * 100, 140, text="snapshot~ 500")
+        _box(patch, f"peak{i}", "newobj", 535 + i * 100, 140, text="peakamp~ 2000")
+    _box(patch, "log", "v8.codebox", 15, 200, code=LOGGER.replace("LOGFILE", json.dumps(LOG)), numinlets=6, numoutlets=0)
+    # Live's API is available once live.thisdevice reports.
+    _box(patch, "device", "newobj", 735, 80, text="live.thisdevice")
+    _box(patch, "start", "newobj", 735, 140, text="delay 2000")
+    _box(patch, "rescan", "button", 885, 140)
     _box(patch, "out", "newobj", 15, 320, text="plugout~")
     for i in range(2):
         _wire(patch, "in", i, "measure", i)
@@ -134,8 +194,14 @@ def probe():
     _wire(patch, "measure", 1, "rate", 0)
     _wire(patch, "pairs", 0, "log", 0)
     _wire(patch, "rate", 0, "log", 1)
+    for i in range(2):
+        _wire(patch, "measure", 2 + i, f"quiet{i}", 0)
+        _wire(patch, f"quiet{i}", 0, "log", 2 + i)
+        _wire(patch, "in", i, f"peak{i}", 0)
+        _wire(patch, f"peak{i}", 0, "log", 4 + i)
     _wire(patch, "device", 0, "start", 0)
     _wire(patch, "start", 0, "log", 0)
+    _wire(patch, "rescan", 0, "log", 0)
     return patch
 
 
@@ -144,7 +210,6 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     directory = parser.parse_args().output
     directory.mkdir(parents=True, exist_ok=True)
-    for name, patch in [("Impulse Source", source()), ("Keep Left", keep("left")),
-                        ("Keep Right", keep("right")), ("Alignment Probe", probe())]:
+    for name, patch in [("Impulse Source", source()), ("Alignment Probe", probe())]:
         freeze(patch, directory / (name + ".amxd"), [])
         print(directory / (name + ".amxd"))
