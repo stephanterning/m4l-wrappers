@@ -2,6 +2,16 @@
 
 11 December 2026 · Follows [the Spectre transfer](spectre-transfer-qa-handover.md) · Based on `79a4493` plus documentation, local commits after `6ec1a4a`, nothing pushed
 
+## Diagnostic run for test 5, after your report on `79a4493`
+
+[Your fourth retest](decapitator-transfer-retest-79a4493.md) still failed test 5. The failure is mapped Drive, AutoGain on and a Soundtoys-window drag. Two fixes based on reasoning have not removed it, so this run collects evidence instead of judging a new candidate. Nothing in the candidate changed.
+
+**1. Direct VST3 control.** Put the direct Decapitator VST3 in an Audio Effect Rack and map Drive to Macro 1 at 4/127. Turn AutoGain on, start from OutputTrim 0 dB, and feed the same 997 Hz sine. Make 30 window drags of varying length, including several held still before release. Read the level 2.2 s after each release. Record Live's Drive and OutputTrim, and whether the Soundtoys knobs return. This shows what Live itself does here. The owner's rule is that the wrapper does not need to do better than the direct VST3.
+
+**2. Candidate log of a failing release.** Load `build/pilot-trace/Decapitator Trace.amxd` (SHA-256 `d0e932ba908b5063afe634ae3defe821c33f91291e33a1de5a9369ead86f1b04`). It behaves like the candidate and logs every plug-in report, wrapper send, Live write and Live return to `/tmp/m4l-decapitator-trace.log`. Use it in place of the candidate in the same rack, with the same Macro mapping. Repeat the test 5 series with AutoGain on until at least one release fails, or up to 40 releases. For each release, note the wall-clock time and the level, so a failing release can be found in the log. Also note the release where Live's OutputTrim first changes. Copy the log next to your report.
+
+Report both parts. A pass or fail verdict on the candidate is not needed for this run.
+
 ## Fourth retest, after your report on `683a17d`
 
 [Your third retest](decapitator-transfer-retest-683a17d.md) failed test 5 with AutoGain on and Drive mapped. Test 7 reproduced on b5 and Oxford.
