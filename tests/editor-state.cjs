@@ -52,11 +52,12 @@ for (const [device, edits] of [
     vm.runInContext([path.join(dir,'controller.js'),...['editor-state','missing-plugin','meter-controls'].map(f=>path.join(root,'shared',f+'.js'))].map(f=>fs.readFileSync(f,'utf8')).join('\n'),ctx);
     vm.runInContext('phase="ready"',ctx);
     for(const [i,v] of edits)ctx.edited(i,v);
-    // A vendor edit is written to Live at once. Only the Macro correction waits for the
-    // next UI turn, because the plug-in can override a write sent while it reports.
-    assert.deepEqual(turns,['returnRejectedEdits']);
+    // A vendor edit is written to Live at once. The Macro correction waits for the next UI
+    // turn, because the plug-in can override a write sent while it reports. With AutoGain on,
+    // a Decapitator trim report without a Drive report also waits for the end of the turn.
+    assert.deepEqual(turns,device==='decapitator'?['returnRejectedEdits','liveTurnEnded']:['returnRejectedEdits']);
     assert.ok(!sent.includes(3),'the Macro value was sent inside the plug-in report');
-    ctx[turns.shift()]();
+    while(turns.length)ctx[turns.shift()]();
     for(const [i,,expected] of edits){
         // Like a direct VST3, an editor edit takes over automation.
         if(i===3)assert.ok(!writes.includes(i), names[i]+' must stay with its macro');

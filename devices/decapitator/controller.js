@@ -76,7 +76,10 @@ function endLiveTurn() {
 function liveTurnEnded() {
     const trim = liveTrim, moved = gainMoved;
     liveTrim = undefined; gainMoved = false; turnPending = false;
-    if (trim === undefined || phase !== "ready" || restoringTrim) return;
+    if (phase !== "ready" || restoringTrim) { editorTrim = undefined; return; }
+    // A trim report without a Drive report is a manual trim in the Soundtoys window.
+    if (editorTrim !== undefined) writeEditorTrim();
+    if (trim === undefined) return;
     if (moved && values[autoSlot] >= 0.5) { values[trimSlot] = trim; render(); return; }
     show(trimSlot, trim);
     noteParameter(trimSlot, trim);
@@ -114,10 +117,30 @@ function param(index, normalized) {
     show(index, v);
     outlet(0, "param", index, v);
 }
+// With AutoGain on, Soundtoys reports the new trim just before the Drive that produced it.
+// The trim reaches Live only together with a Drive that Live accepts. A Drive that a Rack
+// Macro holds returns to the Macro value, and AutoGain then derives the trim again.
+let editorTrim;
 function edited(index, normalized) {
     if (phase !== "ready" || restoringTrim || !parameters[index]) return;
     noteParameter(index, normalized);
+    if (index === trimSlot && values[autoSlot] >= 0.5) {
+        if (pluginTakes(trimSlot, normalized)) { editorTrim = normalized; endLiveTurn(); }
+        return;
+    }
+    if (index === driveSlot && editorTrim !== undefined) {
+        const api = editorParameter(driveSlot);
+        if (api && Number(api.get("is_enabled")) !== 0) writeEditorTrim();
+        else { editorTrim = undefined; pluginValues[trimSlot] = NaN; }
+    }
     if (editReachesLive(index, normalized)) show(index, normalized);
+}
+function writeEditorTrim() {
+    const trim = editorTrim;
+    editorTrim = undefined;
+    pendingReturns(trimSlot).push(trim);
+    if (!writeEditorValue(trimSlot, trim)) liveReturns[trimSlot].pop();
+    show(trimSlot, trim);
 }
 function liveValues() { return parameters.map((p, i) => normalize(p, parameter(i).getvalueof())); }
 function sendToPlugin(i, v) { if (pluginTakes(i, v)) outlet(0, "param", i, v); }
@@ -147,6 +170,7 @@ function syncPlugin() {
     restoringTrim = false;
     autoGainOffSent = false;
     liveTrim = undefined;
+    editorTrim = undefined;
     gainMoved = false;
     if (phase !== "ready") return;
     forgetPluginValues();

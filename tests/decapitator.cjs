@@ -21,7 +21,8 @@ function instance(trimSource, auto, drive, trim, bank='none', audioRunning=true)
             const i=this.id-100;
             if(k==='name')return parameters[i].name;
             if(k==='value')return values['param'+i];
-            if(k==='is_enabled'||k==='automation_state')return k==='is_enabled'?1:0;
+            if(k==='is_enabled')return values.macro===i?0:1;
+            if(k==='automation_state')return 0;
         }
         set(k,v){assert.equal(k,'value');values['param'+(this.id-100)]=v;writes.push(this.id-100);}
     }
@@ -159,6 +160,28 @@ for(const origin of [0,-1,1.81,3.81]){
     ctx.control(4,6);
     ctx.edited(4,plugin.get(4));
     assert.deepEqual(writes,[10,1]);
+    // A trim report on its own is a manual trim in the window. It reaches Live at the end of the turn.
+    ctx.edited(10,.5);
+    assert.deepEqual(writes,[10,1]);
+    ctx.liveTurnEnded();
+    assert.deepEqual(writes,[10,1,10]);
+    assert.equal(values.trimOrigin,-1);
+}
+
+// A Rack Macro holds Drive. The trim Soundtoys reports for a window drag belongs to the
+// rejected Drive, so it stays out of Live, and Drive returns to the Macro value.
+{
+    const {ctx,values,writes,plugin,messages}=instance(1.31,1,3.1,-6);
+    values.macro=1;
+    ctx.edited(10,.5);ctx.edited(1,.7);
+    ctx.liveTurnEnded();
+    assert.deepEqual(writes,[]);
+    assert.ok(messages.some(m=>m[0]==='bankTurn'&&m[1]==='returnRejectedEdits'));
+    ctx.returnRejectedEdits();ctx.liveTurnEnded();
+    assert.ok(close(plugin.get(1),.31));
+    assert.ok(close(values.param10,-6));
+    ctx.control(10,-6);ctx.liveTurnEnded();
+    assert.ok(close(plugin.get(10),.75),'a trim from Live after a rejected drag did not reach the plug-in');
 }
 
 // A panel drag reaches the plug-in at once and Live through one write per value.
