@@ -17,5 +17,10 @@ __wrap("audioStarted", () => __trace("audioStarted", restoringTrim));
 __wrap("sendLiveValues", () => __trace("sendLiveValues", restoringTrim));
 """
 
+HOST = """
+__wrap("setLatency", value => __trace("latency", value, "reported", reportedLatency));
+__wrap("audioFlowing", () => __trace("audioFlowing"));
+"""
+
 if __name__ == "__main__":
-    main("decapitator", "Decapitator Trace", CTRL, "/tmp/m4l-decapitator-trace.log")
+    main("decapitator", "Decapitator Trace", CTRL, "/tmp/m4l-decapitator-trace.log", HOST)

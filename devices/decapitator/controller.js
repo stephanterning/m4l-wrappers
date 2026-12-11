@@ -96,11 +96,20 @@ function sendToPlugin(i, v) { if (pluginTakes(i, v)) outlet(0, "param", i, v); }
 // Soundtoys applies an automatic trim only after it has processed audio with AutoGain on.
 // While a Set opens, the scheduler runs before Live processes the new devices, so the
 // remaining values wait until this device's audio has started. Audio stays dry meanwhile.
-let restoringTrim = false, audioRunning = false;
-const restoreTask = new Task(sendLiveValues, this);
+// AutoGain is turned off on its own first: a Drive change that reaches Soundtoys in the same
+// audio block as AutoGain off still recomputes the trim.
+let restoringTrim = false, audioRunning = false, autoGainOffSent = false;
+const restoreTask = new Task(restoreStep, this);
 function audioStarted() {
     audioRunning = true;
     if (restoringTrim) restoreTask.schedule(100);
+}
+function restoreStep() {
+    if (phase !== "ready" || !restoringTrim) return;
+    if (autoGainOffSent) { sendLiveValues(); return; }
+    autoGainOffSent = true;
+    sendToPlugin(autoSlot, liveValues()[autoSlot]);
+    restoreTask.schedule(100);
 }
 function syncPlugin() {
     const desired = liveValues();
@@ -108,6 +117,7 @@ function syncPlugin() {
     render();
     restoreTask.cancel();
     restoringTrim = false;
+    autoGainOffSent = false;
     if (phase !== "ready") return;
     forgetPluginValues();
     const origin = Number(patch.getnamed("trimOrigin").getvalueof());

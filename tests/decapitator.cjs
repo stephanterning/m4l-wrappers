@@ -109,9 +109,14 @@ for(const origin of [0,-1,1.81,3.81]){
         // A Live change meanwhile waits too, so AutoGain cannot apply it to the trim.
         manual.values.param4=3;manual.ctx.control(4,3);
         assert.equal(manual.sent().length,3);
+        // AutoGain goes off in its own audio block, so the new Drive cannot move the trim.
+        manual.audio();
+        assert.deepEqual(manual.sent().slice(3),[[7,0]]);
+        assert.deepEqual(wet(),[1]);
+        assert.deepEqual([...manual.scheduled.values()],[100]);
         manual.audio();
         assert.deepEqual(wet(),[1,0]);
-        assert.deepEqual(manual.sent()[3],[7,0]);
+        assert.ok(manual.sent().slice(4).every(([i])=>i!==7));
         assert.ok(manual.sent().some(([i,v])=>i===1&&close(v,.36)));
         assert.ok(manual.sent().some(([i,v])=>i===4&&close(v,.625)));
     } else {
@@ -132,7 +137,9 @@ for(const origin of [0,-1,1.81,3.81]){
     opening.ctx.audioStarted();
     assert.deepEqual([...opening.scheduled.values()],[100]);
     opening.audio();
-    assert.deepEqual(opening.sent()[3],[7,0]);
+    assert.deepEqual(opening.sent().slice(3),[[7,0]]);
+    opening.audio();
+    assert.ok(opening.sent().some(([i,v])=>i===1&&close(v,.36)));
     assert.deepEqual(opening.emitted.filter(e=>e[1]==='holdWet').map(e=>e[2]),[1,0]);
 }
 
