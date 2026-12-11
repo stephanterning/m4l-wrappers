@@ -152,6 +152,8 @@ Svar på fråga 2, delvis: med AutoGain på skrivs Soundtoys rapporterade trim t
 
 I morse, i en annan Live-session, rapporterade `vst~` 110 vid 96 kHz och följde med vid varje frekvensbyte. Vad som skiljer sessionerna är inte känt. Den egna värden i b5 ställde in pluginen med frekvensen från ljudkedjan och låg inom 0,0001 dB från direkt VST3.
 
+**Beslut:** ägaren behåller `vst~`. Tidsläget är rätt, eftersom den rapporterade latensen stämmer med den verkliga fördröjningen. En skillnad på 0,12 dB mot direkt VST3 motiverar inte en egen värd.
+
 ### Steg 8 · QA
 
 Samma prov som för Spectre, plus AutoGain och återställning: [Decapitator-överlämningen](../tests/portable/decapitator-transfer-qa-handover.md).

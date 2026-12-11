@@ -1,6 +1,27 @@
 # Decapitator transfer handover for Live QA
 
-11 December 2026 · Follows [the Spectre transfer](spectre-transfer-qa-handover.md) · Based on `ad6846b` plus documentation, local commits after `6ec1a4a`, nothing pushed
+11 December 2026 · Follows [the Spectre transfer](spectre-transfer-qa-handover.md) · Based on `17a5290` plus documentation, local commits after `6ec1a4a`, nothing pushed
+
+## Retest after your first run
+
+You did not accept `ad6846b` ([your report](decapitator-transfer-independent-qa.md)). Both failures and one other finding are addressed below.
+
+**AutoGain recall, tests 3 and 8.** Your levels after reopening matched AutoGain on at the new Drive. On load, the wrapper sent AutoGain off and Live's Drive within the same audio block, so Soundtoys recomputed the trim for the new Drive before it turned AutoGain off. `17a5290` sends AutoGain off on its own, then the remaining values 100 ms later. Audio stays dry until then. I have not run this fix in Live.
+
+**The 0.12 dB offset and 62 samples at 96 kHz.** I reproduced this in Live 12.4.17 (Max 9.1.5) started at 96 kHz:
+- `dspstate~` in the device reports 96000.
+- Decapitator in `vst~` still reports 62 samples. That is what it reports at 44.1 and 48 kHz.
+- It stays at 62 after the following:
+  - `disable`
+  - a fresh `plug_vst3` while audio runs
+  - a recompile of the device's DSP chain
+  - a change to 48 kHz and back to 96 kHz
+
+Timing is correct, as you measured, since the reported latency matches the real delay. The owner accepts the resulting 0.12 dB difference from the direct VST3 and keeps `vst~`. Do not fail a test on that offset alone. Do record the reported latency at each rate.
+
+**What to rerun.** All of test 3, test 8 and test 11 (Retry), plus the open parts of your first run: tests 1, 2, 5, 6 and 10, and the Oxford and Spectre regression. Tests 4, 7, 9 and 12 need only a short repeat on the new build.
+
+For test 8, b5 and the candidate are not expected to match in absolute level. Pass when the candidate's level difference between the AutoGain-off and the AutoGain-on Sets equals b5's within 0.1 dB. In your first run b5 measured +1.600 dB, so the candidate should be −13.959 dBFS against its own −15.559.
 
 ## What this run decides
 
@@ -23,14 +44,14 @@ The shared code also lost the bank capture, the editor value queue and the windo
 
 | Build | Location | SHA-256 |
 |---|---|---|
-| Candidate | `dist/v2/`, built from `ad6846b`. Do not rebuild: every build changes the hash. | Decapitator `5f769a4ffeea82403acdac171f1140245782adc481afe7c66e38a65539fc2883` · Oxford `a475bbc42853ca2618bbc8c4b341336b92721770a65a72eb578baa67f7357235` · Spectre `a7f0e95322e324469a4bc3c3edebaf57714aba231b2d380c4cbe206e102cb5a1` |
+| Candidate | `dist/v2/`, built from `17a5290`. Do not rebuild: every build changes the hash. | Decapitator `e63acdeccef6b3072774a48a528926333c5149118ba631d4d207feb94979fbf2` · Oxford `f88d90204dc5c95ec9e1c91dfb5ab059d83e661ff96c29c94381b0fdacac15fe` · Spectre `46958cee7e6fc0133db9f98248d1f499de947e4a870ae7d1cca8e9215918c7b7` |
 | b5, released | `dist/v2.0-b5/` | Decapitator `71de8629c9df9aa4e83ecd867b691bb153954cf667ff5f58791c5d3996d87a66` · Oxford `d51aac44f907e8a6661996cec37f6fa1afdb28b9345df18c1d953abb128a5045` · Spectre `d82142663b1b87b5085f4f584a79a2ba2155f9ee61e83ab7bfe31c449e09f0fa` |
 
 The panel still says 2.0-b5. Never load two Decapitator builds in one Live session.
 
 All automated checks pass: `tests/package.py dist/v2`, `tests/max-host/adapter.cjs`, `tests/editor-state.cjs`, `tests/oxford.cjs`, `tests/spectre.cjs` and `tests/decapitator.cjs`.
 
-Live is at 96 kHz. Someone else changed it during my tests, and I left it. Live 12.4.17 is staged and installs the next time Live starts. My tests used 12.4.16. Record the version and sample rate you test with.
+Live is at 96 kHz. The installed Live is now 12.4.17, which applied itself when Live was started on 11 December. Record the version and sample rate you test with.
 
 ## What changed in Decapitator
 
@@ -46,7 +67,7 @@ Live is at 96 kHz. Someone else changed it during my tests, and I left it. Live 
 On load the wrapper sends Live's values to the plug-in:
 - AutoGain first.
 - OutputTrim last, and only if the last trim was set by hand (`trimOrigin` −1).
-- If AutoGain was turned off after it set the trim (`trimOrigin` 1 or higher), the wrapper first turns AutoGain on with the Drive and Punish that `trimOrigin` records. Soundtoys computes the trim only while it processes audio, so the wrapper waits for the device's first processed audio, then 100 ms more, and then sends Live's values. The device passes dry signal meanwhile.
+- If AutoGain was turned off after it set the trim (`trimOrigin` 1 or higher), the wrapper first turns AutoGain on with the Drive and Punish that `trimOrigin` records. Soundtoys computes the trim only while it processes audio, so the wrapper waits for the device's first processed audio, then 100 ms more. It then turns AutoGain off on its own and sends Live's other values 100 ms later. The device passes dry signal meanwhile.
 
 My checks in Live 12.4.16, with Impulse Source and the wrapper's own meters, after save and reopen:
 - AutoGain on, Drive changed, AutoGain off, Drive changed again: same level as before saving. Without waiting for audio it came back 3.5 dB too loud.
