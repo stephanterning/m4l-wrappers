@@ -138,6 +138,20 @@ Någon annan bytte Live till 96 kHz under provet. Den inställningen är orörd.
 
 Svar på fråga 2, delvis: med AutoGain på skrivs Soundtoys rapporterade trim till Lives OutputTrim. Ändras Drive på annat sätt följer inte Lives OutputTrim med, och panelen visar "Auto". Om ett drag i fönstret blir ett eller två Undo-steg, och vad Decapitator direkt i Live gör, är inte mätt.
 
+### QA:s första körning, 11 december: underkänd
+
+[QA-rapporten](../tests/portable/decapitator-transfer-independent-qa.md) hittade två fel.
+
+**AutoGain av efter ett automatiskt trim kom tillbaka 1,60 dB för svagt**, och 1,10 dB med Punish. Wrappern skickade AutoGain av och Lives Drive inom samma ljudblock. Nivån efter omöppning var densamma som med AutoGain på vid den nya Drive. Soundtoys räknade alltså om trimmet med den nya Drive innan AutoGain slogs av. `17a5290` slår av AutoGain ensamt och skickar resten 100 ms senare. Rättningen är inte provad i Live. Samma orsak förklarar troligen b5-setet i QA:s test 8.
+
+**Kandidaten låg 0,12 dB under b5 och direkt VST3 i alla fall** och rapporterade 62 sampel vid 96 kHz, där direkt VST3 och b5 rapporterade 110. Den verkliga fördröjningen var också 62. Det motsvarar Decapitator vid 44,1–48 kHz. Jag återskapade det i Live 12.4.17 (Max 9.1.5), som startades direkt i 96 kHz:
+- `dspstate~` i enheten anger 96 000 Hz.
+- Latensen är 62 när setet öppnas från disk.
+- Den är fortfarande 62 efter `disable 1` och `disable 0`, efter `drop` och en ny `plug_vst3` medan ljudet går, och efter att enhetens ljudkedja kompilerats om.
+- Den är fortfarande 62 efter ett byte till 48 kHz och tillbaka till 96 kHz.
+
+I morse, i en annan Live-session, rapporterade `vst~` 110 vid 96 kHz och följde med vid varje frekvensbyte. Vad som skiljer sessionerna är inte känt. Den egna värden i b5 ställde in pluginen med frekvensen från ljudkedjan och låg inom 0,0001 dB från direkt VST3.
+
 ### Steg 8 · QA
 
 Samma prov som för Spectre, plus AutoGain och återställning: [Decapitator-överlämningen](../tests/portable/decapitator-transfer-qa-handover.md).
