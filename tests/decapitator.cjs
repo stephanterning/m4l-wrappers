@@ -160,8 +160,10 @@ for(const origin of [0,-1,1.81,3.81]){
     ctx.control(4,6);
     ctx.edited(4,plugin.get(4));
     assert.deepEqual(writes,[10,1]);
-    // A trim report on its own is a manual trim in the window. It reaches Live at the end of the turn.
+    // A trim report on its own is a manual trim in the window. vst~ can deliver the Drive
+    // report a UI turn later, so the trim reaches Live after three turns without one.
     ctx.edited(10,.5);
+    ctx.liveTurnEnded();ctx.liveTurnEnded();
     assert.deepEqual(writes,[10,1]);
     ctx.liveTurnEnded();
     assert.deepEqual(writes,[10,1,10]);
@@ -169,17 +171,29 @@ for(const origin of [0,-1,1.81,3.81]){
 }
 
 // A Rack Macro holds Drive. The trim Soundtoys reports for a window drag belongs to the
-// rejected Drive, so it stays out of Live, and Drive returns to the Macro value.
+// rejected Drive, so it stays out of Live, even when the Drive report comes a turn later.
+// Drive returns to the Macro value. After the drag, a small Drive step and the return make
+// AutoGain derive the trim for the Macro value.
 {
-    const {ctx,values,writes,plugin,messages}=instance(1.31,1,3.1,-6);
+    const {ctx,values,writes,plugin,messages,sent,audio,scheduled}=instance(1.31,1,3.1,-6);
     values.macro=1;
-    ctx.edited(10,.5);ctx.edited(1,.7);
-    ctx.liveTurnEnded();
+    ctx.edited(10,.5);ctx.liveTurnEnded();ctx.edited(1,.7);
+    ctx.liveTurnEnded();ctx.liveTurnEnded();
     assert.deepEqual(writes,[]);
     assert.ok(messages.some(m=>m[0]==='bankTurn'&&m[1]==='returnRejectedEdits'));
     ctx.returnRejectedEdits();ctx.liveTurnEnded();
     assert.ok(close(plugin.get(1),.31));
     assert.ok(close(values.param10,-6));
+    assert.deepEqual([...scheduled.values()],[300]);
+    const before=sent().length;
+    audio();
+    assert.ok(close(plugin.get(1),.309));
+    ctx.edited(1,plugin.get(1));
+    assert.deepEqual([...scheduled.values()],[30],'the echo of the Drive step started another step');
+    audio();
+    assert.deepEqual(sent().slice(before).map(([i])=>i),[1,1]);
+    assert.ok(close(plugin.get(1),.31));
+    assert.deepEqual(writes,[]);
     ctx.control(10,-6);ctx.liveTurnEnded();
     assert.ok(close(plugin.get(10),.75),'a trim from Live after a rejected drag did not reach the plug-in');
 }
