@@ -42,7 +42,7 @@ Utvecklaren gör jämförelsen. QA gör sluttesterna. Testverktyget för baslinj
 
 **Fasläge i realtid, Live 12.4.16, 11 december.** `python3 tests/max-host/host-comparison.py <mapp>` bygger Impulse Source och Alignment Probe.
 - Impulse Source sitter först på fyra spår. Spåren är torrt, Decapitator direkt, portabel wrapper och egen värd.
-- Alignment Probe sitter på Main. Den skickar spåren direkt till Main, panorerar torrt åt vänster och testspåren åt höger, sätter Mix till 0 % och slår på ett testspår i taget.
+- Alignment Probe sitter på Main. Den skickar spåren direkt till Main, panorerar torrt åt vänster och testspåren åt höger, sätter Mix till 0 % och slår på ett testspår i taget. När transporten stoppas slår den på alla testspår och slutar växla, så exporten kan göras direkt.
 - Loggen finns i [decapitator-host-alignment.tsv](../tests/portable/decapitator-host-alignment.tsv).
 
 | Läge | Decapitator direkt | Portabel `vst~` | Egen värd |
@@ -62,8 +62,11 @@ Decapitator direkt behåller latensen som rapporterades när den laddades, så L
 |---|---|---|---|
 | Set i 96 kHz, export i 192 kHz | 95 sampel för sent, 31/31 impulser | 0, 31/31 | 0, 31/31 |
 | Set i 44,1 kHz, export i 96 kHz | 0, 31/31 | 0, 31/31 | 0, 31/31 |
+| Kallstart i 44,1 kHz, export i 96 kHz | **48 sampel för sent**, 32/32 | 0, 32/32 | 0, 32/32 |
 
-Alla enheter laddades vid 96 kHz. Det tidigare felet på 48 sampel för `vst~` vid export från 44,1 till 96 kHz kom inte tillbaka. Första impulsen låg en taktdel in i exporten, så en impuls på sampel noll är inte provad.
+I de två första exporterna laddades alla enheter vid 96 kHz. I den sista laddades de i ett set som redan gick i 44,1 kHz, och i realtid låg alla tre på 0 fel med 62 sampel. Den första impulsen ligger på exportens sampel noll, så latensen är på plats redan i första blocket.
+
+Det dokumenterade felet på 48 sampel vid export från 44,1 till 96 kHz kommer från Decapitator direkt, inte från `vst~`. Den direkta pluginen rapporterar kvar 62 sampel när den egentligen har 110. Den tidigare mätningen saknade torrt referensspår, så felet tolkades som att `vst~` låg 48 sampel för tidigt.
 
 ### Steg 1 · Sluta spara paketet
 

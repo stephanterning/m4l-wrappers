@@ -7,8 +7,9 @@ same impulse at the same song time and Live's delay compensation decides where i
 The probe pans the dry track left and the plug-in tracks right, sets every Mix
 parameter on the plug-in tracks to 0% so the impulse passes through unshaped,
 unmutes one plug-in track at a time, and logs the onset offset from dry in samples
-with the reported latencies. Delete the probe before an individual-track export; it
-unmutes the plug-in tracks when it is removed.
+with the reported latencies. Stopping the transport ends the rotation and unmutes the
+plug-in tracks, so an individual-track export can follow directly. Press the probe's
+button to measure again.
 """
 import argparse
 import json
@@ -127,9 +128,19 @@ function scan() {
     write([Date.now(), "scan", "dry", dry.map(t => t.index + ":" + t.name).join(","),
            "tests", tests.map(t => t.index + ":" + t.name).join(",")].join("\\t"));
 }
+function unmuteTests() {
+    for (const track of roles.tests) new LiveAPI(null, track.path).set("mute", 0);
+}
 function rotate() {
+    if (!roles || !roles.dry || !roles.tests.length) { cycle.schedule(4000); return; }
+    // Rotation ends at the first stop so a later export renders every measured track.
+    if (turn >= 0 && Number(new LiveAPI(null, "live_set").get("is_playing")) !== 1) {
+        unmuteTests();
+        turn = -1;
+        write([Date.now(), "stopped", "tests unmuted"].join("\\t"));
+        return;
+    }
     cycle.schedule(4000);
-    if (!roles || !roles.dry || !roles.tests.length) return;
     turn = (turn + 1) % roles.tests.length;
     since = Date.now();
     new LiveAPI(null, roles.dry.path + " mixer_device panning").set("value", -1);
@@ -140,14 +151,9 @@ function rotate() {
     });
 }
 const cycle = new Task(rotate, this);
-// Removing the probe before an individual-track export leaves every measured track playing.
 function notifydeleted() {
     cycle.cancel();
     report.task.cancel();
-    if (!roles) return;
-    for (const track of roles.tests) {
-        try { new LiveAPI(null, track.path).set("mute", 0); } catch (error) {}
-    }
 }
 function report() {
     report.task.schedule(2000);
@@ -169,6 +175,7 @@ function bang() {
     replaceOlderProbes();
     scan();
     cycle.cancel();
+    turn = -1;
     rotate();
     report.task.cancel();
     report();
