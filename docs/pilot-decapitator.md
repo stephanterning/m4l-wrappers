@@ -154,6 +154,8 @@ I morse, i en annan Live-session, rapporterade `vst~` 110 vid 96 kHz och följde
 
 **Beslut:** ägaren behåller `vst~`. Tidsläget är rätt, eftersom den rapporterade latensen stämmer med den verkliga fördröjningen. En skillnad på 0,12 dB mot direkt VST3 motiverar inte en egen värd.
 
+**Beslut om ljudmotorn av, test 7:** ändringar med musen i panelen sparas inte när ljudmotorn är av. Det gäller kandidaten, b5 och Oxford. Decapitator direkt i Live tappar också sådana ändringar. Ägaren har beslutat att wrappern inte behöver kunna mer än Decapitator direkt i Live här.
+
 ### Steg 8 · QA
 
 Samma prov som för Spectre, plus AutoGain och återställning: [Decapitator-överlämningen](../tests/portable/decapitator-transfer-qa-handover.md).

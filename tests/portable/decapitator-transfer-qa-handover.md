@@ -4,7 +4,9 @@
 
 ## Fourth retest, after your report on `683a17d`
 
-[Your third retest](decapitator-transfer-retest-683a17d.md) failed test 5 with AutoGain on and Drive mapped. Test 7 reproduced on b5 and Oxford. It predates this transfer and is for the owner to decide.
+[Your third retest](decapitator-transfer-retest-683a17d.md) failed test 5 with AutoGain on and Drive mapped. Test 7 reproduced on b5 and Oxford.
+
+**Owner decision on test 7.** The direct VST3 also loses edits made with the engine off, so the wrapper does not need to keep them. Panel edits lost with the engine off no longer fail test 7. Edits that the wrapper keeps where the direct VST3 does not are allowed.
 
 **Live's OutputTrim moved to −0.5 dB on the first drag.** The wrapper assumed that the Drive report arrives in the same UI turn as its trim. When it came a turn later, the trim was written as a manual trim. With AutoGain on, `79a4493` now holds a trim report for three UI turns. If a Drive report arrives in that time, it decides as before, and a Drive that Live rejects keeps the trim out of Live. UI turns run with the engine off, so a manual Output edit in the Soundtoys window still reaches Live then.
 
