@@ -8,8 +8,7 @@
       "Quality",
       "Bypass"
     ],
-    "uiQueueStartup": true,
-    "untrackedEditor": true
+    "uiQueueStartup": true
   },
   "panel": "spectre-bands-v1.js",
   "resources": {

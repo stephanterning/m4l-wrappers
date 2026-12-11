@@ -32,11 +32,6 @@ function storedState() {
     const state = String(value ?? "").replace(/^symbol[, ]/, "");
     return state === "0" ? "" : state;
 }
-function plugstate(data) {
-    captureErrorShown = false;
-    if (phase === "ready" && storedState() !== String(data))
-        patch.getnamed("bankState").message("symbol", String(data));
-}
 function editorParameterName(i) { return parameters[i].name; }
 function controlName(i) { return "param" + i; }
 function toLive(i,v) { return denormalize(parameters[i],clamp01(v)); }

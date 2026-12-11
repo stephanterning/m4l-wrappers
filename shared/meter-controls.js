@@ -94,7 +94,7 @@ function applyOutputGain(){
 function setMatchAvailability(ready){
     if(ready.every((value,i)=>value===canMatch[i]))return;
     for(let i=0;i<3;i++){
-        if(canMatch[i]!==ready[i])patch.getnamed("match"+i).message("active",ready[i]&&!editorShowing?1:0);
+        if(canMatch[i]!==ready[i])patch.getnamed("match"+i).message("active",ready[i]?1:0);
     }
     canMatch=ready;
     patch.getnamed("outputMeter").message("available",...ready.map(Number));
@@ -134,7 +134,7 @@ function levels(token,valid,settled,il,ir,ip,ol,or,op,revision){
     )));
 }
 function gainmatch(row){
-    if(phase!=="ready"||editorShowing||gainMatchSuspended||!canMatch[row]||!latestLevels)return;
+    if(phase!=="ready"||gainMatchSuspended||!canMatch[row]||!latestLevels)return;
     const newGain=outputDb+latestLevels[0][row]-latestLevels[1][row];
     const limited=clampTrim(newGain);
     patch.getnamed("postOutput").message("float",Math.round(limited*100)/100);

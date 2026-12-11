@@ -24,8 +24,7 @@
         "Sonnox Bypass"
       ]
     },
-    "uiQueueStartup": true,
-    "untrackedEditor": true
+    "uiQueueStartup": true
   },
   "panel": "oxford-panel-v1.js",
   "resources": {

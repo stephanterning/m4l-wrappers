@@ -1,29 +1,3 @@
-let snapshotPending=false;
-function snapshotSoon() {
-    if (snapshotPending) return;
-    snapshotPending=true;
-    patch.getnamed("bankTurn").message("captureEditedBank");
-}
-function captureEditedBank() {
-    if (!snapshotPending) return;
-    snapshotPending=false;
-    if (phase==="ready") {
-        try { flushEditorValues(); }
-        finally { if (editorEditsSaveBank) outlet(0,"snapshot"); }
-    }
-}
-// A stopped Live engine can retain the old DeviceParameter.value even after
-// live.dial has accepted the editor value. Mirror genuine UI edits on deferlow.
-const pendingEditorValues = new Map(), editorParameters = new Map();
-function flushEditorValues() {
-    if (!pendingEditorValues.size) return;
-    const edits=Array.from(pendingEditorValues);
-    pendingEditorValues.clear();
-    for (const [i,v] of edits) {
-        const api=editorParameter(i);
-        if (api && Number(api.get("automation_state"))!==1) writeLiveValue(api,i,v);
-    }
-}
 // The plug-in reports every value it receives, so a report equal to what it holds is an echo.
 const pluginValues = [];
 // Live returns an editor write through the live.* control a few milliseconds later. During
@@ -74,6 +48,7 @@ function returnRejectedEdits() {
         if (api) rejectEdit(i,Number(api.get("value")));
     }
 }
+const editorParameters = new Map();
 function editorParameter(i) {
     if (!editorParameters.size) {
         const device = new LiveAPI(null,"this_device");
@@ -100,9 +75,6 @@ function rejectEdit(i,liveValue) {
     control(i,liveValue);
 }
 function resetEditorCapture() {
-    snapshotPending=false;
-    pendingEditorValues.clear();
     rejectedEdits.clear();
     editorParameters.clear();
 }
-function probeEditorWindow() { if (editorShowing) outlet(0,"checkEditorWindow"); }

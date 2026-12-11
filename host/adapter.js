@@ -16,9 +16,6 @@ const knownTrim = 0, automaticTrim = 1, unknownTrim = 2;
 let phase = "idle", state = "-", names = [], mapping = [], inverse = [];
 let attempts, reportedLatency = -1;
 const restoreError = "The plug-in could not restore its state from this Live Set.";
-// The bank is stored as one Max symbol, and Max symbols hold at most 32767 characters.
-const maxSymbolLength = 32767;
-const stateTooLarge = "Its current state is larger than the 24 KB this device can store.";
 let probeValue, probeReply, probePass, expectedChunks;
 let autoGainEnabled = false, lastDrive, trimDisplay;
 let wetHeld = false;
@@ -30,19 +27,7 @@ const latencyTask = new Task(function () {
     latencyCheckPending = false;
     if (phase === "ready") outlet(0, "get", -10);
 }, this);
-const editorTask = new Task(checkEditorWindow, this);
-let editorRequested = false, closedRect = null, reportedRect = null, openingChecks = 0;
 
-function encode(bytes) {
-    let result = "";
-    for (let i = 0; i < bytes.length; i += 3) {
-        const bits = (bytes[i] << 16) | ((bytes[i+1] || 0) << 8) | (bytes[i+2] || 0);
-        result += alphabet[bits >>> 18] + alphabet[(bits >>> 12) & 63] +
-            (i+1 < bytes.length ? alphabet[(bits >>> 6) & 63] : "=") +
-            (i+2 < bytes.length ? alphabet[bits & 63] : "=");
-    }
-    return result;
-}
 function decode(text) {
     if (!text || text.length % 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(text)) throw Error("Invalid saved state.");
     const bytes = [];
@@ -145,7 +130,6 @@ function load(encoded) {
     ++loadTicket;
     expectedChunks = null;
     const firstLoad = phase === "idle";
-    endEditorSession();
     inspectTask.cancel(); finishTask.cancel(); recallTask.cancel(); latencyTask.cancel();
     latencyCheckPending = false;
     wetHeld = false;
@@ -276,19 +260,6 @@ function holdWet(active) {
     wetHeld = Number(active) === 1;
     if (phase === "ready") outlet(3, "wet", wetHeld ? 0 : 1);
 }
-function snapshot() {
-    if (phase !== "ready") return;
-    try {
-        // Start from an empty destination so a failed write cannot return a previous snapshot.
-        writeFile(exportPath, []);
-        outlet(0, "write", exportPath);
-        const bytes = readFile(exportPath);
-        parsePreset(bytes);
-        const token = "preset1_" + encode(bytes);
-        if (token.length > maxSymbolLength) throw Error(stateTooLarge);
-        outlet(1, "plugstate", token);
-    } catch (error) { outlet(1, "stateerror", error.message); }
-}
 function showTrim(mode) {
     if (trimDisplay === mode) return;
     trimDisplay = mode;
@@ -325,12 +296,8 @@ function parameterChanged(index, value) {
 function anything() {
     if (inlet === 1 && phase === "parameters") names.push(messagename);
 }
-function list(index, value, top, right, bottom) {
-    if (inlet !== 2) return;
-    if (index === -9) {
-        if ([value, top, right, bottom].every(Number.isFinite))
-            reportedRect = [value, top, right, bottom].join(",");
-    } else parameterChanged(index, value);
+function list(index, value) {
+    if (inlet === 2) parameterChanged(index, value);
 }
 function param(slot, value) {
     if (phase !== "ready" || !mapping[slot]) return;
@@ -349,46 +316,13 @@ function param(slot, value) {
     latencyAfterEdit(slot);
 }
 // v8.codebox handles "open" itself. Translate only at the vst~ outlet.
-function editorRect() {
-    reportedRect = null;
-    outlet(0, "get", -9);
-    return reportedRect;
-}
-function endEditorSession() {
-    editorTask.cancel();
-    if (!editorRequested) return;
-    editorRequested = false;
-    outlet(1, "editorWindow", 0);
-}
-function checkEditorWindow() {
-    if (!editorRequested) return;
-    const rect = editorRect();
-    // These editors revert to the pre-open rectangle on close. Sample it per
-    // instance so window placement, scale and monitor choice need no constants.
-    if (rect !== null && rect !== closedRect) openingChecks = 0;
-    else if (openingChecks === 0 || --openingChecks === 0) {
-        endEditorSession();
-        return;
-    }
-    editorTask.schedule(250);
-}
+// Every edit in this window reaches Live as a parameter change, so the wrapper has no
+// use for knowing whether it is open. "open" leaves an open window behind Live, so
+// closing first brings it to the front.
 function openPlugin() {
-    if (phase !== "ready" || editorRequested) return;
-    // Every edit in this window reaches Live as a parameter change, so the wrapper
-    // has no use for knowing whether it is open. "open" leaves an open window behind
-    // Live, so closing first brings it to the front.
-    if (product.untrackedEditor) { outlet(0, "wclose"); outlet(0, "open"); return; }
-    closedRect = editorRect();
-    outlet(0, "open");
-    editorRequested = true;
-    openingChecks = 4;
-    outlet(1, "editorWindow", 1);
-    if (closedRect !== null) checkEditorWindow();
-}
-function closePlugin() {
-    if (!editorRequested) return;
+    if (phase !== "ready") return;
     outlet(0, "wclose");
-    endEditorSession();
+    outlet(0, "open");
 }
 function drive(db) { outlet(2, "output", db); }
 function matchrevision(revision) { outlet(3, "revision", revision); }
@@ -420,4 +354,4 @@ function scheduleLatencyCheck() {
     latencyCheckPending = true;
     latencyTask.schedule(50);
 }
-function notifydeleted() { editorTask.cancel(); inspectTask.cancel(); finishTask.cancel(); recallTask.cancel(); latencyTask.cancel(); }
+function notifydeleted() { inspectTask.cancel(); finishTask.cancel(); recallTask.cancel(); latencyTask.cancel(); }

@@ -23,20 +23,13 @@ const product = {id: 17, cid:"0123456789ABCDEF0123456789ABCDEF", name:"Fixture",
     latencyParameters:["Quality"]};
 let pluginLatency = 60;
 let storedValue = 0.7, readParameter = 0;
-let windowVisible = false;
-let installed = true, wrong = false, missingParameter = false, corruptRead = false, oversized = false;
+let installed = true, wrong = false, missingParameter = false, corruptRead = false;
 const globals = {Task, File, product, post(){}, patcher:{getnamed(){return {getattr(){return installed ? ["C74_VST3:/Fixture",17]:null;}};}},
     outlet(out, op, ...args) {
         events.push([out,op,...args]);
         if (out !== 0) return;
         if (Array.isArray(op)) readParameter = op[1];
-        if (op === "open") windowVisible = true;
-        if (op === "wclose") windowVisible = false;
-        if (op === "get" && args[0] === -9) {
-            context.inlet = 2;
-            context.list(-9, ...(windowVisible ? [-200,100,550,600] : [0,0,500,200]));
-            context.inlet = 0;
-        } else if (op === "get") context.parameterChanged(args[0], args[0] === -8 ? (wrong ? 99 : 17) : args[0] === -10 ? pluginLatency : readParameter);
+        if (op === "get") context.parameterChanged(args[0], args[0] === -8 ? (wrong ? 99 : 17) : args[0] === -10 ? pluginLatency : readParameter);
         if (op === "params") {
             context.inlet = 1;
             for (const name of missingParameter ? ["Gain"] : ["Quality","Gain"]) { context.messagename=name;context.anything(); }
@@ -44,7 +37,7 @@ const globals = {Task, File, product, post(){}, patcher:{getnamed(){return {geta
         }
         if (op === "read" && !corruptRead) readParameter = storedValue;
         if (op === "write") {
-            const preset = Array.from(context.legacyPreset(oversized ? Array(25000).fill(7) : [50,60,70]));
+            const preset = Array.from(context.legacyPreset([50,60,70]));
             if (wrong) preset[8] = 88;
             files.set(args[0],preset);
         }
@@ -61,9 +54,10 @@ function reset(){events.length=0;}
 function was(out,op,...args) {return events.some(e=>JSON.stringify(e)===JSON.stringify([out,op,...args]));}
 for(const n of [1,2,3,256,4000,300000]){
     const raw=Array.from({length:n},(_,i)=>(i*13)%256);
-    const encoded=context.encode(raw);assert.equal(encoded,Buffer.from(raw).toString("base64"));
+    const encoded=Buffer.from(raw).toString("base64");
     assert.deepEqual(Array.from(context.parsePreset(context.legacyPreset(context.decode(encoded))).component),raw);
 }
+const encode=bytes=>Buffer.from(bytes).toString("base64");
 const largeBank=context.legacyPreset(Array.from({length:300000},(_,i)=>i % 251));
 context.writeFile("big",largeBank);
 assert.equal(context.parsePreset(context.readFile("big")).component.length,300000);
@@ -99,41 +93,21 @@ context.refreshLatency(); // DSP rate change.
 assert.ok(was(1, "latency", 60));
 drain();
 storedValue=.25;context.load("AQID");drain();assert.ok(was(1,"ready"));
-context.snapshot();assert.ok(was(1,"plugstate","preset1_"+context.encode(context.legacyPreset([50,60,70]))));
-wrong=true;reset();context.snapshot();
-assert.ok(events.some(e=>e[1]==="stateerror") && !events.some(e=>e[1]==="plugstate"));
-wrong=false;
-// A bank above 24 KB no longer fits in one Max symbol.
-oversized=true;reset();context.snapshot();
-assert.ok(was(1,"stateerror","Its current state is larger than the 24 KB this device can store.") && !events.some(e=>e[1]==="plugstate"));
-oversized=false;
+// Live's parameters restore every device, so the adapter never exports the vendor bank.
+assert.equal(typeof context.snapshot, "undefined");
 for(const failure of ["absent","wrong","missing parameter","corrupt preset","unconfirmed restore"]){
     reset();installed=failure!=="absent";wrong=failure==="wrong";missingParameter=failure==="missing parameter";corruptRead=failure==="unconfirmed restore";
-    context.load(failure==="corrupt preset"?"bad!":"AQID");drain();context.snapshot();
+    context.load(failure==="corrupt preset"?"bad!":"AQID");drain();
     assert.ok(!events.some(e => e[1] === "scan"), "Retry must not open a Max scan dialog");
-    assert.ok(was(3,"wet",0) && events.some(e=>e[1]==="loaderror") && !events.some(e=>["ready","plugstate"].includes(e[1])),failure);
+    assert.ok(was(3,"wet",0) && events.some(e=>e[1]==="loaderror") && !was(1,"ready"),failure);
 }
 reset();installed=true;wrong=false;missingParameter=false;corruptRead=false;context.load("AQID");drain();assert.ok(was(1,"ready"));
-reset();context.openPlugin();assert.ok(was(0, "open") && was(1, "editorWindow", 1));
-windowVisible = false;
-drain();
-assert.ok(was(1, "editorWindow", 0) && !was(0, "wclose"));
-reset();context.openPlugin();context.closePlugin();drain();
-assert.ok(was(0, "wclose") && was(1, "editorWindow", 0));
+// The button only brings the window forward. Nothing reads its geometry afterwards.
+reset();context.openPlugin();context.openPlugin();
+assert.deepEqual(events, [[0,"wclose"],[0,"open"],[0,"wclose"],[0,"open"]]);
+assert.equal(jobs.length, 0);
 context.load("AQID");reset();context.openPlugin();assert.deepEqual(events, []);
 drain();
-{
-    // Oxford's button only opens the window. Nothing reads its geometry afterwards.
-    const untracked = instantiate({product:{...product, untrackedEditor:true}});
-    const saved = context; context = untracked;
-    untracked.load("AQID");drain();reset();
-    untracked.openPlugin();untracked.openPlugin();
-    assert.deepEqual(events, [[0,"wclose"],[0,"open"],[0,"wclose"],[0,"open"]]);
-    assert.equal(jobs.length, 0);
-    untracked.closePlugin();
-    assert.equal(events.length, 4);
-    context = saved;
-}
 
 
 // A saved Live Set contains the last good token even if the device stays missing
@@ -146,8 +120,7 @@ for (let reopen = 0; reopen < 2; ++reopen) {
     reset();
     context.load(JSON.parse(savedFile).bank);
     drain();
-    context.snapshot();
-    assert.ok(!events.some(e => e[1] === "plugstate") && was(3,"wet",0));
+    assert.ok(!was(1,"ready") && was(3,"wet",0));
 }
 installed = true;
 reset();
@@ -179,9 +152,9 @@ assert.ok(was(1,"ready") && was(3,"wet",1));
     // Accept an exact export, then verify a failed import still stays dry.
     context=instantiate({product:{...product,uiQueueStartup:true,verifyPresetChunks:true},patcher:uiPatcher});
     reset();corruptRead=true;
-    context.load("preset1_"+context.encode(context.legacyPreset([50,60,70])));runUI();
+    context.load("preset1_"+encode(context.legacyPreset([50,60,70])));runUI();
     assert.ok(was(1,"ready") && !events.some(e=>Array.isArray(e[1])));
-    reset();context.load("preset1_"+context.encode(context.legacyPreset([1,2,3])));runUI();
+    reset();context.load("preset1_"+encode(context.legacyPreset([1,2,3])));runUI();
     assert.ok(events.some(e=>e[1]==="loaderror") && !was(3,"wet",1));
     corruptRead=false;drain();
 
@@ -227,7 +200,7 @@ context = instantiate({
     }
 });
 reset();
-const preset = "preset1_" + context.encode(context.legacyPreset([50, 60, 70]));
+const preset = "preset1_" + encode(context.legacyPreset([50, 60, 70]));
 context.load(preset);
 drain();
 assert.ok(was(1, "ready") && was(1, "latency", 62));
@@ -243,9 +216,6 @@ reset();
 context.param(decapitator.autoGain.drive, 0.7);
 assert.ok(was(0, [drive, 0.7]) && was(1, "autoTrim", 1));
 assert.ok(!was(0, "get", trim) && !was(1, "autoTrim", 0), "Drive's echo is not an updated trim");
-context.snapshot();
-assert.ok(was(1, "plugstate", preset), "Decapitator saves the complete preset");
-assert.ok(!was(1, "autoTrim", 0), "Exporting the preset does not verify the live display");
 reset();
 context.param(decapitator.autoGain.enabled, 0);
 assert.ok(was(0, [enabled, 0]) && was(1, "autoTrim", 2) && !was(1, "autoTrim", 0));

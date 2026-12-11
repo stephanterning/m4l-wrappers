@@ -39,11 +39,6 @@ function storedState() {
     const data = patch.getnamed("bankState").getvalueof();
     return String(Array.isArray(data) ? data[data.length - 1] : data || "").replace(/^symbol[, ]/, "");
 }
-function plugstate(data) {
-    captureErrorShown = false;
-    if (phase !== "ready") return;
-    if (storedState() !== String(data)) patch.getnamed("bankState").message("symbol", String(data));
-}
 function editorParameterName(i) { return parameters[i].name; }
 function controlName(i) { return "param" + i; }
 function control(index, value) {

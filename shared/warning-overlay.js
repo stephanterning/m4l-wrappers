@@ -63,15 +63,6 @@ function text(value, x, baseline, size, bold, centered) {
 }
 
 function paint() {
-    if (phase === "editor") {
-        const g = mgraphics, [w, h] = g.size;
-        g.set_source_rgba(0.19, 0.20, 0.21, 0.77);
-        g.rectangle(0, 0, w, h);
-        g.fill();
-        g.set_source_rgba(1, 1, 1, 1);
-        text("Click to close plug-in window", w * (panelStart + panelWidth / 2), h / 2 + 4, 12, true, true);
-        return;
-    }
     if (phase !== "missing" && phase !== "loaderror" && phase !== "loading") return;
     const g = mgraphics, [w, h] = g.size;
     const [cardWidth, cardHeight] = cardSize(), buttonX = cardWidth - buttonWidth - 9;
@@ -109,10 +100,6 @@ function paint() {
 }
 
 function onclick(x, y, button, cmd, shift, caps, alt, ctrl, pointer) {
-    if (phase === "editor" && !(pointer && pointer.contextModifier)) {
-        outlet(0, "closeEditor");
-        return;
-    }
     if ((phase !== "missing" && phase !== "loaderror") || (pointer && pointer.contextModifier)) return;
     const [w, h] = mgraphics.size;
     const [cardWidth, cardHeight] = cardSize(), buttonX = cardWidth - buttonWidth - 9;
@@ -122,13 +109,3 @@ function onclick(x, y, button, cmd, shift, caps, alt, ctrl, pointer) {
 }
 
 function notifydeleted() { pulse.cancel(); }
-
-// With the Live audio scheduler stopped, also check the vendor window when the
-// pointer returns to the editor overlay. No polling while the UI is idle.
-let lastEditorProbe=0;
-function onidle() {
-    if (phase !== "editor" || Number(jsarguments[3])!==1) return;
-    const now=Date.now();
-    if(now-lastEditorProbe>=200){lastEditorProbe=now;outlet(0,"probeEditorWindow");}
-}
-onidle.local=1;

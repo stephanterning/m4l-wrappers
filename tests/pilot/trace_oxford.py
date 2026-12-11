@@ -9,7 +9,7 @@ __wrap("control", (i, value) => __trace("fromLive", i, value, phase,
                                         "plugin", pluginValues[i], "pendingReturns", pendingReturns(i).join(","),
                                         "insideLiveWrite", __liveWriteDepth));
 __wrap("edited", (i, v) => [__controlValue(i), pluginValues[i]],
-       (before, i, v) => __trace("edited", i, v, "editorShowing", editorShowing, "plugin", before[1],
+       (before, i, v) => __trace("edited", i, v, "plugin", before[1],
                                  "control", before[0], "->", __controlValue(i)));
 """
 

@@ -16,12 +16,6 @@ function storedState(){
     if(Array.isArray(data))return String(data[data.length-1]||"");
     return String(data||"").replace(/^symbol[, ]/,"");
 }
-function plugstate(data){
-    captureErrorShown = false;
-    if(phase!=="ready")return;
-    const token=String(data),storage=patch.getnamed("bankState");
-    if(storedState()!==token)storage.message("symbol",token);
-}
 const warningTask=new Task(flush,this);
 const loadTimeout=new Task(function(){if(phase==="loading")loaderror("The VST3 host did not respond.");},this);
 function panel(){return patch.getnamed("face");}

@@ -42,10 +42,7 @@ __wrap("parameterChanged", (index, value) => {
     const slot = inverse[index];
     __trace("pluginReport", slot, value, "lastSent", __lastSent[slot], phase);
 });
-__wrap("snapshot", () => __trace("snapshot", phase));
 __wrap("openPlugin", () => __trace("openPlugin"));
-__wrap("closePlugin", () => __trace("closePlugin"));
-__wrap("endEditorSession", () => __trace("endEditorSession", editorRequested));
 __trace("ready", "host");
 """
 
@@ -59,17 +56,6 @@ __wrap("writeLiveValue", (api, i, v) => {
     __trace("liveWrite", i, v, "live", Number(api.get("value")), "enabled", Number(api.get("is_enabled")),
             "automation", Number(api.get("automation_state")));
 }, () => { __liveWriteDepth--; __trace("liveWriteDone"); });
-__wrap("flushEditorValues", () => Array.from(pendingEditorValues),
-       pending => {
-           for (const [i, v] of pending) {
-               const api = editorParameters.get(editorParameterName(i));
-               __trace("flush", i, v, "live", api ? Number(api.get("value")) : "none",
-                       "enabled", api ? Number(api.get("is_enabled")) : "none");
-           }
-       });
-__wrap("plugstate", data => storedState() !== String(data),
-       (changed, data) => __trace("bankWrite", changed && phase === "ready" ? "written" : "unchanged", String(data).length));
-__wrap("editorWindow", value => __trace("editorWindow", value));
 __wrap("setMatchAvailability", () => canMatch.join(","),
        before => { if (canMatch.join(",") !== before) __trace("gainMatch", canMatch.join(",")); });
 __wrap("initialized", null, () => {

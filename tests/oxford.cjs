@@ -114,15 +114,7 @@ run('phase="loading"; ready();');
 assert.equal(snapshotCount(),previousSnapshots,'a new instance saved its bank');
 run('phase="missing";');
 
-// A delayed host reply must not replace the last working bank while unavailable.
-const bank = patcher.getnamed('bankState');
-bank.value = 'previous-instance-state';
-const beforeLateReply = seen.length;
-run('plugstate("unavailable-state");');
-assert.equal(seen.length, beforeLateReply);
-assert.equal(bank.value, 'previous-instance-state');
-
-run('phase="ready"; editorShowing=false; driveLinkChanged(0);');
+run('phase="ready"; driveLinkChanged(0);');
 // Replay a queued high-level report after an audible plug-in change.
 run('meter_reset(); levels(epoch,1,1,-18,-18,-18,-12,-12,-12,matchRevision)');
 const priorRevision=vm.runInContext('matchRevision',context);

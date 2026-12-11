@@ -83,7 +83,7 @@ assert.ok(!commands.some(c=>c[0]==='snapshot'),'a new instance saved its bank');
 // The host brings an untracked vendor window to the front.
 ctx.action();
 assert.deepEqual(commands.at(-1),['openPlugin']);
-assert.match(boxes.maxHostControl.code,/"untrackedEditor": true/);
+assert.doesNotMatch(boxes.maxHostControl.code,/checkEditorWindow|editorWindow/);
 if(boxes.spectreView){
     assert.deepEqual(boxes.spectreView.restore,[0]);
     assert.equal(values.spectreView,0);
@@ -113,7 +113,7 @@ for (const [global, band, expected] of [[false,2,12],[false,0,0],[true,0,30],[fa
     inspector.layoutmode(1); assert.deepEqual(activeTargets(),[]);
     inspector.layoutmode(0); assert.deepEqual(activeTargets(),slots);
 }
-inspector.status("editor");
+inspector.status("loading");
 assert.deepEqual(activeTargets(),[]);
 if(boxes.spectreView){
     const events=[];
@@ -229,9 +229,6 @@ for (const extraTracks of [false, true]) {
     const before = values.param1;
     ctx.param(1, .99);
     assert.equal(values.param1, before, 'An unavailable panel cannot edit a Live parameter');
-    const stored = values.bankState;
-    ctx.plugstate('late-host-snapshot');
-    assert.equal(values.bankState, stored);
     if (extraTracks) vm.runInContext('queue.set("d778",JSON.stringify([pluginName,"MIX PRE-MASTER",""])); queue.set("d779",JSON.stringify([pluginName,"Bass",""]))',ctx);
     vm.runInContext('queue.set("last",String(Date.now()-1500))',ctx);
     ctx.flush();
