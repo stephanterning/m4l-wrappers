@@ -1,6 +1,23 @@
 # Decapitator transfer handover for Live QA
 
-11 December 2026 · Follows [the Spectre transfer](spectre-transfer-qa-handover.md) · Based on `d52eb6d` plus documentation, local commits after `6ec1a4a`, nothing pushed
+11 December 2026 · Follows [the Spectre transfer](spectre-transfer-qa-handover.md) · Based on `683a17d` plus documentation, local commits after `6ec1a4a`, nothing pushed
+
+## Third retest, after your report on `d52eb6d`
+
+[Your second retest](decapitator-transfer-retest-d52eb6d.md) passed the Undo fix and failed tests 5 and 7.
+
+**Test 5, mapped Drive with AutoGain on.** Soundtoys reports the new trim just before Drive. The wrapper wrote that trim to Live at once. Live then rejected the Drive that the Macro holds, so Live had accepted a trim that belongs to a Drive that never took effect. When a Live return of that trim was not recognized as the wrapper's own, it reached Soundtoys as a manual trim. Your 7.0–7.3 dB is the gap between the trim for the dragged Drive and the trim for the Macro's Drive. I did not observe the unrecognized return itself.
+
+`683a17d`: with AutoGain on, the reported trim waits for the Drive report. It reaches Live only if Live accepts that Drive. With a Macro on Drive, Live's OutputTrim stays unchanged. Drive returns to the Macro value, and AutoGain derives the trim again. A trim report without a Drive report, for example the Output knob in the Soundtoys window, reaches Live at the end of the UI turn.
+
+**Test 7, engine off.** I have not changed anything here. Decapitator's panel knobs and switches are Live `live.dial`, `live.toggle` and `live.tab` objects placed over the drawn panel, in b5 and in the candidate. Your direct VST3 control also lost its engine-off edits after reopening. My reading is that Live does not keep these parameter changes while the engine is off. Please run the same panel Tone and Mix edits on b5, and on the Oxford panel, so that the owner can decide whether this is a regression.
+
+**Run first:**
+1. Your test 5 series with AutoGain on: at least 20 Soundtoys-window releases of varying length, each read after a 2.2 s wait. Also check that Live's OutputTrim does not change.
+2. Test 5 with AutoGain off, 10 releases.
+3. Test 1, your reproduction: Undo and Redo with AutoGain on, with Drive not mapped.
+4. Test 7 controls: b5 panel Tone and Mix with the engine off, then save and reopen. Do the same with the candidate Oxford panel.
+5. The Output knob in the Soundtoys window with AutoGain on: one Undo entry, and the level after Undo.
 
 ## Second retest, after your report on `17a5290`
 
@@ -68,7 +85,7 @@ The shared code also lost the bank capture, the editor value queue and the windo
 
 | Build | Location | SHA-256 |
 |---|---|---|
-| Candidate | `dist/v2/`, built from `d52eb6d`. Do not rebuild: every build changes the hash. | Decapitator `f3eeabaf44f56faa607ef505e373d0ad329b49649912e841e9601bc75f8186c3` · Oxford `5d1064d1b5cb117356f35f26334207c8b4ce27e6a86ba0fe6dadd26d74d5e798` · Spectre `61a14d26cd69325d1bd97f06eb745c293760dda3be646396e17f23de65878318` |
+| Candidate | `dist/v2/`, built from `683a17d`. Do not rebuild: every build changes the hash. | Decapitator `2ff9395751f6f042ac35fdbb4c9f31ec473c95fa5c4bace683fff1941383a927` · Oxford `8111d259d7a1a067589c6221b45fef9011dbb91082e945e769b60e1936f167cf` · Spectre `61a1fbf473d3854ce9e41d6f666db905f911cd6760c9c9181c9163e8d7bda3be` |
 | b5, released | `dist/v2.0-b5/` | Decapitator `71de8629c9df9aa4e83ecd867b691bb153954cf667ff5f58791c5d3996d87a66` · Oxford `d51aac44f907e8a6661996cec37f6fa1afdb28b9345df18c1d953abb128a5045` · Spectre `d82142663b1b87b5085f4f584a79a2ba2155f9ee61e83ab7bfe31c449e09f0fa` |
 
 The panel still says 2.0-b5. Never load two Decapitator builds in one Live session.
