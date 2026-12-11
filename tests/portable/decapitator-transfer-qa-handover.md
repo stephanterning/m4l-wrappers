@@ -1,6 +1,22 @@
 # Decapitator transfer handover for Live QA
 
-11 December 2026 · Follows [the Spectre transfer](spectre-transfer-qa-handover.md) · Based on `683a17d` plus documentation, local commits after `6ec1a4a`, nothing pushed
+11 December 2026 · Follows [the Spectre transfer](spectre-transfer-qa-handover.md) · Based on `79a4493` plus documentation, local commits after `6ec1a4a`, nothing pushed
+
+## Fourth retest, after your report on `683a17d`
+
+[Your third retest](decapitator-transfer-retest-683a17d.md) failed test 5 with AutoGain on and Drive mapped. Test 7 reproduced on b5 and Oxford. It predates this transfer and is for the owner to decide.
+
+**Live's OutputTrim moved to −0.5 dB on the first drag.** The wrapper assumed that the Drive report arrives in the same UI turn as its trim. When it came a turn later, the trim was written as a manual trim. With AutoGain on, `79a4493` now holds a trim report for three UI turns. If a Drive report arrives in that time, it decides as before, and a Drive that Live rejects keeps the trim out of Live. UI turns run with the engine off, so a manual Output edit in the Soundtoys window still reaches Live then.
+
+**Release 18 stayed 12.5 dB low.** Live and the plug-in had Drive back at the Macro value. The plug-in still held roughly the automatic trim for the high Drive of the drag, so AutoGain had not re-derived it. My reading is that Soundtoys skipped the recompute because the window gesture was still active when the wrapper returned Drive. This is not measured. `79a4493` waits until no rejected Drive report has arrived for 300 ms. It then sends Drive 0.001 below the Macro value, and 30 ms later the Macro value, so AutoGain re-derives the trim. The step is sent only to the plug-in, never to Live.
+
+I could not run this in Live, because Live was not running.
+
+**Run first:**
+1. Test 5 with AutoGain on: at least 30 Soundtoys-window releases of varying length, each read after 2.2 s. Include several releases where the mouse is held still for about a second before letting go. Live's OutputTrim must not change.
+2. Test 5 with AutoGain off, 10 releases.
+3. With Drive unmapped: test 1 Undo and Redo, and the Output-knob gesture in the window with AutoGain on.
+4. One Output-knob edit in the Soundtoys window with the engine off, then save and reopen.
 
 ## Third retest, after your report on `d52eb6d`
 
@@ -85,7 +101,7 @@ The shared code also lost the bank capture, the editor value queue and the windo
 
 | Build | Location | SHA-256 |
 |---|---|---|
-| Candidate | `dist/v2/`, built from `683a17d`. Do not rebuild: every build changes the hash. | Decapitator `2ff9395751f6f042ac35fdbb4c9f31ec473c95fa5c4bace683fff1941383a927` · Oxford `8111d259d7a1a067589c6221b45fef9011dbb91082e945e769b60e1936f167cf` · Spectre `61a1fbf473d3854ce9e41d6f666db905f911cd6760c9c9181c9163e8d7bda3be` |
+| Candidate | `dist/v2/`, built from `79a4493`. Do not rebuild: every build changes the hash. | Decapitator `45ec9ba62ceca947f139fb68cdb02bd4991755568d2d428fca0948a43f773e61` · Oxford `c5cc80ba5f418d5c7e92010a74eb0dabb5060858d0dfabf4a4934b2232577403` · Spectre `d14342a3f762646746679197f03ab3346acd8f1f66ac9ecc2011db4b486ec012` |
 | b5, released | `dist/v2.0-b5/` | Decapitator `71de8629c9df9aa4e83ecd867b691bb153954cf667ff5f58791c5d3996d87a66` · Oxford `d51aac44f907e8a6661996cec37f6fa1afdb28b9345df18c1d953abb128a5045` · Spectre `d82142663b1b87b5085f4f584a79a2ba2155f9ee61e83ab7bfe31c449e09f0fa` |
 
 The panel still says 2.0-b5. Never load two Decapitator builds in one Live session.
