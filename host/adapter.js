@@ -20,8 +20,8 @@ const restoreError = "The plug-in could not restore its state from this Live Set
 const maxSymbolLength = 32767;
 const stateTooLarge = "Its current state is larger than the 24 KB this device can store.";
 let probeValue, probeReply, probePass, expectedChunks;
-let readingSlot = -1, readingValue;
-let autoGainEnabled = false, lastDrive, trimDisplay, restoredAutoTrim;
+let autoGainEnabled = false, lastDrive, trimDisplay;
+let wetHeld = false;
 const recallTask = new Task(importAndCheck, this);
 const inspectTask = new Task(inspect, this);
 const finishTask = new Task(finish, this);
@@ -148,6 +148,7 @@ function load(encoded) {
     endEditorSession();
     inspectTask.cancel(); finishTask.cancel(); recallTask.cancel(); latencyTask.cancel();
     latencyCheckPending = false;
+    wetHeld = false;
     outlet(3, "wet", 0); setLatency(0);
     phase = "discovering";
     state = String(encoded); attempts = 0;
@@ -155,7 +156,6 @@ function load(encoded) {
         autoGainEnabled = false;
         lastDrive = undefined;
         trimDisplay = undefined;
-        restoredAutoTrim = false;
     }
     const current = loadedName();
     if (!firstLoad && current) {
@@ -268,13 +268,13 @@ function commitReady() {
     phase = "ready";
     outlet(1, "ready");
     if (phase !== "ready") return;
-    // Read the resulting values after the controller reconciles newer Live edits.
-    if (product.restoreFromPlugin) {
-        for (const index of mapping) outlet(0, "get", index);
-        if (restoredAutoTrim) showTrim(autoGainEnabled ? automaticTrim : unknownTrim);
-    }
     outlet(0, "get", -10);
-    outlet(3, "wet", 1);
+    outlet(3, "wet", wetHeld ? 0 : 1);
+}
+// The controller can keep audio dry while it restores state over several audio blocks.
+function holdWet(active) {
+    wetHeld = Number(active) === 1;
+    if (phase === "ready") outlet(3, "wet", wetHeld ? 0 : 1);
 }
 function snapshot() {
     if (phase !== "ready") return;
@@ -294,9 +294,6 @@ function showTrim(mode) {
     trimDisplay = mode;
     outlet(1, "autoTrim", mode);
 }
-// During import a get of OutputTrim can return the last manual value even
-// when the audible trim was computed by the plug-in.
-function restoredTrimSource(source) { restoredAutoTrim = Number(source) >= 1; }
 function observeAutoGain(slot, value) {
     if (!gainParameters) return;
     if (slot === gainParameters.drive) {
@@ -320,22 +317,10 @@ function parameterChanged(index, value) {
     if (slot === undefined || !Number.isFinite(value) || value < 0 || value > 1) return;
     if (phase === "restoring") { if (slot === restoreProbe) probeReply = value; return; }
     if (phase !== "ready") return;
-    if (slot === readingSlot) { readingValue = value; return; }
     observeAutoGain(slot, value);
     updateDeltaBypass(slot, value);
     outlet(1, "edited", slot, value);
     latencyAfterEdit(slot);
-}
-// A saved Live parameter may be one or more audio blocks newer than the vendor
-// bank. Query the restored processor before sending any corrective edit.
-function reconcile(slot, desired) {
-    if (phase !== "ready" || !mapping[slot]) return;
-    readingSlot = slot;
-    readingValue = undefined;
-    try { outlet(0, "get", mapping[slot]); }
-    finally { readingSlot = -1; }
-    if (!Number.isFinite(readingValue)) { fail(restoreError); return; }
-    if (Math.abs(readingValue - desired) > 1e-6) param(slot, desired);
 }
 function anything() {
     if (inlet === 1 && phase === "parameters") names.push(messagename);
@@ -411,7 +396,13 @@ function output(db) { outlet(3, "output", db); }
 function audition(active) { outlet(3, "audition", active); }
 function metering(token) {
     outlet(3, "metering", token);
-    if (product.restoreFromPlugin && token % 2 === 1) refreshLatency();
+    if (product.refreshLatencyOnPlay && token % 2 === 1) refreshLatency();
+}
+// edge~ calls this on the first audio vector this device processes.
+// AutoGain recall needs to know when the plug-in processes audio.
+let audioStarted = false;
+function audioFlowing() {
+    if (gainParameters && !audioStarted) { audioStarted = true; outlet(1, "audioStarted"); }
 }
 function refreshLatency() {
     if (phase !== "ready") return;

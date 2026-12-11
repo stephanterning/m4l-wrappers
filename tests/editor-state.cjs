@@ -19,8 +19,6 @@ for (const [device, edits] of [
     const dir=path.join(root,'devices',device);
     const parameters=definitions(dir);
     const names=parameters?parameters.map(p=>p.name):['Input','Effect','Curve','Output','Effect In','Band Split','Clip 0 dB'];
-    // Oxford and Spectre write vendor edits straight to Live and do not track the editor window.
-    const direct=device!=='decapitator';
     const dials=new Map(), live=new Map(), turns=[], writes=[], snapshots=[], pluginValues=new Map(), actives=[], sent=[], face=[];
     (parameters||[]).forEach((p,i)=>{dials.set("param"+i,p.initial);live.set(i,p.initial);});
     class LiveAPI {
@@ -52,22 +50,19 @@ for (const [device, edits] of [
     if(fs.existsSync(path.join(dir,'parameters.json')))globals.parameters=parameters;
     const ctx=vm.createContext(globals);
     vm.runInContext([path.join(dir,'controller.js'),...['editor-state','missing-plugin','meter-controls'].map(f=>path.join(root,'shared',f+'.js'))].map(f=>fs.readFileSync(f,'utf8')).join('\n'),ctx);
-    vm.runInContext('phase="ready";editorShowing='+!direct,ctx);
+    vm.runInContext('phase="ready"',ctx);
     for(const [i,v] of edits)ctx.edited(i,v);
-    if(direct){
-        // A vendor edit is written to Live at once. Only the Macro correction waits for the
-        // next UI turn, because the plug-in can override a write sent while it reports.
-        assert.deepEqual(turns,['returnRejectedEdits']);
-        assert.ok(!sent.includes(3),'the Macro value was sent inside the plug-in report');
-        ctx[turns.shift()]();
-    }
-    else{assert.deepEqual(turns,['captureEditedBank']);ctx[turns.shift()]();}
+    // A vendor edit is written to Live at once. Only the Macro correction waits for the
+    // next UI turn, because the plug-in can override a write sent while it reports.
+    assert.deepEqual(turns,['returnRejectedEdits']);
+    assert.ok(!sent.includes(3),'the Macro value was sent inside the plug-in report');
+    ctx[turns.shift()]();
     for(const [i,,expected] of edits){
-        // Like a direct VST3, a direct editor edit takes over automation.
-        if(i===3||i===2&&!direct)assert.ok(!writes.includes(i), names[i]+' must stay with automation or its macro');
+        // Like a direct VST3, an editor edit takes over automation.
+        if(i===3)assert.ok(!writes.includes(i), names[i]+' must stay with its macro');
         else assert.ok(Math.abs(live.get(i)-expected)<1e-5, names[i]+' failed to reach Live');
     }
-    if(direct){
+    {
         const toLive=(i,v)=>ctx.toLive(i,v);
         // Live returns the written value through the control. The plug-in already holds it.
         sent.length=0;
@@ -92,19 +87,9 @@ for (const [device, edits] of [
     const macroValue=live.get(3)??-1;
     assert.ok(Math.abs(pluginValues.get(3)-ctx.toPlugin(3,macroValue))<1e-9, names[3]+' kept the rejected vendor value');
     assert.equal(dials.get(ctx.controlName(3)),macroValue);
-    // Live's parameters carry the whole state of a direct device. A bank write would add an Undo step.
-    const banks=direct?0:1;
-    assert.equal(snapshots.length,banks);
-    ctx.captureEditedBank();
-    assert.equal(snapshots.length,banks);
-    if(!direct){
-        vm.runInContext('editorWindow(0)',ctx);
-        assert.equal(snapshots.length,2,'closing the editor saves the bank');
-        actives.length=0;
-        vm.runInContext('editorWindow(1)',ctx);
-        assert.ok(actives.some(([n,v])=>v===0&&!n.startsWith('match')),'controls deactivated while the editor is open');
-    }
-    assert.equal(writes.length,direct?edits.length-1+2:edits.length-2);
+    // Live's parameters carry the whole state of the device. A bank write would add an Undo step.
+    assert.equal(snapshots.length,0);
+    assert.equal(writes.length,edits.length-1+2);
     if(device==='spectre'){
         // A panel drag reaches the plug-in at once and Live through one write per value.
         // Live returns the earlier values late. They reach neither the plug-in nor the panel,
@@ -135,5 +120,5 @@ for (const [device, edits] of [
         assert.ok(patch.lines.some(l=>l.patchline.source[0]===id&&l.patchline.destination[0]===target));
     }
     assert.equal(JSON.parse(fs.readFileSync(path.join(dir,'device.json'))).product.uiQueueStartup,true);
-    console.log(device+' editor changes reach Live and the saved bank with the audio clock stopped.');
+    console.log(device+' editor changes reach Live without a bank, with the audio clock stopped.');
 }

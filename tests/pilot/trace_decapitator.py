@@ -1,5 +1,5 @@
 """Build a Decapitator test device that logs plug-in reports, panel edits, AutoGain
-reconciliation and wrapper writes without changing its behavior.
+trim sources and wrapper writes without changing its behavior.
 
 Each line in the log is: milliseconds, source (host or ctrl), event, details.
 """
@@ -14,11 +14,10 @@ __wrap("edited", (i, v) => __controlValue(i),
                                  "control", before, "->", __controlValue(i)));
 __wrap("captureEditedBank", () => snapshotPending, pending => __trace("captureEditedBank", pending, phase));
 __wrap("rememberTrimSource", null, () => __trace("trimOrigin", Number(patch.getnamed("trimOrigin").getvalueof())));
-"""
-
-HOST = """
-__wrap("reconcile", (slot, desired) => __trace("reconcile", slot, desired, phase));
+__wrap("autoTrim", mode => __trace("autoTrim", mode));
+__wrap("audioStarted", () => __trace("audioStarted", restoringTrim));
+__wrap("sendLiveValues", () => __trace("sendLiveValues", restoringTrim));
 """
 
 if __name__ == "__main__":
-    main("decapitator", "Decapitator Trace", CTRL, "/tmp/m4l-decapitator-trace.log", HOST)
+    main("decapitator", "Decapitator Trace", CTRL, "/tmp/m4l-decapitator-trace.log")

@@ -6,19 +6,35 @@ const root = path.join(__dirname, '..');
 const parameters = require('../devices/decapitator/parameters.json');
 const source = ['devices/decapitator/controller.js','shared/device-latency.js','shared/editor-state.js','shared/missing-plugin.js','shared/meter-controls.js']
     .map(f => fs.readFileSync(path.join(root,f),'utf8')).join('\n');
+const close = (a,b) => Math.abs(a-b) < 1e-6;
 
-function instance(trimSource, auto, drive, trim) {
-    const values = {bankState:'saved preset',trimOrigin:trimSource};
+function instance(trimSource, auto, drive, trim, bank='none', audioRunning=true) {
+    const values = {bankState:bank,trimOrigin:trimSource};
     parameters.forEach((p,i) => { values['param'+i] = p.initial; });
     Object.assign(values,{param1:drive,param7:auto,param10:trim});
-    const emitted=[],messages=[],scheduled=new Map(),hidden={};
+    const emitted=[],messages=[],scheduled=new Map(),hidden={},writes=[];
+    const plugin=new Map();
+    class LiveAPI {
+        constructor(_,p){this.id=p==='this_device'?1:Number(p.split(' ')[1]);}
+        get(k){
+            if(k==='parameters')return parameters.flatMap((_,i)=>['id',i+100]);
+            const i=this.id-100;
+            if(k==='name')return parameters[i].name;
+            if(k==='value')return values['param'+i];
+            if(k==='is_enabled'||k==='automation_state')return k==='is_enabled'?1:0;
+        }
+        set(k,v){assert.equal(k,'value');values['param'+(this.id-100)]=v;writes.push(this.id-100);}
+    }
     const ctx=vm.createContext({
-        parameters,Task:class {
+        parameters,LiveAPI,Task:class {
             constructor(callback){this.callback=callback;}
             cancel(){scheduled.delete(this);}
             schedule(ms){scheduled.set(this,ms);}
         },
-        outlet:(...args)=>emitted.push(args),
+        outlet:(...args)=>{
+            emitted.push(args);
+            if(args[0]===0&&args[1]==='param')plugin.set(args[2],args[3]);
+        },
         patcher:{
             bringtofront(){},
             getattr(name){return values[name];},
@@ -30,25 +46,30 @@ function instance(trimSource, auto, drive, trim) {
                 getvalueof:()=>values[name],
                 message(op,...args){
                     messages.push([name,op,...args]);
-                    if (op==='float'||op==='set')values[name]=args[0];
+                    if (op==='float'||op==='set'||op==='int')values[name]=args[0];
                 }
             };}
         }
     });
     vm.runInContext(source,ctx);
+    if(audioRunning)ctx.audioStarted();
     ctx.ready();
-    return {ctx,values,emitted,messages,scheduled,hidden};
+    const sent=()=>emitted.filter(e=>e[0]===0&&e[1]==='param').map(e=>[e[2],e[3]]);
+    // Scheduler Tasks advance with Live's audio clock.
+    const audio=()=>{for(const [task] of Array.from(scheduled)){scheduled.delete(task);task.callback();}};
+    return {ctx,values,emitted,messages,scheduled,hidden,writes,plugin,sent,audio};
 }
+const banks = ({emitted,messages}) => emitted.filter(e=>e[1]==='snapshot').length + messages.filter(m=>m[0]==='bankTurn').length;
 
 {
-    const {ctx,values,emitted,hidden}=instance(0,1,2.3,-5);
+    const {ctx,values,emitted,hidden,plugin}=instance(0,1,2.3,-5);
     for (const compact of [false,true,false]) {
         ctx.applyView(compact);
         for (const index of [0,2,7,8,9]) {
             assert.equal(hidden['param'+index],compact);
             for (let v=0; v<=parameters[index].high; v++) {
                 ctx.control(index,v);
-                assert.deepEqual(emitted.at(-1),[0,'param',index,v/parameters[index].high]);
+                assert.equal(plugin.get(index),v/parameters[index].high);
             }
         }
         assert.equal(hidden.deltaListen,compact);
@@ -59,40 +80,117 @@ function instance(trimSource, auto, drive, trim) {
     assert.equal(values.deltaListen,1);
     ctx.ready();
     assert.deepEqual(emitted.filter(e=>e[1]==='audition').map(e=>e[2]),[1,0,1]);
+    ctx.action();
+    assert.deepEqual(emitted.at(-1),[0,'openPlugin']);
 }
 
-// A bank can be older than changes to the visible controls. Only a manual
-// trim is replayed directly. An automatic trim can survive disabling AutoGain.
+// Live's parameters and trimOrigin restore the plug-in from its defaults. A new
+// instance saves no bank, so inserting it is one Undo step.
 for(const origin of [0,-1,1.81,3.81]){
     const automatic=instance(origin,1,8.8,-10.5);
-    const writes=automatic.emitted.filter(e=>e[1]==='param'||e[1]==='reconcile');
-    assert.ok(writes.every(e=>e[2]!==10));
-    assert.deepEqual(writes.filter(e=>e[2]===7),[[0,'reconcile',7,1]]);
-    assert.ok(writes.some(e=>e[1]==='reconcile' && e[2]===1 && Math.abs(e[3]-.88)<1e-6));
-    const {emitted}=instance(origin,0,3.6,-7);
-    const edits=emitted.filter(e=>e[1]==='param'||e[1]==='reconcile');
-    const trims=edits.filter(e=>e[2]===10);
-    assert.equal(trims.length,origin<0?1:0);
-    if(origin<0)assert.equal(edits.at(-1)[2],10);
+    const on=automatic.sent();
+    assert.deepEqual(on[0],[7,1]);
+    assert.ok(on.some(([i,v])=>i===1&&close(v,.88)));
+    // With AutoGain on Soundtoys derives the trim, unless a manual trim followed.
+    assert.equal(on.filter(([i])=>i===10).length,origin<0?1:0);
+    if(origin<0)assert.deepEqual(on.at(-1),[10,(24-10.5)/24]);
+    assert.equal(banks(automatic),0);
+    const manual=instance(origin,0,3.6,-7);
+    const wet=()=>manual.emitted.filter(e=>e[1]==='holdWet').map(e=>e[2]);
     if(origin>=1){
-        assert.deepEqual(edits.slice(0,5).map(e=>[e[1],e[2]]),
-            [['reconcile',7],['reconcile',1],['reconcile',2],['param',7],['reconcile',7]]);
-        assert.ok(Math.abs(edits[1][3]-.81)<1e-6);
-        assert.equal(edits[2][3],origin>=3?1:0);
-        assert.equal(edits[3][3],1);
-        assert.equal(edits[4][3],0);
+        // The automatic trim from before AutoGain was turned off is recreated first. Soundtoys
+        // applies it only after processing audio, so the rest waits for the audio clock, dry.
+        const first=manual.sent();
+        assert.deepEqual(first.map(([i])=>i),[7,1,2]);
+        assert.ok(close(first[1][1],.81));
+        assert.equal(first[2][1],origin>=3?1:0);
+        assert.deepEqual(wet(),[1]);
+        assert.deepEqual([...manual.scheduled.values()],[100]);
+        // A Live change meanwhile waits too, so AutoGain cannot apply it to the trim.
+        manual.values.param4=3;manual.ctx.control(4,3);
+        assert.equal(manual.sent().length,3);
+        manual.audio();
+        assert.deepEqual(wet(),[1,0]);
+        assert.deepEqual(manual.sent()[3],[7,0]);
+        assert.ok(manual.sent().some(([i,v])=>i===1&&close(v,.36)));
+        assert.ok(manual.sent().some(([i,v])=>i===4&&close(v,.625)));
+    } else {
+        assert.deepEqual(manual.sent()[0],[7,0]);
+        assert.deepEqual(wet(),[]);
     }
+    const off=manual.sent();
+    assert.equal(off.filter(([i])=>i===10).length,origin<0?1:0);
+    if(origin<0)assert.equal(off.at(-1)[0],10);
+    assert.equal(banks(manual),0);
 }
 
-for (const enabled of [0,1]) {
-    const {ctx,emitted,messages}=instance(-1,enabled,2.3,-5);
-    ctx.edited(7,enabled);
-    ctx.control(10,-7.5);
-    ctx.control(10,-7.25);
-    const turns=messages.filter(m=>m[0]==="bankTurn");
-    assert.equal(turns.length,enabled);
-    for (const [,method] of turns) ctx[method]();
-    assert.equal(emitted.filter(e=>e[1]==='snapshot').length,enabled);
+// While a Set opens, the recreated trim waits for this device's audio to start.
+{
+    const opening=instance(1.81,0,3.6,-7,'none',false);
+    assert.deepEqual(opening.sent().map(([i])=>i),[7,1,2]);
+    assert.equal(opening.scheduled.size,0);
+    opening.ctx.audioStarted();
+    assert.deepEqual([...opening.scheduled.values()],[100]);
+    opening.audio();
+    assert.deepEqual(opening.sent()[3],[7,0]);
+    assert.deepEqual(opening.emitted.filter(e=>e[1]==='holdWet').map(e=>e[2]),[1,0]);
+}
+
+// A Drive drag in the Soundtoys window with AutoGain on reports the new trim first.
+// Both reach Live as ordinary parameter writes, and Live's returns stay out of the plug-in.
+{
+    const {ctx,values,writes,plugin,sent}=instance(1.23,1,2.3,-3.7);
+    const before=sent().length;
+    ctx.edited(10,.6875);ctx.edited(1,.47);
+    assert.deepEqual(writes,[10,1]);
+    assert.ok(close(values.param10,-7.5) && close(values.param1,4.7));
+    assert.ok(close(values.trimOrigin,1.47));
+    ctx.control(10,-7.5);ctx.control(1,4.7);
+    assert.equal(sent().length,before,'Live returned an editor edit to the plug-in');
+    // An echo of a value the wrapper sent is not an edit.
+    ctx.control(4,6);
+    ctx.edited(4,plugin.get(4));
+    assert.deepEqual(writes,[10,1]);
+}
+
+// A panel drag reaches the plug-in at once and Live through one write per value.
+// Live returns the earlier values late. They reach neither the plug-in nor the panel.
+{
+    const {ctx,values,messages,writes,plugin,sent,scheduled}=instance(0,0,0,0);
+    const faces=()=>messages.filter(m=>m[0]==='face'&&m[1]==='values').length;
+    const before=sent().length;
+    ctx.param(1,.25);ctx.param(1,.5);
+    assert.deepEqual(sent().slice(before),[[1,.25],[1,.5]]);
+    assert.deepEqual(writes,[1,1]);
+    const shown=faces();
+    ctx.control(1,2.5);ctx.control(1,5);
+    assert.equal(sent().length,before+2,'a delayed Live return reached the plug-in during a panel drag');
+    assert.equal(faces(),shown,'a delayed Live return moved the panel during a drag');
+    assert.ok(close(values.param1,5));
+    // A choice from the panel snaps to Live's step before it reaches the plug-in.
+    ctx.param(0,.3);
+    assert.equal(plugin.get(0),.25);
+    assert.equal(values.param0,1);
+    // Undo returns the start value, which reaches the plug-in.
+    ctx.control(1,0);
+    assert.equal(plugin.get(1),0);
+    assert.equal(scheduled.size,0,'a panel edit used the audio clock');
+}
+
+// While Soundtoys derives the trim, Live's OutputTrim is not what the plug-in holds.
+// Choosing that same value on the panel or from automation must still set it.
+{
+    const {ctx,plugin,emitted,messages}=instance(1.5,1,5,-8);
+    ctx.autoTrim(1);
+    assert.deepEqual(messages.at(-1),['face','autoTrim',1]);
+    const trim=(24-8)/24;
+    emitted.length=0;
+    ctx.param(10,trim);
+    assert.deepEqual(emitted.filter(e=>e[1]==='param'),[[0,'param',10,trim]]);
+    ctx.autoTrim(2);
+    ctx.control(10,-8);
+    assert.equal(emitted.filter(e=>e[1]==='param').length,2);
+    assert.equal(plugin.get(10),trim);
 }
 
 const {ctx,values,messages}=instance(0,1,2.3,-5);
@@ -108,7 +206,7 @@ ctx.control(2,1);assert.ok(Math.abs(values.trimOrigin-3.81)<1e-6);
 ctx.control(7,0);ctx.control(1,2);
 assert.ok(Math.abs(values.trimOrigin-3.81)<1e-6);
 assert.ok(messages.filter(m=>m[0]==='trimOrigin').every(m=>m[1]==='float'));
-console.log('Decapitator restore ordering, manual trim and automatic compensation provenance passed.');
+console.log('Decapitator restore ordering, direct editor and panel paths, manual trim and automatic compensation provenance passed.');
 
 // A compact face is a read-only overview, including drag and reset gestures.
 {

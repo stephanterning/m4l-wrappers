@@ -227,7 +227,11 @@ def verify(candidate, expected):
         ((names["in"], 0), ("audioStatus", 0)),
         (("audioStatus", 1), ("latencyRefresh", 0)),
         (("latencyRefresh", 0), ("maxHostControl", 0)),
+        (("audioSignal", 0), ("audioEdge", 0)),
+        (("audioEdge", 0), ("audioFlowing", 0)),
+        (("audioFlowing", 0), ("maxHostControl", 0)),
     } <= edges
+    assert (boxes["audioSignal"]["text"], boxes["audioEdge"]["text"], boxes["audioFlowing"]["text"]) == ("sig~ 1", "edge~", "audioFlowing")
     pre_rect = boxes[names["preDrive"]]["presentation_rect"]
     post_rect = boxes[names["postOutput"]]["presentation_rect"]
     toggle = boxes[names["driveLink"]]

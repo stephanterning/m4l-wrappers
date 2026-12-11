@@ -3,7 +3,7 @@
   "product": {
     "name": "Decapitator",
     "cid": "56535453744463646563617069746174",
-    "restoreFromPlugin": true,
+    "refreshLatencyOnPlay": true,
     "restoreProbe": 6,
     "autoGain": {
       "drive": 1,
@@ -12,7 +12,8 @@
       "trim": 10
     },
     "uiQueueStartup": true,
-    "verifyPresetChunks": true
+    "verifyPresetChunks": true,
+    "untrackedEditor": true
   },
   "panel": "decapitator-panel.js",
   "resources": {

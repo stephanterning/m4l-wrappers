@@ -25,7 +25,6 @@ function denormalize(p, normalized) {
     return p.choices ? Math.round(value) : value;
 }
 function render() { panel().message("values", ...values); }
-function autoTrim(mode) { panel().message("autoTrim", mode); }
 
 function storedState() {
     const data = patch.getnamed("bankState").getvalueof();
@@ -40,11 +39,13 @@ function plugstate(data) {
 }
 function editorParameterName(i) { return parameters[i].name; }
 function controlName(i) { return "param" + i; }
-const editorEditsSaveBank = true, editorDeactivatesControls = true;
-function toLive(i,v) { return denormalize(parameters[i],v); }
+function toLive(i,v) { return denormalize(parameters[i],clamp01(v)); }
 function toPlugin(i,value) { return normalize(parameters[i],value); }
+
+// With AutoGain on, Soundtoys derives OutputTrim from Drive and Punish. It reports the
+// new trim only for a Drive drag in its own window. trimOrigin keeps the Drive and Punish
+// behind the last automatic trim, or -1 after a manual trim. It stays out of Undo.
 const driveSlot = 1, punishSlot = 2, autoSlot = 7, trimSlot = 10;
-let recalling = false;
 function rememberTrimSource(index, value) {
     const enabled = index === autoSlot ? value : values[autoSlot];
     let source;
@@ -57,41 +58,82 @@ function rememberTrimSource(index, value) {
     const storage = patch.getnamed("trimOrigin");
     if (Math.abs(Number(storage.getvalueof()) - source) > 1e-6) storage.message("float", source);
 }
+function show(index, normalized) {
+    if (phase === "ready" && (index === trimSlot || Math.abs(values[index] - normalized) > 1e-6))
+        rememberTrimSource(index, normalized);
+    values[index] = normalized;
+    render();
+}
+function autoTrim(mode) {
+    // The plug-in no longer holds the trim Live shows, so any trim write must reach it.
+    if (Number(mode) !== 0) pluginValues[trimSlot] = NaN;
+    panel().message("autoTrim", mode);
+}
 function control(index, value) {
     const p = parameters[index];
-    if (phase !== "ready" || !p) return;
+    if (!p) return;
     const normalized = normalize(p, value);
-    if (index === trimSlot || Math.abs(values[index] - normalized) > 1e-6)
-        rememberTrimSource(index, normalized);
+    // The panel drags relative to the value it shows, so an older returned value must not reach it.
+    if (phase === "ready" && takeLiveReturn(index, normalized)) return;
+    show(index, normalized);
+    if (phase !== "ready" || restoringTrim) return;
     noteParameter(index, normalized);
-    values[index] = normalized;
-    outlet(0, "param", index, values[index]);
-    // On recall with AutoGain enabled, the vendor preset carries a manual trim.
-    if (index === trimSlot && values[autoSlot] >= 0.5) snapshotSoon();
-    render();
+    if (pluginTakes(index, normalized)) outlet(0, "param", index, normalized);
 }
-function param(index, value) {
-    const p = parameters[index];
-    if (phase === "ready" && p) {
-        const v=clamp01(value);
-        parameter(index).message(p.choices ? "int" : "float", denormalize(p,v));
-        pendingEditorValues.set(index,v);
-        snapshotSoon();
-    }
+// Live's 11 parameters and trimOrigin restore everything the panel and the editor can change,
+// so neither saves the bank.
+function param(index, normalized) {
+    if (phase !== "ready" || restoringTrim || !parameters[index]) return;
+    // Choices snap to Live's steps so that the plug-in and Live hold the same value.
+    const v = toPlugin(index, toLive(index, normalized));
+    noteParameter(index, v);
+    if (!editReachesLive(index, v)) return;
+    show(index, v);
+    outlet(0, "param", index, v);
 }
-function edited(index, value) {
-    const p = parameters[index];
-    if (phase !== "ready" || !p) return;
-    const normalized = clamp01(value);
-    if (editorShowing && Math.abs(normalize(p, parameter(index).getvalueof()) - normalized) > 1e-6) {
-        if (!recalling) rememberTrimSource(index, normalized);
-        parameter(index).message("set", denormalize(p, normalized));
-        pendingEditorValues.set(index,normalized);
-    }
+function edited(index, normalized) {
+    if (phase !== "ready" || restoringTrim || !parameters[index]) return;
     noteParameter(index, normalized);
-    values[index] = normalized;
+    if (editReachesLive(index, normalized)) show(index, normalized);
+}
+function liveValues() { return parameters.map((p, i) => normalize(p, parameter(i).getvalueof())); }
+function sendToPlugin(i, v) { if (pluginTakes(i, v)) outlet(0, "param", i, v); }
+// Soundtoys applies an automatic trim only after it has processed audio with AutoGain on.
+// While a Set opens, the scheduler runs before Live processes the new devices, so the
+// remaining values wait until this device's audio has started. Audio stays dry meanwhile.
+let restoringTrim = false, audioRunning = false;
+const restoreTask = new Task(sendLiveValues, this);
+function audioStarted() {
+    audioRunning = true;
+    if (restoringTrim) restoreTask.schedule(100);
+}
+function syncPlugin() {
+    const desired = liveValues();
+    desired.forEach((v, i) => { values[i] = v; });
     render();
-    if (editorShowing) snapshotSoon();
+    restoreTask.cancel();
+    restoringTrim = false;
+    if (phase !== "ready") return;
+    forgetPluginValues();
+    const origin = Number(patch.getnamed("trimOrigin").getvalueof());
+    if (desired[autoSlot] >= 0.5 || origin < 1) { sendLiveValues(); return; }
+    // Recreate the automatic trim that remained when AutoGain was turned off.
+    restoringTrim = true;
+    outlet(0, "holdWet", 1);
+    sendToPlugin(autoSlot, 1);
+    sendToPlugin(driveSlot, origin >= 3 ? origin - 3 : origin - 1);
+    sendToPlugin(punishSlot, origin >= 3 ? 1 : 0);
+    if (audioRunning) restoreTask.schedule(100);
+}
+function sendLiveValues() {
+    if (phase !== "ready") return;
+    const desired = liveValues();
+    sendToPlugin(autoSlot, desired[autoSlot]);
+    desired.forEach((v, i) => { if (i !== autoSlot && i !== trimSlot) sendToPlugin(i, v); });
+    // Live's OutputTrim is only current after a manual trim. Otherwise Soundtoys keeps
+    // its own automatic trim.
+    if (Number(patch.getnamed("trimOrigin").getvalueof()) < 0) sendToPlugin(trimSlot, desired[trimSlot]);
+    if (restoringTrim) { restoringTrim = false; outlet(0, "holdWet", 0); }
 }
 const expandedControls = [...pointerControls, "inputMeter", "outputMeter", "compensateOutputLabel",
     "compensationLabel", "compensationReadout", "match0", "match1", "match2", "collapseButton"];
@@ -123,7 +165,8 @@ function initialized(){
     panel().message("posttrim",patch.getnamed("postOutput").getvalueof());
     syncGains();
     watchTransport();
-    if (phase === "cold") { render(); load(); }
+    if (phase === "cold") { syncPlugin(); load(); }
+    else if (phase === "ready") syncPlugin();
 }
 function load() {
     // Suspend audition without overwriting Live's restored or mapped Delta value.
@@ -133,34 +176,14 @@ function load() {
     loadTimeout.schedule(15000);
     loadSavedPlugin();
 }
+// A new instance saves no bank. Saving one would put an extra entry in Undo right after
+// the device is inserted.
 function ready() {
     loadTimeout.cancel();
     clear();
-    const desired = parameters.map((p,i) => normalize(p, parameter(i).getvalueof()));
-    const autoGainOn = desired[autoSlot] >= 0.5;
-    const origin = Number(patch.getnamed("trimOrigin").getvalueof());
-    recalling = true;
     status("ready");
+    syncPlugin();
     audition(patch.getnamed("deltaListen").getvalueof());
-    try {
-        if (!autoGainOn && origin >= 1) {
-            // Recreate the last automatic compensation before restoring later
-            // edits made with AutoGain off. Its audible trim can be unreported.
-            outlet(0,"reconcile",autoSlot,0);
-            outlet(0,"reconcile",driveSlot,origin >= 3 ? origin-3 : origin-1);
-            outlet(0,"reconcile",punishSlot,origin >= 3 ? 1 : 0);
-            outlet(0,"param",autoSlot,1);
-        }
-        outlet(0,"reconcile",autoSlot,desired[autoSlot]);
-        desired.forEach((v,i) => {
-            if (i !== trimSlot && i !== autoSlot) outlet(0,"reconcile",i,v);
-        });
-        // While AutoGain is on, Drive or Punish can have changed the audible
-        // trim since Live last stored OutputTrim. Leave the trim to Soundtoys.
-        if (!autoGainOn && origin < 0) outlet(0,"param",trimSlot,desired[trimSlot]);
-        outlet(0,"restoredTrimSource",autoGainOn ? 1 : origin);
-    } finally { recalling = false; }
-    if (!storedState() || storedState() === "none") outlet(0,"snapshot");
 }
 function action() {
     if (isLoadFailure(phase)) retry();
@@ -171,5 +194,6 @@ function cleanup() {
     if (transportObserver) { transportObserver.property = ""; transportObserver = null; }
     resetEditorCapture();
     loadTimeout.cancel();
+    restoreTask.cancel();
     clear();
 }

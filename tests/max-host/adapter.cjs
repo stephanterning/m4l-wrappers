@@ -191,11 +191,10 @@ const decapitator = {
     ...product,
     name: "Decapitator",
     parameters: ["Style","Drive","Punish","LowCut","Tone","HighCut","Mix","AutoGain","LowThump","HighSlope","OutputTrim"],
-    restoreFromPlugin: true,
+    refreshLatencyOnPlay: true,
     restoreProbe: 6,
     autoGain: {drive: 1, punish: 2, enabled: 7, trim: 10}
 };
-let storedTrimSource = 0;
 const pluginNames = ["Bypass", ...decapitator.parameters];
 const saved = [0, 0.25, 0.5, 0, 0, 0, 1, 0.9, 1, 0, 0, 0.67];
 const working = [...saved];
@@ -208,7 +207,6 @@ context = instantiate({
     product: decapitator,
     outlet(out, op, ...args) {
         events.push([out, op, ...args]);
-        if (out === 1 && op === "ready") context.restoredTrimSource(storedTrimSource);
         if (out !== 0) return;
         if (Array.isArray(op)) {
             const [index, value] = op;
@@ -232,10 +230,15 @@ reset();
 const preset = "preset1_" + context.encode(context.legacyPreset([50, 60, 70]));
 context.load(preset);
 drain();
-assert.ok(was(1, "ready") && was(1, "latency", 62) && was(1, "autoTrim", 0));
-assert.ok(was(1, "edited", decapitator.autoGain.trim, 0.67), "Display the imported OutputTrim");
+assert.ok(was(1, "ready") && was(1, "latency", 62));
+// The controller sends Live's values after ready. The adapter reads none back.
+assert.ok(!events.some(([out, op, index]) => out === 0 && op === "get" && index > 0 && index !== ordinal(decapitator.restoreProbe)));
 assert.deepEqual(events.filter(([out, op]) => out === 0 && Array.isArray(op)).map(e => Array.from(e[1])),
                  [[ordinal(decapitator.restoreProbe), 0.25]], "Only the muted, unrelated recall probe may write during load");
+// The controller restores AutoGain first and a manual trim last.
+context.param(decapitator.autoGain.enabled, 1);
+context.param(decapitator.autoGain.trim, 0.67);
+assert.ok(was(1, "autoTrim", 1) && was(1, "autoTrim", 0));
 reset();
 context.param(decapitator.autoGain.drive, 0.7);
 assert.ok(was(0, [drive, 0.7]) && was(1, "autoTrim", 1));
@@ -269,10 +272,18 @@ context.param(decapitator.autoGain.enabled, 0);
 reset();
 context.param(decapitator.autoGain.enabled, 1);
 assert.ok(was(0, [enabled, 1]) && was(1, "autoTrim", 1), "Turning AutoGain on can change a known trim");
-for (const enabledAtSave of [0,1]) {
-    saved[enabled-1] = enabledAtSave;
-    storedTrimSource = 1.8;
-    reset(); context.load(preset); drain();
-    assert.equal(events.filter(e=>e[1]==="autoTrim").at(-1)[2],enabledAtSave ? 1 : 2);
-}
+// The controller can keep audio dry while Soundtoys applies a recreated trim.
+reset();
+context.holdWet(1);
+context.holdWet(0);
+assert.deepEqual(events.filter(e=>e[1]==="wet").map(e=>e[2]),[0,1]);
+reset();
+context.metering(3);
+assert.ok(was(0, "get", -10), "Starting the transport rereads Decapitator's latency");
+reset();
+context.audioFlowing();
+assert.ok(was(1, "audioStarted"), "The controller learns that this device processes audio");
+reset();
+context.audioFlowing();
+assert.ok(!was(1, "audioStarted"));
 console.log("Max host adapter, Retry and saved-state checks passed");

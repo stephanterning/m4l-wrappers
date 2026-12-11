@@ -147,6 +147,14 @@ def install_audio(patch):
         _wire(patch, source, 0, "audioStatus", 0)
         _wire(patch, "audioStatus", 1, "latencyRefresh", 0)
         _wire(patch, "latencyRefresh", 0, "maxHostControl", 0)
+    # dspstate~ reports when the audio chain starts, which can precede the first processed
+    # vector while a Set opens. edge~ fires on the first vector that actually runs.
+    _box(patch, "audioSignal", "newobj", 900, 1180, text="sig~ 1", numinlets=1, numoutlets=1, outlettype=["signal"])
+    _box(patch, "audioEdge", "newobj", 900, 1220, text="edge~", numinlets=1, numoutlets=2, outlettype=["bang", "bang"])
+    _box(patch, "audioFlowing", "message", 900, 1260, text="audioFlowing", numinlets=2, numoutlets=1, outlettype=[""])
+    _wire(patch, "audioSignal", 0, "audioEdge", 0)
+    _wire(patch, "audioEdge", 0, "audioFlowing", 0)
+    _wire(patch, "audioFlowing", 0, "maxHostControl", 0)
     _box(patch, "deltaLatency", "newobj", 500, 1260, text="routepass latency")
     _wire(patch, "maxHostControl", 1, "deltaLatency", 0)
     _wire(patch, "deltaLatency", 0, "wrapperOutput", 6)
