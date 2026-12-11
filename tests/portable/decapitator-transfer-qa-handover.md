@@ -1,6 +1,27 @@
 # Decapitator transfer handover for Live QA
 
-11 December 2026 · Follows [the Spectre transfer](spectre-transfer-qa-handover.md) · Based on `79a4493` plus documentation, local commits after `6ec1a4a`, nothing pushed
+11 December 2026 · Follows [the Spectre transfer](spectre-transfer-qa-handover.md) · Based on `283ab90` plus documentation, local commits after `6ec1a4a`, nothing pushed
+
+## Final run, after your test 5 diagnostic
+
+[Your diagnostic](decapitator-test5-diagnostic-79a4493.md) showed that the direct VST3 cannot meet the original test 5 criterion either. Its levels in your series:
+- Live held the mapped Drive at 0.31496.
+- The level ranged from −27.90 to −15.41 dBFS across 30 window releases.
+- Live's OutputTrim ranged from −15.9 to 0 dB.
+
+**Owner decision on test 5.** As with test 7, the wrapper does not need to do better than the direct VST3. With AutoGain on and Drive mapped, a window drag passes when the wrapper's level error and OutputTrim change are no worse than the direct VST3's in the same series. With AutoGain off, the original criterion still applies.
+
+`283ab90` removes the Drive step after a rejected drag. It was based on an untested assumption and did not measurably help. The other fixes stay.
+
+**Run:**
+1. Test 5 on `283ab90`: 20 window releases with AutoGain on and 10 with AutoGain off. Use the parity criterion above for AutoGain on.
+2. The items still open from your fourth retest:
+   - held drags
+   - unmapped test 1 Undo and Redo
+   - the Output knob in the window with AutoGain on
+   - an engine-off Output-knob edit, then save and reopen
+   - Open plug-in raising the editor at the same desktop position
+3. A short regression of tests 1, 3 and 8 on the new build.
 
 ## Diagnostic run for test 5, after your report on `79a4493`
 
@@ -113,7 +134,7 @@ The shared code also lost the bank capture, the editor value queue and the windo
 
 | Build | Location | SHA-256 |
 |---|---|---|
-| Candidate | `dist/v2/`, built from `79a4493`. Do not rebuild: every build changes the hash. | Decapitator `45ec9ba62ceca947f139fb68cdb02bd4991755568d2d428fca0948a43f773e61` · Oxford `c5cc80ba5f418d5c7e92010a74eb0dabb5060858d0dfabf4a4934b2232577403` · Spectre `d14342a3f762646746679197f03ab3346acd8f1f66ac9ecc2011db4b486ec012` |
+| Candidate | `dist/v2/`, built from `283ab90`. Do not rebuild: every build changes the hash. | Decapitator `5f3a70db7c16415f61e30ed6c7ad9ac84b37747bdddc54a0e2c6b22d7c753c3d` · Oxford `8781bbfb5f9c00f2945e9e159bb4c1cfacd05e6d0be094cacd6094fad4e89e4b` · Spectre `7e3807e9bf4c6dd12ee8022c75f99789c640e23068708da74f27ed9982129979` |
 | b5, released | `dist/v2.0-b5/` | Decapitator `71de8629c9df9aa4e83ecd867b691bb153954cf667ff5f58791c5d3996d87a66` · Oxford `d51aac44f907e8a6661996cec37f6fa1afdb28b9345df18c1d953abb128a5045` · Spectre `d82142663b1b87b5085f4f584a79a2ba2155f9ee61e83ab7bfe31c449e09f0fa` |
 
 The panel still says 2.0-b5. Never load two Decapitator builds in one Live session.

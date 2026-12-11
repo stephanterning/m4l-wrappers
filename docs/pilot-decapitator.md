@@ -156,6 +156,8 @@ I morse, i en annan Live-session, rapporterade `vst~` 110 vid 96 kHz och följde
 
 **Beslut om ljudmotorn av, test 7:** ändringar med musen i panelen sparas inte när ljudmotorn är av. Det gäller kandidaten, b5 och Oxford. Decapitator direkt i Live tappar också sådana ändringar. Ägaren har beslutat att wrappern inte behöver kunna mer än Decapitator direkt i Live här.
 
+**Beslut om Drive styrd av en Macro, test 5:** med AutoGain på klarar inte heller Decapitator direkt i Live att hålla nivån när Drive dras i fönstret. Nivån varierade 12,5 dB och Lives OutputTrim mellan −15,9 och 0 dB, medan Drive stod kvar på Macrons värde. Wrappern bedöms därför mot Decapitator direkt i Live, som i test 7. Grundorsaken är att Soundtoys räknar om OutputTrim när AutoGain är på utan att alltid meddela värden. Se [buggrapporten till Soundtoys](soundtoys-decapitator-bug-report.md).
+
 ### Steg 8 · QA
 
 Samma prov som för Spectre, plus AutoGain och återställning: [Decapitator-överlämningen](../tests/portable/decapitator-transfer-qa-handover.md).
