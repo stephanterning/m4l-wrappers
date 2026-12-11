@@ -42,13 +42,15 @@ The source build uses embedded Max `gen~` patches for the 5 ms gain ramps and th
 
 A Max for Live license supports playback of devices with embedded Gen. Editing and saving the Gen patch in the Max editor requires a standalone Max license. [Cycling ’74 on Max for Live licensing](https://docs.cycling74.com/userguide/m4l/live_limitations/)
 
-## Known limitations in 2.0-b5
+## Known limitations in 2.0-b6
 
-- **Undo after a change in the plug-in window.** A drag in the Oxford Inflator or Spectre plug-in window can't be reliably undone. Undo can stop before the starting value, and Redo becomes unavailable. In Decapitator a drag takes many Undo steps, as it also does with Decapitator loaded directly in Live. Changes made on the wrapper panel or with Live's own controls undo normally.
-- **Automation and the plug-in window.** Opening the Oxford Inflator or Spectre plug-in window can override a running automation envelope. Click Re-Enable Automation to resume it. For Spectre, close the plug-in window first.
-- **Rack Macros.** If a Rack Macro controls a parameter and you move that parameter in the plug-in window, the wrapper returns it to the Macro value. The movement can be briefly audible. In Decapitator the Soundtoys knob can keep showing the dragged position while the sound follows the Macro.
+- **Rack Macros.** If a Rack Macro controls a parameter and you move that parameter in the plug-in window, the wrapper returns it to the Macro value. The movement can be briefly audible.
+- **Decapitator AutoGain with a Macro on Drive.** With AutoGain on, a Drive drag in the Soundtoys window can occasionally leave the level wrong until the next change. Decapitator loaded directly in Live does this on almost every drag.
+- **Decapitator AutoGain and Output Trim.** With AutoGain on, Soundtoys changes the trim without telling Live when Drive or Punish changes from Live. Live's Output Trim can then show an older value. Undoing a later Output Trim change restores that older value, which can be louder. Decapitator loaded directly in Live behaves the same way.
+- **Audio engine off.** Changes made on the wrapper panel while Live's audio engine is off are not saved, as with plug-ins loaded directly in Live.
+- **Decapitator at 88.2 kHz and above.** Decapitator in the wrapper can run with the latency it uses at 44.1 and 48 kHz. Timing stays correct, and the sound can differ by about 0.1 dB from Decapitator loaded directly in Live.
 
-The first two limitations also apply to 2.0-b4. [Live test results](tests/portable/verification.md#20-b5-release-candidate)
+[Decapitator Live test results](tests/portable/decapitator-transfer-final-283ab90.md)
 
 ## Build from source
 

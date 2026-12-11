@@ -33,5 +33,5 @@
     "oxford-panel-v1.js": "devices/oxford-inflator/oxford-panel-v1.js",
     "wrapper-warning-overlay.js": "shared/warning-overlay.js"
   },
-  "version": "2.0-b5"
+  "version": "2.0-b6"
 }
