@@ -57,6 +57,7 @@ class Task {
     constructor(fn){this.fn=fn;}
     schedule(ms){if(ms===0)this.fn();else timers.set(this,clock+ms);}
     cancel(){timers.delete(this);}
+    repeat(){}
 }
 function advance(ms){
     const end=clock+ms;

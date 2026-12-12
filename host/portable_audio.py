@@ -147,10 +147,6 @@ def install_audio(patch):
         _wire(patch, source, 0, "audioStatus", 0)
         _wire(patch, "audioStatus", 1, "latencyRefresh", 0)
         _wire(patch, "latencyRefresh", 0, "maxHostControl", 0)
-    controller = next(key for key, box in boxes.items() if box.get("varname") == "ctrl")
-    _box(patch, "audioEngine", "message", 610, 1220, text="audioEngine $1", numinlets=2, numoutlets=1, outlettype=[""])
-    _wire(patch, "audioStatus", 0, "audioEngine", 0)
-    _wire(patch, "audioEngine", 0, controller, 0)
     # dspstate~ reports when the audio chain starts, which can precede the first processed
     # vector while a Set opens. edge~ fires on the first vector that actually runs.
     _box(patch, "audioSignal", "newobj", 900, 1180, text="sig~ 1", numinlets=1, numoutlets=1, outlettype=["signal"])

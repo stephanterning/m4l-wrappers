@@ -53,14 +53,19 @@ function writeLiveValue(api,i,v) {
     return true;
 }
 // With Live's audio engine off, a live.* control still reaches the plug-in but no longer
-// updates Live's parameter, so neither Undo nor the Set keeps the change. Until dspstate~
-// reports that audio runs, a changed control is written to Live at the end of the UI turn,
-// because the scheduler stops with the engine.
-let audioEngineOn = false;
-function audioEngine(on) { audioEngineOn = Number(on) === 1; }
+// updates Live's parameter, so neither Undo nor the Set keeps the change. The wrapper then
+// writes the control value to Live at the end of the UI turn. While the engine runs, Live
+// takes the value itself a few milliseconds later, and a write of its own could arrive out
+// of order. Max's scheduler stops with the engine, while dspstate~ reports a running chain
+// even then, so a slow Task tells the two cases apart.
+let lastClockTick = 0;
+const clockTask = new Task(function () { lastClockTick = Date.now(); }, this);
+clockTask.interval = 250;
+clockTask.repeat();
+function audioClockStopped() { return Date.now() - lastClockTick > 1000; }
 const changedControls = new Set();
 function controlChanged(i) {
-    if (audioEngineOn || phase !== "ready") return;
+    if (phase !== "ready" || !audioClockStopped()) return;
     if (!changedControls.size) patch.getnamed("bankTurn").message("controlsChanged");
     changedControls.add(i);
 }
@@ -77,4 +82,5 @@ function controlsChanged() {
 function resetEditorCapture() {
     editorParameters.clear();
     changedControls.clear();
+    clockTask.cancel();
 }

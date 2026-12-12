@@ -34,7 +34,7 @@ for (const [device, edits] of [
         set(k,v){assert.equal(k,'value');live.set(this.id-100,v);writes.push(this.id-100);}
     }
     const globals={LiveAPI,
-        Task:class{schedule(){throw Error('audio clock used by an editor change');}cancel(){}},
+        Task:class{schedule(){throw Error('audio clock used by an editor change');}cancel(){}repeat(){}},
         patcher:{getnamed(n){return {getvalueof:()=>dials.get(n)??-1,message:(m,...a)=>{
             if(n==='bankTurn')turns.push(m);
             if(n==='face')face.push([m,...a]);
@@ -131,11 +131,10 @@ for (const [device, edits] of [
         // Live returns the written values through the controls. That return is no new change.
         ctx.control(0,a);ctx.control(1,b);
         assert.deepEqual(turns,[]);
-        // While audio runs, Live takes the value from the control itself.
-        ctx.audioEngine(1);
+        // While the scheduler runs, so does the engine, and Live takes the value itself.
+        vm.runInContext('lastClockTick=Date.now()',ctx);
         dials.set(ctx.controlName(0),ctx.toLive(0,.85));ctx.control(0,ctx.toLive(0,.85));
         assert.deepEqual(turns,[]);
-        ctx.audioEngine(0);
     }
     const patch=JSON.parse(fs.readFileSync(path.join(dir,'device.maxpat'))).patcher;
     for(const [id,target] of [['hostTurn','maxHostControl'],['bankTurn','ox-ctrl']]){

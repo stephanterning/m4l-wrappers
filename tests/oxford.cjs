@@ -21,7 +21,7 @@ class LiveAPI{
         return [transportValue];
     }
 }
-const context=vm.createContext({patcher,Task:class{cancel(){} schedule(){}},LiveAPI,Date:{now:()=>currentDate},outlet:(...msg)=>seen.push(msg)});
+const context=vm.createContext({patcher,Task:class{cancel(){} schedule(){} repeat(){}},LiveAPI,Date:{now:()=>currentDate},outlet:(...msg)=>seen.push(msg)});
 vm.runInContext(['devices/oxford-inflator/controller.js','shared/editor-state.js','shared/missing-plugin.js','shared/meter-controls.js'].map(file=>fs.readFileSync(__dirname+'/../'+file,'utf8')).join('\n'),context);
 function run(s){vm.runInContext(s,context);}
 function play(state){transportValue=state;callback(['is_playing',state]);}

@@ -56,6 +56,9 @@ __wrap("writeLiveValue", (api, i, v) => {
     __trace("liveWrite", i, v, "live", Number(api.get("value")), "enabled", Number(api.get("is_enabled")),
             "automation", Number(api.get("automation_state")));
 }, () => { __liveWriteDepth--; __trace("liveWriteDone"); });
+__wrap("controlChanged", i => __trace("controlChanged", i, phase, "clockStopped", audioClockStopped(),
+                                      "lastClockTick", lastClockTick));
+__wrap("controlsChanged", () => __trace("controlsChanged", [...changedControls].join(","), phase));
 __wrap("setMatchAvailability", () => canMatch.join(","),
        before => { if (canMatch.join(",") !== before) __trace("gainMatch", canMatch.join(",")); });
 __wrap("initialized", null, () => {

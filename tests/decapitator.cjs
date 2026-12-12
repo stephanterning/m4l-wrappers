@@ -31,6 +31,7 @@ function instance(trimSource, auto, drive, trim, bank='none', audioRunning=true)
             constructor(callback){this.callback=callback;}
             cancel(){scheduled.delete(this);}
             schedule(ms){scheduled.set(this,ms);}
+            repeat(){}
         },
         outlet:(...args)=>{
             emitted.push(args);
