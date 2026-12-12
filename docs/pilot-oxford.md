@@ -246,3 +246,5 @@ Under stegen provade jag själv i Live genom att läsa Edit-menyn och reglagens 
 **Piloten är godkänd, 10 december.** QA godkände `19eaa10` efter tre körningar. Nästa steg är att föra över mönstret till Spectre.
 
 **Fälla ut och fälla ihop ingår i piloten.** I dag skapar det en Undo-post. Vyläget får samma parameterläge som Decapitator använder för `trimOrigin`: lagrat med setet men utanför Undo. Oxford kräver då Live 12.4 och Max 9.1.4 i stället för Live 12.0. Det görs som ett eget steg efter steg 3 och provas med samma Undo-prov.
+
+**Panelen ritar egna hörn runt den valda parametern, 12 december.** Live 12 markerar den valda parametern med ljusgrå hörn. De syns mot Output-kolumnen och Post Gain men inte mot Oxfords ljusa kolumner och knappar, så ägaren såg ingen markering på Input, Effect, Curve och knapparna. Oxford följer `selected_parameter` på `live_set view` och ritar mörka hörn runt samma reglage, utom i den ihopfällda vyn. Provat i Live på Effect, Curve och Band Split, och hörnen flyttade med valet. Spectre och Decapitator har mörka paneler där Lives hörn bör synas, så de har inte fått samma ändring. Det är inte provat.

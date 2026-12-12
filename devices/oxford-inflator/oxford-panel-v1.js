@@ -5,6 +5,8 @@ var vals=[0,0,0,0,1,0,1,0], state="cold";
 var W=318,H=169;
 function value(i,v){if(vals[i]!==v){vals[i]=v;mgraphics.redraw();}}
 function status(s){if(state!==s){state=s;mgraphics.redraw();}}
+var selection=null;
+function selected(){var a=Array.prototype.slice.call(arguments);selection=a.length===4?a:null;mgraphics.redraw();}
 function col(g,c){g.set_source_rgba(c[0],c[1],c[2],c.length===4?c[3]:1);}
 function rect(g,x,y,w,h,c){col(g,c);g.rectangle(x,y,w,h);g.fill();}
 function gradientRect(g,x,y,w,h,start,end,horizontal){
@@ -72,7 +74,18 @@ function paintFace(g){
     button(g,158,68,"CLIP 0 dB",vals[6],[.82,.37,.43]);
     button(g,158,100,"BAND SPLIT",vals[5],[.85,.85,.54]);
     button(g,158,132,"EFFECT IN",vals[4],[.29,.80,.53]);
-
+    if(selection)corners(g,selection);
+}
+// Drawn just inside Live's own corners, so one of the two pairs shows on any background.
+// The buttons fill their whole rectangle with a dark frame, so theirs sit just outside.
+function corners(g,r){
+    var d=r[3]<40?-3:2,x=r[0]+d,y=r[1]+d,w=r[2]-2*d,h=r[3]-2*d,n=7;
+    col(g,ink);g.set_line_width(1.5);
+    g.move_to(x,y+n);g.line_to(x,y);g.line_to(x+n,y);
+    g.move_to(x+w-n,y);g.line_to(x+w,y);g.line_to(x+w,y+n);
+    g.move_to(x+w,y+h-n);g.line_to(x+w,y+h);g.line_to(x+w-n,y+h);
+    g.move_to(x+n,y+h);g.line_to(x,y+h);g.line_to(x,y+h-n);
+    g.stroke();
 }
 var compact=false, preDb=0, postDb=0, compactW=224, headerH=24, footerY=145;
 function layoutmode(v){compact=Number(v)===1;mgraphics.redraw();}

@@ -60,6 +60,27 @@ function applyView(compact) {
     if (!compact) patch.bringtofront(patch.getnamed("collapseButton"));
     patch.getnamed("init").message("setwidth",width);
     if (!overlay.hidden) patch.bringtofront(overlay);
+    showSelection();
+}
+// Live marks the selected parameter with pale corners that vanish against Oxford's light
+// columns and buttons, so the panel draws dark corners of its own around the same control.
+let selectionObserver=null,selectedControl=-1;
+function watchSelection(){
+    if(selectionObserver)return;
+    selectionObserver=new LiveAPI(selectionChanged,"live_set view");
+    selectionObserver.property="selected_parameter";
+}
+function selectionChanged(args){
+    if(args[0]!=="selected_parameter")return;
+    const id=Number(args[args.length-1]);
+    selectedControl=-1;
+    for(let i=0;i<7&&id;i++){const api=editorParameter(i);if(api&&Number(api.id)===id)selectedControl=i;}
+    showSelection();
+}
+function showSelection(){
+    if(compactView||selectedControl<0){panel().message("selected");return;}
+    const r=patch.getnamed(names[selectedControl]).getboxattr("presentation_rect"),f=panel().getboxattr("presentation_rect");
+    panel().message("selected",r[0]-f[0],r[1]-f[1],r[2],r[3]);
 }
 function oxfordLayout(value) {
     const compact = Number(value) === 1;
@@ -72,7 +93,7 @@ function initialized(){
     panel().message("driveLinkChanged",patch.getnamed("driveLink").getvalueof());
     panel().message("pretrim",patch.getnamed("preDrive").getvalueof());
     panel().message("posttrim",patch.getnamed("postOutput").getvalueof());
-    syncGains();watchTransport();if(phase==="cold")load();else if(phase==="ready")synced();
+    syncGains();watchTransport();watchSelection();if(phase==="cold")load();else if(phase==="ready")synced();
 }
 function load(){
     resetAudition();
@@ -80,5 +101,5 @@ function load(){
     loadSavedPlugin();
 }
 function action(){if(isLoadFailure(phase))retry();else if(phase==="ready")outlet(0,"openPlugin");}
-function cleanup(){cancelRetry();if(transportObserver){transportObserver.property="";transportObserver=null;}resetEditorCapture();loadTimeout.cancel();clear();}
+function cleanup(){cancelRetry();if(transportObserver){transportObserver.property="";transportObserver=null;}if(selectionObserver){selectionObserver.property="";selectionObserver=null;}resetEditorCapture();loadTimeout.cancel();clear();}
 

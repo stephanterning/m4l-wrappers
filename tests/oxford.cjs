@@ -1,8 +1,8 @@
 const vm=require('node:vm'), fs=require('node:fs'), assert=require('node:assert/strict');
-const seen=[], objects=new Map();let currentDate=9000,transportValue=0,callback;
+const seen=[], objects=new Map(), observers={};let currentDate=9000,transportValue=0,callback;
 const patcher={bringtofront(){},getnamed(name){
     if(!objects.has(name)){
-        objects.set(name,{value:0,getvalueof(){return this.value;},setboxattr(key,value){this[key]=value;},message(type,...values){
+        objects.set(name,{value:0,getvalueof(){return this.value;},setboxattr(key,value){this[key]=value;},getboxattr(key){return this[key];},message(type,...values){
             seen.push([name,type,...values]);
             if(type==='set')this.value=values[0];
             if(type==='float'||type==='int'){
@@ -16,7 +16,7 @@ const patcher={bringtofront(){},getnamed(name){
     return objects.get(name);
 }};
 class LiveAPI{
-    constructor(onUpdate){if(onUpdate)callback=onUpdate;}
+    constructor(onUpdate,path){if(onUpdate&&path==='live_set')callback=onUpdate;if(onUpdate)observers[path]=onUpdate;}
     get(field){
         return [transportValue];
     }
@@ -157,10 +157,23 @@ assert.deepEqual(Array.from(vm.runInContext('canMatch',context)),[true,true,true
     assert.deepEqual(seen.filter(r=>r[1]==='setwidth').at(-1),['init','setwidth',656]);
     assert.ok(!seen.some(r=>r[0]===0));
 
+    // Live's selected parameter gets dark corners on the pale panel, but not in the compact view.
+    const selection=()=>seen.filter(r=>r[0]==='face'&&r[1]==='selected').at(-1);
+    patcher.getnamed('curve').setboxattr('presentation_rect',[331,29,54,132]);
+    run('editorParameter=i=>({id:String(20+i)})');
+    observers['live_set view'](['selected_parameter','id',22]);
+    assert.deepEqual(selection(),['face','selected',195,29,54,132]);
+    run('oxfordLayout(1)');assert.deepEqual(selection(),['face','selected']);
+    run('oxfordLayout(0)');assert.deepEqual(selection(),['face','selected',195,29,54,132]);
+    observers['live_set view'](['selected_parameter','id',99]);
+    assert.deepEqual(selection(),['face','selected']);
+
     const messages=[],triangles=[],g={size:[224,169],init(){},redraw(){},
         set_source_rgba(){},move_to(x,y){triangles.push([x,y])},line_to(){},close_path(){},fill(){},rectangle(){}};
     const face=vm.createContext({mgraphics:g,outlet:(...msg)=>messages.push(msg)});
     vm.runInContext(fs.readFileSync(__dirname+'/../devices/oxford-inflator/oxford-panel-v1.js','utf8'),face);
+    face.selected(195,29,54,132);assert.deepEqual(Array.from(face.selection),[195,29,54,132]);
+    face.selected();assert.equal(face.selection,null);
     face.status('ready');face.layoutmode(1);
     face.positionMark(g,28,0);face.positionMark(g,28,1);
     assert.equal(triangles[0][1]-triangles[1][1],40);
