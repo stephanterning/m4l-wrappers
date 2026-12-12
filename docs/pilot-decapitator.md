@@ -160,6 +160,14 @@ I morse, i en annan Live-session, rapporterade `vst~` 110 vid 96 kHz och följde
 
 **Godkänd 11 december på `283ab90`.** I [QA:s sista körning](../tests/portable/decapitator-transfer-final-283ab90.md) gick alla prov igenom utom test 5 med AutoGain på. Där återvände wrappern till rätt nivå efter 18 av 20 drag, och Decapitator direkt i Live efter 0 av 20. Wrapperns största fel var 12,1 dB och Decapitators 11,4 dB. Ägaren godkände test 5 och därmed överföringen, eftersom wrappern i praktiken klarar det bättre än Decapitator direkt.
 
+**Beslut om Macros, 12 december:** en ändring i pluginfönstret av en parameter som en Macro styr stannar i pluginen och hörs, medan Live behåller Macrons värde. Ett set som öppnas igen återställer Macrons värde. Så gör Live med en VST3 som laddats direkt. Wrapparna skickar inte längre Macrons värde tillbaka till pluginen (`51d8104`), och Decapitator väntar inte längre på Drive-rapporten innan trimmet skrivs.
+
+### Att undersöka framöver: 0,1 dB mot Decapitator direkt
+
+I en Live som startats direkt i 96 kHz låter wrappern ungefär 0,12 dB annorlunda än Decapitator direkt. Ägaren har beslutat att inte utreda det nu. Två förklaringar finns:
+- **Olika inställning av pluginen.** Decapitator i `vst~` rapporterar då 62 sampel latens, vilket Decapitator har vid 44,1–48 kHz, mot 110 direkt i Live. Pluginen arbetar alltså troligen i ett annat internt läge.
+- **Inbyggd variation i Decapitator**, till exempel en långsam modulering som efterliknar analog hårdvara. Två tidigare mätningar talar emot det. Den egna värden i b5 låg inom 0,0001 dB från Decapitator direkt i Live. I ett SDK-prov med två Decapitator-processorer skilde de sig mest −150 dBFS efter insvängningen, se [verification.md](../tests/portable/verification.md).
+
 ### Steg 8 · QA
 
 Samma prov som för Spectre, plus AutoGain och återställning: [Decapitator-överlämningen](../tests/portable/decapitator-transfer-qa-handover.md).
