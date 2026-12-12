@@ -61,7 +61,7 @@ function instance(trimSource, auto, drive, trim, bank='none', audioRunning=true)
     return {ctx,values,emitted,messages,scheduled,hidden,writes,plugin,sent,audio};
 }
 const banks = ({emitted,messages}) => emitted.filter(e=>e[1]==='snapshot').length +
-    messages.filter(m=>m[0]==='bankTurn'&&m[1]!=='liveTurnEnded').length;
+    messages.filter(m=>m[0]==='bankTurn'&&!['liveTurnEnded','controlsChanged'].includes(m[1])).length;
 
 {
     const {ctx,values,emitted,hidden,plugin}=instance(0,1,2.3,-5);

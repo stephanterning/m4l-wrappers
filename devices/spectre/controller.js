@@ -46,6 +46,7 @@ function control(index, value) {
     const normalized = toPlugin(index, value);
     // The panel drags relative to the value it shows, so an older returned value must not reach it.
     if (phase === "ready" && takeLiveReturn(index, normalized)) return;
+    controlChanged(index);
     panel().message("param", index, normalized);
     if (phase === "ready") {
         noteParameter(index,normalized);

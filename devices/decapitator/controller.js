@@ -88,6 +88,7 @@ function control(index, value) {
     const normalized = normalize(p, value);
     // The panel drags relative to the value it shows, so an older returned value must not reach it.
     if (phase === "ready" && takeLiveReturn(index, normalized)) return;
+    controlChanged(index);
     if (phase === "ready" && !restoringTrim && index === trimSlot && values[autoSlot] >= 0.5) {
         liveTrim = normalized;
         endLiveTurn();

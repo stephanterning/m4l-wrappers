@@ -101,7 +101,7 @@ run('gainmatch(0);gainmatch(2)');assert.equal(outputDial.value,4);
 console.log('Pre compensation, independent Post automation, Gain Match and trim limits passed');
 
 // A panel edit changes only its Live parameter and the processor.
-const snapshotCount=()=>seen.filter(m=>m[1]==="snapshot" || m[0]==="bankTurn").length;
+const snapshotCount=()=>seen.filter(m=>m[1]==="snapshot" || m[0]==="bankTurn"&&m[1]!=="controlsChanged").length;
 const previousSnapshots=snapshotCount();
 run('phase="ready"; control(1,26);');
 assert.deepEqual(seen.at(-1),[0,'param',1,.26]);

@@ -52,6 +52,29 @@ function writeLiveValue(api,i,v) {
     api.set("value",toLive(i,v));
     return true;
 }
+// With Live's audio engine off, a live.* control still reaches the plug-in but no longer
+// updates Live's parameter, so neither Undo nor the Set keeps the change. Until dspstate~
+// reports that audio runs, a changed control is written to Live at the end of the UI turn,
+// because the scheduler stops with the engine.
+let audioEngineOn = false;
+function audioEngine(on) { audioEngineOn = Number(on) === 1; }
+const changedControls = new Set();
+function controlChanged(i) {
+    if (audioEngineOn || phase !== "ready") return;
+    if (!changedControls.size) patch.getnamed("bankTurn").message("controlsChanged");
+    changedControls.add(i);
+}
+function controlsChanged() {
+    const changed = [...changedControls];
+    changedControls.clear();
+    if (phase !== "ready") return;
+    for (const i of changed) {
+        const v = toPlugin(i, Number(patch.getnamed(controlName(i)).getvalueof()));
+        pendingReturns(i).push(v);
+        if (!writeEditorValue(i, v)) liveReturns[i].pop();
+    }
+}
 function resetEditorCapture() {
     editorParameters.clear();
+    changedControls.clear();
 }

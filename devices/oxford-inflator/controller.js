@@ -25,7 +25,9 @@ function control(i,value){
     if(phase==="ready"){
         const normalized=(v-low[i])/(high[i]-low[i]);
         noteParameter(i,normalized);
-        if(!takeLiveReturn(i,normalized)&&pluginTakes(i,normalized))outlet(0,"param",i,normalized);
+        if(takeLiveReturn(i,normalized))return;
+        controlChanged(i);
+        if(pluginTakes(i,normalized))outlet(0,"param",i,normalized);
     }
 }
 function synced(){

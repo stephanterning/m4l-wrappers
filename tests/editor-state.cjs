@@ -60,6 +60,8 @@ for (const [device, edits] of [
         if(i===3)assert.ok(!writes.includes(i)&&!sent.includes(i), names[i]+' must stay with its macro');
         else assert.ok(Math.abs(live.get(i)-expected)<1e-5, names[i]+' failed to reach Live');
     }
+    const fromLive=(i,v)=>{live.set(i,v);dials.set(ctx.controlName(i),v);ctx.control(i,v);};
+    const endTurns=()=>{while(turns.length)ctx[turns.shift()]();};
     {
         const toLive=(i,v)=>ctx.toLive(i,v);
         // Live returns the written value through the control. The plug-in already holds it.
@@ -68,7 +70,7 @@ for (const [device, edits] of [
         assert.deepEqual(sent,[],'Live echoed an editor edit back to the plug-in');
         // The plug-in reports each value the wrapper sends. That report is not an editor edit.
         const writesBefore=writes.length;
-        ctx.control(0,toLive(0,.6));
+        fromLive(0,toLive(0,.6));
         ctx.edited(0,pluginValues.get(0));
         assert.equal(writes.length,writesBefore,'a plug-in echo was written to Live');
         // During a drag Live returns both writes after the plug-in reported its second value.
@@ -78,10 +80,12 @@ for (const [device, edits] of [
         assert.deepEqual(sent,[],'a delayed Live return moved the plug-in back during a drag');
         assert.ok(Math.abs(live.get(1)-toLive(1,.3))<1e-9);
         // A later automation or Undo value still reaches the plug-in.
-        ctx.control(1,toLive(1,.7));
+        fromLive(1,toLive(1,.7));
         assert.deepEqual(sent,[1]);
     }
     // Live's parameters carry the whole state of the device. A bank write would add an Undo step.
+    // A value that came from Live is not written back to it.
+    endTurns();
     assert.equal(snapshots.length,0);
     assert.equal(writes.length,edits.length-1+2);
     if(device==='spectre'){
@@ -102,11 +106,36 @@ for (const [device, edits] of [
         assert.equal(pluginValues.get(4),.3);
         assert.equal(live.get(4),3);
         // Undo returns the start value, which reaches both.
-        ctx.control(13,0);
+        const undoWrites=writes.length;
+        fromLive(13,0);
         assert.equal(pluginValues.get(13),0);
         assert.deepEqual(face.at(-1),['param',13,0]);
-        assert.deepEqual(turns,[]);
+        endTurns();
+        assert.equal(writes.length,undoWrites,'an Undo value was written back to Live');
         assert.equal(snapshots.length,0,'a panel edit saved the bank');
+    }
+    {
+        // With the audio engine off, Live does not take a value from its live.* control. The
+        // wrapper writes it at the end of the UI turn, except where a Macro holds the parameter.
+        const [a,b]=[0,1].map(i=>ctx.toLive(i,.15));
+        const macro=ctx.toLive(3,.9), heldByMacro=live.get(3);
+        sent.length=0;
+        for(const [i,v] of [[0,a],[1,b],[3,macro]]){dials.set(ctx.controlName(i),v);ctx.control(i,v);}
+        assert.deepEqual(sent,[0,1,3],'a control change must still reach the plug-in');
+        assert.equal(turns.filter(t=>t==='controlsChanged').length,1);
+        const before=writes.length;
+        endTurns();
+        assert.deepEqual(writes.slice(before),[0,1]);
+        assert.ok(Math.abs(live.get(0)-a)<1e-9&&Math.abs(live.get(1)-b)<1e-9);
+        assert.equal(live.get(3),heldByMacro);
+        // Live returns the written values through the controls. That return is no new change.
+        ctx.control(0,a);ctx.control(1,b);
+        assert.deepEqual(turns,[]);
+        // While audio runs, Live takes the value from the control itself.
+        ctx.audioEngine(1);
+        dials.set(ctx.controlName(0),ctx.toLive(0,.85));ctx.control(0,ctx.toLive(0,.85));
+        assert.deepEqual(turns,[]);
+        ctx.audioEngine(0);
     }
     const patch=JSON.parse(fs.readFileSync(path.join(dir,'device.maxpat'))).patcher;
     for(const [id,target] of [['hostTurn','maxHostControl'],['bankTurn','ox-ctrl']]){

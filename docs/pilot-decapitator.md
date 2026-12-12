@@ -162,6 +162,8 @@ I morse, i en annan Live-session, rapporterade `vst~` 110 vid 96 kHz och följde
 
 **Beslut om Macros, 12 december:** en ändring i pluginfönstret av en parameter som en Macro styr stannar i pluginen och hörs, medan Live behåller Macrons värde. Ett set som öppnas igen återställer Macrons värde. Så gör Live med en VST3 som laddats direkt. Wrapparna skickar inte längre Macrons värde tillbaka till pluginen (`51d8104`), och Decapitator väntar inte längre på Drive-rapporten innan trimmet skrivs.
 
+**Ljudmotorn av, 12 december:** ägaren vill att ändringar i panelen sparas med ljudmotorn av, som de redan gör i Spectres graf. Det ersätter beslutet om test 7. Ett prov i Live visade orsaken. Med ljudmotorn av når ett drag i ett `live.*`-reglage pluginen men inte Lives parameter. Det blir ingen Undo-post och setet sparar det gamla värdet. Spectres graf skriver i stället via LiveAPI, och den ändringen sparas. Så länge `dspstate~` inte har rapporterat att ljudet går skriver alla tre wrappers därför ett ändrat reglage till Live i slutet av UI-turen. Parametrar som en Macro styr hoppas över.
+
 ### Att undersöka framöver: 0,1 dB mot Decapitator direkt
 
 I en Live som startats direkt i 96 kHz låter wrappern ungefär 0,12 dB annorlunda än Decapitator direkt. Ägaren har beslutat att inte utreda det nu. Två förklaringar finns:
