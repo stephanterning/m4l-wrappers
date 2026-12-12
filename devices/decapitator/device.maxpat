@@ -753,6 +753,159 @@
       },
       {
         "box": {
+          "fontsize": 9.0,
+          "id": "ox-match0",
+          "jspainterfile": "oxford-transparent.js",
+          "maxclass": "live.text",
+          "mode": 1,
+          "numinlets": 1,
+          "numoutlets": 2,
+          "outlettype": [
+            "",
+            ""
+          ],
+          "parameter_enable": 1,
+          "patching_rect": [
+            701.0,
+            475.0,
+            65.0,
+            20.0
+          ],
+          "presentation": 1,
+          "presentation_rect": [
+            784.0,
+            43.0,
+            54.0,
+            20.0
+          ],
+          "text": "Gain match",
+          "texton": "Gain match",
+          "varname": "match0",
+          "annotation": "Match output to input short-term LUFS",
+          "annotation_name": "Gain match · Short-term LUFS",
+          "saved_attribute_attributes": {
+            "valueof": {
+              "parameter_enum": [
+                "Off",
+                "On"
+              ],
+              "parameter_initial": [
+                0
+              ],
+              "parameter_initial_enable": 1,
+              "parameter_longname": "Gain Match LUFS",
+              "parameter_mmax": 1,
+              "parameter_modmode": 0,
+              "parameter_shortname": "Match LUFS",
+              "parameter_type": 2
+            }
+          }
+        }
+      },
+      {
+        "box": {
+          "fontsize": 9.0,
+          "id": "ox-match1",
+          "jspainterfile": "oxford-transparent.js",
+          "maxclass": "live.text",
+          "mode": 1,
+          "numinlets": 1,
+          "numoutlets": 2,
+          "outlettype": [
+            "",
+            ""
+          ],
+          "parameter_enable": 1,
+          "patching_rect": [
+            701.0,
+            505.0,
+            65.0,
+            20.0
+          ],
+          "presentation": 1,
+          "presentation_rect": [
+            784.0,
+            85.0,
+            54.0,
+            20.0
+          ],
+          "text": "Gain match",
+          "texton": "Gain match",
+          "varname": "match1",
+          "annotation": "Match output to input RMS",
+          "annotation_name": "Gain match · RMS",
+          "saved_attribute_attributes": {
+            "valueof": {
+              "parameter_enum": [
+                "Off",
+                "On"
+              ],
+              "parameter_initial": [
+                0
+              ],
+              "parameter_initial_enable": 1,
+              "parameter_longname": "Gain Match RMS",
+              "parameter_mmax": 1,
+              "parameter_modmode": 0,
+              "parameter_shortname": "Match RMS",
+              "parameter_type": 2
+            }
+          }
+        }
+      },
+      {
+        "box": {
+          "fontsize": 9.0,
+          "id": "ox-match2",
+          "jspainterfile": "oxford-transparent.js",
+          "maxclass": "live.text",
+          "mode": 1,
+          "numinlets": 1,
+          "numoutlets": 2,
+          "outlettype": [
+            "",
+            ""
+          ],
+          "parameter_enable": 1,
+          "patching_rect": [
+            701.0,
+            535.0,
+            65.0,
+            20.0
+          ],
+          "presentation": 1,
+          "presentation_rect": [
+            784.0,
+            127.0,
+            54.0,
+            20.0
+          ],
+          "text": "Gain match",
+          "texton": "Gain match",
+          "varname": "match2",
+          "annotation": "Match output to input sample peak",
+          "annotation_name": "Gain match · Sample peak",
+          "saved_attribute_attributes": {
+            "valueof": {
+              "parameter_enum": [
+                "Off",
+                "On"
+              ],
+              "parameter_initial": [
+                0
+              ],
+              "parameter_initial_enable": 1,
+              "parameter_longname": "Gain Match Peak",
+              "parameter_mmax": 1,
+              "parameter_modmode": 0,
+              "parameter_shortname": "Match Peak",
+              "parameter_type": 2
+            }
+          }
+        }
+      },
+      {
+        "box": {
           "id": "compensateOutputLabel",
           "varname": "compensateOutputLabel",
           "maxclass": "comment",
@@ -958,57 +1111,6 @@
       },
       {
         "box": {
-          "fontsize": 9.0,
-          "id": "ox-match0",
-          "jspainterfile": "oxford-transparent.js",
-          "maxclass": "live.text",
-          "mode": 1,
-          "numinlets": 1,
-          "numoutlets": 2,
-          "outlettype": [
-            "",
-            ""
-          ],
-          "parameter_enable": 1,
-          "patching_rect": [
-            701.0,
-            475.0,
-            65.0,
-            20.0
-          ],
-          "presentation": 1,
-          "presentation_rect": [
-            784.0,
-            43.0,
-            54.0,
-            20.0
-          ],
-          "text": "Gain match",
-          "texton": "Gain match",
-          "varname": "match0",
-          "annotation": "Match output to input short-term LUFS",
-          "annotation_name": "Gain match · Short-term LUFS",
-          "saved_attribute_attributes": {
-            "valueof": {
-              "parameter_enum": [
-                "Off",
-                "On"
-              ],
-              "parameter_initial": [
-                0
-              ],
-              "parameter_initial_enable": 1,
-              "parameter_longname": "Gain Match LUFS",
-              "parameter_mmax": 1,
-              "parameter_modmode": 0,
-              "parameter_shortname": "Match LUFS",
-              "parameter_type": 2
-            }
-          }
-        }
-      },
-      {
-        "box": {
           "id": "ox-match0ctl",
           "maxclass": "message",
           "numinlets": 2,
@@ -1028,57 +1130,6 @@
       },
       {
         "box": {
-          "fontsize": 9.0,
-          "id": "ox-match1",
-          "jspainterfile": "oxford-transparent.js",
-          "maxclass": "live.text",
-          "mode": 1,
-          "numinlets": 1,
-          "numoutlets": 2,
-          "outlettype": [
-            "",
-            ""
-          ],
-          "parameter_enable": 1,
-          "patching_rect": [
-            701.0,
-            505.0,
-            65.0,
-            20.0
-          ],
-          "presentation": 1,
-          "presentation_rect": [
-            784.0,
-            85.0,
-            54.0,
-            20.0
-          ],
-          "text": "Gain match",
-          "texton": "Gain match",
-          "varname": "match1",
-          "annotation": "Match output to input RMS",
-          "annotation_name": "Gain match · RMS",
-          "saved_attribute_attributes": {
-            "valueof": {
-              "parameter_enum": [
-                "Off",
-                "On"
-              ],
-              "parameter_initial": [
-                0
-              ],
-              "parameter_initial_enable": 1,
-              "parameter_longname": "Gain Match RMS",
-              "parameter_mmax": 1,
-              "parameter_modmode": 0,
-              "parameter_shortname": "Match RMS",
-              "parameter_type": 2
-            }
-          }
-        }
-      },
-      {
-        "box": {
           "id": "ox-match1ctl",
           "maxclass": "message",
           "numinlets": 2,
@@ -1094,57 +1145,6 @@
           ],
           "text": "gainmatch 1",
           "varname": "match1ctl"
-        }
-      },
-      {
-        "box": {
-          "fontsize": 9.0,
-          "id": "ox-match2",
-          "jspainterfile": "oxford-transparent.js",
-          "maxclass": "live.text",
-          "mode": 1,
-          "numinlets": 1,
-          "numoutlets": 2,
-          "outlettype": [
-            "",
-            ""
-          ],
-          "parameter_enable": 1,
-          "patching_rect": [
-            701.0,
-            535.0,
-            65.0,
-            20.0
-          ],
-          "presentation": 1,
-          "presentation_rect": [
-            784.0,
-            127.0,
-            54.0,
-            20.0
-          ],
-          "text": "Gain match",
-          "texton": "Gain match",
-          "varname": "match2",
-          "annotation": "Match output to input sample peak",
-          "annotation_name": "Gain match · Sample peak",
-          "saved_attribute_attributes": {
-            "valueof": {
-              "parameter_enum": [
-                "Off",
-                "On"
-              ],
-              "parameter_initial": [
-                0
-              ],
-              "parameter_initial_enable": 1,
-              "parameter_longname": "Gain Match Peak",
-              "parameter_mmax": 1,
-              "parameter_modmode": 0,
-              "parameter_shortname": "Match Peak",
-              "parameter_type": 2
-            }
-          }
         }
       },
       {

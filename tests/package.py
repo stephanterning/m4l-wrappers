@@ -265,6 +265,10 @@ def verify(candidate, expected):
     # The clickable Gain Match buttons must cover the buttons that meter-ui.js draws.
     for row in range(3):
         assert boxes[names[f"match{row}"]]["presentation_rect"] == [meter_x + meter_width - 59, 43 + 42 * row, 54, 20]
+    # Live's map modes ignore the background layer, so a parameter listed after the meter cannot be selected there.
+    order = [r["box"]["id"] for r in after["boxes"]]
+    meter_index = order.index(names["outputMeter"])
+    assert all(order.index(names[n]) < meter_index for n in ("deltaListen", "match0", "match1", "match2"))
     overlay = boxes[names["warningOverlay"]]
     assert overlay["patching_rect"][2:] == overlay["presentation_rect"][2:]
     # The Visible parameter mode needs Live 12.4. The v8 objects need Max 9.
