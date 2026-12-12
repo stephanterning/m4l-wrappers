@@ -50,6 +50,8 @@ Spärra knappen omedelbart när en faktisk ändring kan påverka ljudet, även f
 
 **Godkänt när** ett klick direkt efter att pluginens utgång sänkts 6 dB lämnar Post Gain orört. När signalen redan är nivåmatchad ska den inte få ytterligare 6 dB dämpning. Upprepa för LUFS, RMS och peak, från både panelen och pluginfönstret. Kontrollera även att varje mått ger rätt korrigering när en verklig nivåskillnad finns kvar. [Gemensam mätarstyrning](../shared/meter-controls.js)
 
+**Mappningsbara knappar, 12 december.** Ägaren vill kunna styra Gain Match från en MIDI-kontroller. De tre knapparna är därför Live-parametrar, "Gain Match LUFS", "Gain Match RMS" och "Gain Match Peak". De går att mappa till MIDI och Macro och syns i automationsväljaren. Parameterläget är Visible utan Undo, samma läge som Decapitators `trimOrigin`, så ett tryck blir inget eget Undo-steg. Undo-steget är ändringen av Post Gain, "Change "Post Gain"". Ett tryck medan Gain Match är spärrad gör ingenting, oavsett om det kommer från musen, MIDI eller en Macro.
+
 ## 4. Separera Post Gain och kompensation för Pre Gain
 
 I v2 sitter **Compensate output** under Pre Gain. När kryssrutan är på visar **Output compensation** under Post Gain det omvända värdet av Pre Gain i dB. När rutan är av visar den 0 dB. Post Gain är ett separat manuellt och automatiserbart reglage. Utgångssteget summerar Post Gain och kompensationen. Gain Match justerar användarens Post Gain med den uppmätta nivåskillnaden. Decapitators egen AutoGain fungerar oberoende av wrapperns kompensation.
