@@ -1561,13 +1561,11 @@
                 0
               ],
               "parameter_initial_enable": 1,
-              "parameter_invisible": 3,
               "parameter_longname": "Gain Match LUFS",
               "parameter_mmax": 1,
               "parameter_modmode": 0,
               "parameter_shortname": "Match LUFS",
-              "parameter_type": 2,
-              "parameter_visible_undoable": 0
+              "parameter_type": 2
             }
           }
         }
@@ -1633,13 +1631,11 @@
                 0
               ],
               "parameter_initial_enable": 1,
-              "parameter_invisible": 3,
               "parameter_longname": "Gain Match RMS",
               "parameter_mmax": 1,
               "parameter_modmode": 0,
               "parameter_shortname": "Match RMS",
-              "parameter_type": 2,
-              "parameter_visible_undoable": 0
+              "parameter_type": 2
             }
           }
         }
@@ -1705,13 +1701,11 @@
                 0
               ],
               "parameter_initial_enable": 1,
-              "parameter_invisible": 3,
               "parameter_longname": "Gain Match Peak",
               "parameter_mmax": 1,
               "parameter_modmode": 0,
               "parameter_shortname": "Match Peak",
-              "parameter_type": 2,
-              "parameter_visible_undoable": 0
+              "parameter_type": 2
             }
           }
         }

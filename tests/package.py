@@ -168,8 +168,8 @@ def verify(candidate, expected):
             attr = box["saved_attribute_attributes"]["valueof"]
             assert box["maxclass"] == "live.text" and box["mode"] == 0 and box["parameter_enable"] == 1
             assert attr["parameter_longname"] == "Gain Match " + ("LUFS", "RMS", "Peak")[int(name[-1])]
-            # Mappable to MIDI and Macros, but only the resulting Post Gain change is an Undo step.
-            assert attr["parameter_invisible"] == 3 and attr["parameter_visible_undoable"] == 0
+            # Live maps only automatable parameters, so the Visible modes would hide them from MIDI and Macros.
+            assert attr.get("parameter_invisible", 0) == 0
             assert box.get("parameter_mappable", 1)
             prior["boxes"].remove(row)
             del prior["parameters"][box["id"]]
