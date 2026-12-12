@@ -166,7 +166,8 @@ def verify(candidate, expected):
             del prior["parameters"][box["id"]]
         if name in ("match0", "match1", "match2"):
             attr = box["saved_attribute_attributes"]["valueof"]
-            assert box["maxclass"] == "live.text" and box["mode"] == 0 and box["parameter_enable"] == 1
+            # Toggle mode, like the panel's other mappable buttons. Every change triggers a match.
+            assert box["maxclass"] == "live.text" and box["mode"] == 1 and box["parameter_enable"] == 1
             assert attr["parameter_longname"] == "Gain Match " + ("LUFS", "RMS", "Peak")[int(name[-1])]
             # Live maps only automatable parameters, so the Visible modes would hide them from MIDI and Macros.
             assert attr.get("parameter_invisible", 0) == 0

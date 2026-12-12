@@ -962,7 +962,7 @@
           "id": "ox-match0",
           "jspainterfile": "oxford-transparent.js",
           "maxclass": "live.text",
-          "mode": 0,
+          "mode": 1,
           "numinlets": 1,
           "numoutlets": 2,
           "outlettype": [
@@ -1032,7 +1032,7 @@
           "id": "ox-match1",
           "jspainterfile": "oxford-transparent.js",
           "maxclass": "live.text",
-          "mode": 0,
+          "mode": 1,
           "numinlets": 1,
           "numoutlets": 2,
           "outlettype": [
@@ -1102,7 +1102,7 @@
           "id": "ox-match2",
           "jspainterfile": "oxford-transparent.js",
           "maxclass": "live.text",
-          "mode": 0,
+          "mode": 1,
           "numinlets": 1,
           "numoutlets": 2,
           "outlettype": [
