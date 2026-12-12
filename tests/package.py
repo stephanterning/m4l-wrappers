@@ -179,13 +179,10 @@ def verify(candidate, expected):
             assert box["maxclass"] == "live.text" and box["mode"] == 1
             assert box["text"] == box["texton"] == "Δ"
             assert attr["parameter_initial"] == [0]
-            if product in ("Decapitator", "Spectre"):
-                assert attr.get("parameter_invisible", 0) == 0 and box["parameter_enable"] == 1
-                assert attr["parameter_order"] == prior["parameters"][box["id"]][2] == 1
-                assert attr["parameter_enum"] == ["Off", "On"]
-                assert [box["automation"], box["automationon"]] == attr["parameter_enum"]
-            else:
-                assert attr["parameter_invisible"] == 2
+            assert attr.get("parameter_invisible", 0) == 0 and box["parameter_enable"] == 1
+            assert attr["parameter_order"] == prior["parameters"][box["id"]][2] == 1
+            assert attr["parameter_enum"] == ["Off", "On"]
+            assert [box["automation"], box["automationon"]] == attr["parameter_enum"]
             prior["boxes"].remove(row)
             del prior["parameters"][box["id"]]
         if name == "maxPlugin":

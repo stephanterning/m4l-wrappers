@@ -112,7 +112,12 @@ assert.equal(snapshotCount(),previousSnapshots);
 patcher.getnamed('bankState').value='none';
 run('phase="loading"; ready();');
 assert.equal(snapshotCount(),previousSnapshots,'a new instance saved its bank');
-run('phase="missing";');
+// Delta Listen is a Live parameter. Loading suspends audition but keeps Live's value.
+patcher.getnamed('deltaListen').value=1;
+run('audition(1); load(); phase="loading"; ready();');
+assert.equal(patcher.getnamed('deltaListen').value,1);
+assert.deepEqual(seen.filter(r=>r[0]===0&&r[1]==='audition').slice(-3).map(r=>r[2]),[1,0,1]);
+run('audition(0); phase="missing";');
 
 run('phase="ready"; driveLinkChanged(0);');
 // Replay a queued high-level report after an audible plug-in change.

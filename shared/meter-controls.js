@@ -15,10 +15,6 @@ function audition(value){
     outlet(0,"audition",Number(active));
     gainChanged();
 }
-function resetAudition(){
-    patch.getnamed("deltaListen").message("set",0);
-    audition(0);
-}
 function showCompensationState(){
     const opacity=driveLinked ? 1 : 0.55;
     for(const name of ["compensationReadout","compensationLabel"]){

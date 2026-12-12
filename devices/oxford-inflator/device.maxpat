@@ -93,15 +93,18 @@
                 0
               ],
               "parameter_initial_enable": 1,
-              "parameter_invisible": 2,
               "parameter_longname": "Delta Listen",
               "parameter_mmax": 1,
               "parameter_shortname": "Delta Listen",
-              "parameter_type": 2
+              "parameter_type": 2,
+              "parameter_order": 1,
+              "parameter_modmode": 0
             }
           },
-          "annotation": "Auditions the difference between Spectre’s input and output. Post Gain controls audition level.",
-          "annotation_name": "Delta Listen"
+          "annotation": "Auditions the difference between Inflator’s input and output. Post Gain controls audition level.",
+          "annotation_name": "Delta Listen",
+          "automation": "Off",
+          "automationon": "On"
         }
       },
       {
@@ -2860,7 +2863,7 @@
       "deltaListen": [
         "Delta Listen",
         "Delta Listen",
-        0
+        1
       ],
       "obj-10": [
         "Effect",
