@@ -44,8 +44,7 @@ A Max for Live license supports playback of devices with embedded Gen. Editing a
 
 ## Known limitations in 2.0-b6
 
-- **Rack Macros.** If a Rack Macro controls a parameter and you move that parameter in the plug-in window, the wrapper returns it to the Macro value. The movement can be briefly audible.
-- **Decapitator AutoGain with a Macro on Drive.** With AutoGain on, a Drive drag in the Soundtoys window can occasionally leave the level wrong until the next change. Decapitator loaded directly in Live does this on almost every drag.
+- **Rack Macros.** If a Rack Macro controls a parameter and you move that parameter in the plug-in window, the plug-in keeps your change and you hear it. Live keeps the Macro value, and reopening the Set restores it. Live does the same with a plug-in loaded directly.
 - **Decapitator AutoGain and Output Trim.** With AutoGain on, Soundtoys changes the trim without telling Live when Drive or Punish changes from Live. Live's Output Trim can then show an older value. Undoing a later Output Trim change restores that older value, which can be louder. Decapitator loaded directly in Live behaves the same way.
 - **Audio engine off.** Changes made on the wrapper panel while Live's audio engine is off are not saved, as with plug-ins loaded directly in Live.
 - **Decapitator at 88.2 kHz and above.** Decapitator in the wrapper can run with the latency it uses at 44.1 and 48 kHz. Timing stays correct, and the sound can differ by about 0.1 dB from Decapitator loaded directly in Live.

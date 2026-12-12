@@ -25,28 +25,13 @@ function editReachesLive(i,v) {
     if (!writeEditorValue(i,v)) liveReturns[i].pop();
     return true;
 }
-// A plug-in can apply its own edit after a host write sent while it reports that edit,
-// so a Macro-controlled edit returns to Live's value on the next UI turn.
-const rejectedEdits = new Set();
 // Writing Live's parameter updates its live.* control and records an ordinary Undo step.
+// As with a directly hosted VST3, an edit to a parameter that a Rack Macro controls stays
+// in the plug-in and does not reach Live. The Set then restores Live's value.
 function writeEditorValue(i,v) {
     const api=editorParameter(i);
-    if (!api) return false;
-    if (Number(api.get("is_enabled"))===0) {
-        if (!rejectedEdits.size) patch.getnamed("bankTurn").message("returnRejectedEdits");
-        rejectedEdits.add(i);
-        return false;
-    }
+    if (!api || Number(api.get("is_enabled"))===0) return false;
     return writeLiveValue(api,i,v);
-}
-function returnRejectedEdits() {
-    const slots=Array.from(rejectedEdits);
-    rejectedEdits.clear();
-    if (phase!=="ready") return;
-    for (const i of slots) {
-        const api=editorParameter(i);
-        if (api) rejectEdit(i,Number(api.get("value")));
-    }
 }
 const editorParameters = new Map();
 function editorParameter(i) {
@@ -64,17 +49,9 @@ function editorParameter(i) {
 function writeLiveValue(api,i,v) {
     const liveValue=Number(api.get("value"));
     if (Math.abs(toPlugin(i,liveValue)-v)<=1e-6) return false;
-    if (Number(api.get("is_enabled"))===0) { rejectEdit(i,liveValue); return false; }
     api.set("value",toLive(i,v));
     return true;
 }
-// Live keeps a parameter that a Rack Macro controls. Return the plug-in to Live's
-// value so the sound matches what the Set restores.
-function rejectEdit(i,liveValue) {
-    patch.getnamed(controlName(i)).message("set",liveValue);
-    control(i,liveValue);
-}
 function resetEditorCapture() {
-    rejectedEdits.clear();
     editorParameters.clear();
 }

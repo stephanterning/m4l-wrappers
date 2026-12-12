@@ -52,15 +52,12 @@ for (const [device, edits] of [
     vm.runInContext([path.join(dir,'controller.js'),...['editor-state','missing-plugin','meter-controls'].map(f=>path.join(root,'shared',f+'.js'))].map(f=>fs.readFileSync(f,'utf8')).join('\n'),ctx);
     vm.runInContext('phase="ready"',ctx);
     for(const [i,v] of edits)ctx.edited(i,v);
-    // A vendor edit is written to Live at once. The Macro correction waits for the next UI
-    // turn, because the plug-in can override a write sent while it reports. With AutoGain on,
-    // a Decapitator trim report without a Drive report also waits for the end of the turn.
-    assert.deepEqual(turns,device==='decapitator'?['returnRejectedEdits','liveTurnEnded']:['returnRejectedEdits']);
-    assert.ok(!sent.includes(3),'the Macro value was sent inside the plug-in report');
-    while(turns.length)ctx[turns.shift()]();
+    // A vendor edit is written to Live at once, with no work left for a later UI turn.
+    assert.deepEqual(turns,[]);
     for(const [i,,expected] of edits){
-        // Like a direct VST3, an editor edit takes over automation.
-        if(i===3)assert.ok(!writes.includes(i), names[i]+' must stay with its macro');
+        // Like a direct VST3, an editor edit takes over automation, and an edit to a
+        // Macro-controlled parameter stays in the plug-in while Live keeps the Macro value.
+        if(i===3)assert.ok(!writes.includes(i)&&!sent.includes(i), names[i]+' must stay with its macro');
         else assert.ok(Math.abs(live.get(i)-expected)<1e-5, names[i]+' failed to reach Live');
     }
     {
@@ -84,10 +81,6 @@ for (const [device, edits] of [
         ctx.control(1,toLive(1,.7));
         assert.deepEqual(sent,[1]);
     }
-    // The vendor already applied the Macro-controlled edit. Live's value must win in the plug-in too.
-    const macroValue=live.get(3)??-1;
-    assert.ok(Math.abs(pluginValues.get(3)-ctx.toPlugin(3,macroValue))<1e-9, names[3]+' kept the rejected vendor value');
-    assert.equal(dials.get(ctx.controlName(3)),macroValue);
     // Live's parameters carry the whole state of the device. A bank write would add an Undo step.
     assert.equal(snapshots.length,0);
     assert.equal(writes.length,edits.length-1+2);

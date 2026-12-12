@@ -160,32 +160,26 @@ for(const origin of [0,-1,1.81,3.81]){
     ctx.control(4,6);
     ctx.edited(4,plugin.get(4));
     assert.deepEqual(writes,[10,1]);
-    // A trim report on its own is a manual trim in the window. vst~ can deliver the Drive
-    // report a UI turn later, so the trim reaches Live after three turns without one.
+    // A trim report on its own is a manual trim in the window.
     ctx.edited(10,.5);
-    ctx.liveTurnEnded();ctx.liveTurnEnded();
-    assert.deepEqual(writes,[10,1]);
-    ctx.liveTurnEnded();
     assert.deepEqual(writes,[10,1,10]);
     assert.equal(values.trimOrigin,-1);
 }
 
-// A Rack Macro holds Drive. The trim Soundtoys reports for a window drag belongs to the
-// rejected Drive, so it stays out of Live, even when the Drive report comes a turn later.
-// Drive returns to the Macro value.
+// As with a directly hosted VST3, a window drag on a Drive that a Rack Macro controls stays
+// in the plug-in. Live keeps the Macro value, and the trim Soundtoys reports reaches Live.
+// A later Macro change reaches the plug-in.
 {
-    const {ctx,values,writes,plugin,messages,scheduled}=instance(1.31,1,3.1,-6);
+    const {ctx,values,writes,plugin,sent}=instance(1.31,1,3.1,-6);
     values.macro=1;
-    ctx.edited(10,.5);ctx.liveTurnEnded();ctx.edited(1,.7);
-    ctx.liveTurnEnded();ctx.liveTurnEnded();
-    assert.deepEqual(writes,[]);
-    assert.ok(messages.some(m=>m[0]==='bankTurn'&&m[1]==='returnRejectedEdits'));
-    ctx.returnRejectedEdits();ctx.liveTurnEnded();
-    assert.ok(close(plugin.get(1),.31));
-    assert.ok(close(values.param10,-6));
-    assert.equal(scheduled.size,0);
-    ctx.control(10,-6);ctx.liveTurnEnded();
-    assert.ok(close(plugin.get(10),.75),'a trim from Live after a rejected drag did not reach the plug-in');
+    ctx.edited(10,.5);ctx.edited(1,.7);
+    assert.deepEqual(writes,[10]);
+    assert.ok(close(values.param1,3.1));
+    const before=sent().length;
+    ctx.control(10,-12);
+    assert.equal(sent().length,before,'Live returned the reported trim to the plug-in');
+    values.param1=4;ctx.control(1,4);
+    assert.ok(close(plugin.get(1),.4));
 }
 
 // A panel drag reaches the plug-in at once and Live through one write per value.
