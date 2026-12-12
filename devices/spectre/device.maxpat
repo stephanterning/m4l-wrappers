@@ -1521,18 +1521,7 @@
       },
       {
         "box": {
-          "fontsize": 9.0,
           "id": "ox-match0",
-          "jspainterfile": "spectre-transparent.js",
-          "maxclass": "live.text",
-          "mode": 0,
-          "numinlets": 1,
-          "numoutlets": 2,
-          "outlettype": [
-            "",
-            ""
-          ],
-          "parameter_enable": 0,
           "patching_rect": [
             701.0,
             475.0,
@@ -1546,12 +1535,24 @@
             54,
             20
           ],
-          "text": "Gain match",
-          "texton": "Gain match",
           "varname": "match0",
-          "active": 0,
           "annotation": "Adjusts Post Gain to match the input's short-term loudness (LUFS).",
-          "annotation_name": "Gain match (LUFS)"
+          "annotation_name": "Gain match (LUFS)",
+          "maxclass": "ubutton",
+          "numinlets": 1,
+          "numoutlets": 4,
+          "outlettype": [
+            "bang",
+            "bang",
+            "",
+            "int"
+          ],
+          "hltcolor": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
         }
       },
       {
@@ -1575,18 +1576,7 @@
       },
       {
         "box": {
-          "fontsize": 9.0,
           "id": "ox-match1",
-          "jspainterfile": "spectre-transparent.js",
-          "maxclass": "live.text",
-          "mode": 0,
-          "numinlets": 1,
-          "numoutlets": 2,
-          "outlettype": [
-            "",
-            ""
-          ],
-          "parameter_enable": 0,
           "patching_rect": [
             701.0,
             505.0,
@@ -1600,12 +1590,24 @@
             54,
             20
           ],
-          "text": "Gain match",
-          "texton": "Gain match",
           "varname": "match1",
-          "active": 0,
           "annotation": "Adjusts Post Gain to match the input's RMS level.",
-          "annotation_name": "Gain match (RMS)"
+          "annotation_name": "Gain match (RMS)",
+          "maxclass": "ubutton",
+          "numinlets": 1,
+          "numoutlets": 4,
+          "outlettype": [
+            "bang",
+            "bang",
+            "",
+            "int"
+          ],
+          "hltcolor": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
         }
       },
       {
@@ -1629,18 +1631,7 @@
       },
       {
         "box": {
-          "fontsize": 9.0,
           "id": "ox-match2",
-          "jspainterfile": "spectre-transparent.js",
-          "maxclass": "live.text",
-          "mode": 0,
-          "numinlets": 1,
-          "numoutlets": 2,
-          "outlettype": [
-            "",
-            ""
-          ],
-          "parameter_enable": 0,
           "patching_rect": [
             701.0,
             535.0,
@@ -1654,12 +1645,24 @@
             54,
             20
           ],
-          "text": "Gain match",
-          "texton": "Gain match",
           "varname": "match2",
-          "active": 0,
           "annotation": "Adjusts Post Gain to match the input's sample peak level.",
-          "annotation_name": "Gain match (peak)"
+          "annotation_name": "Gain match (peak)",
+          "maxclass": "ubutton",
+          "numinlets": 1,
+          "numoutlets": 4,
+          "outlettype": [
+            "bang",
+            "bang",
+            "",
+            "int"
+          ],
+          "hltcolor": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
         }
       },
       {

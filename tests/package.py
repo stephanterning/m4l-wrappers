@@ -253,8 +253,10 @@ def verify(candidate, expected):
     meter_x, _, meter_width, _ = boxes[names["outputMeter"]]["presentation_rect"]
     assert boxes["deltaListen"]["presentation_rect"] == [meter_x + meter_width - 28, 9, 23, 15]
     # The clickable Gain Match buttons must cover the buttons that meter-ui.js draws.
+    # Live's map mode marks every live.* object as mappable, so they must not be live.text.
     for row in range(3):
         assert boxes[names[f"match{row}"]]["presentation_rect"] == [meter_x + meter_width - 59, 43 + 42 * row, 54, 20]
+        assert boxes[names[f"match{row}"]]["maxclass"] == "ubutton"
     overlay = boxes[names["warningOverlay"]]
     assert overlay["patching_rect"][2:] == overlay["presentation_rect"][2:]
     # The Visible parameter mode needs Live 12.4. The v8 objects need Max 9.

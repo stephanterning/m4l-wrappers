@@ -958,18 +958,7 @@
       },
       {
         "box": {
-          "fontsize": 9.0,
           "id": "ox-match0",
-          "jspainterfile": "oxford-transparent.js",
-          "maxclass": "live.text",
-          "mode": 0,
-          "numinlets": 1,
-          "numoutlets": 2,
-          "outlettype": [
-            "",
-            ""
-          ],
-          "parameter_enable": 0,
           "patching_rect": [
             701.0,
             475.0,
@@ -983,11 +972,24 @@
             54.0,
             20.0
           ],
-          "text": "Gain match",
-          "texton": "Gain match",
           "varname": "match0",
           "annotation": "Match output to input short-term LUFS",
-          "annotation_name": "Gain match · Short-term LUFS"
+          "annotation_name": "Gain match · Short-term LUFS",
+          "maxclass": "ubutton",
+          "numinlets": 1,
+          "numoutlets": 4,
+          "outlettype": [
+            "bang",
+            "bang",
+            "",
+            "int"
+          ],
+          "hltcolor": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
         }
       },
       {
@@ -1011,18 +1013,7 @@
       },
       {
         "box": {
-          "fontsize": 9.0,
           "id": "ox-match1",
-          "jspainterfile": "oxford-transparent.js",
-          "maxclass": "live.text",
-          "mode": 0,
-          "numinlets": 1,
-          "numoutlets": 2,
-          "outlettype": [
-            "",
-            ""
-          ],
-          "parameter_enable": 0,
           "patching_rect": [
             701.0,
             505.0,
@@ -1036,11 +1027,24 @@
             54.0,
             20.0
           ],
-          "text": "Gain match",
-          "texton": "Gain match",
           "varname": "match1",
           "annotation": "Match output to input RMS",
-          "annotation_name": "Gain match · RMS"
+          "annotation_name": "Gain match · RMS",
+          "maxclass": "ubutton",
+          "numinlets": 1,
+          "numoutlets": 4,
+          "outlettype": [
+            "bang",
+            "bang",
+            "",
+            "int"
+          ],
+          "hltcolor": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
         }
       },
       {
@@ -1064,18 +1068,7 @@
       },
       {
         "box": {
-          "fontsize": 9.0,
           "id": "ox-match2",
-          "jspainterfile": "oxford-transparent.js",
-          "maxclass": "live.text",
-          "mode": 0,
-          "numinlets": 1,
-          "numoutlets": 2,
-          "outlettype": [
-            "",
-            ""
-          ],
-          "parameter_enable": 0,
           "patching_rect": [
             701.0,
             535.0,
@@ -1089,11 +1082,24 @@
             54.0,
             20.0
           ],
-          "text": "Gain match",
-          "texton": "Gain match",
           "varname": "match2",
           "annotation": "Match output to input sample peak",
-          "annotation_name": "Gain match · Sample peak"
+          "annotation_name": "Gain match · Sample peak",
+          "maxclass": "ubutton",
+          "numinlets": 1,
+          "numoutlets": 4,
+          "outlettype": [
+            "bang",
+            "bang",
+            "",
+            "int"
+          ],
+          "hltcolor": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
         }
       },
       {
