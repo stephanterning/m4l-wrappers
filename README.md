@@ -36,7 +36,7 @@ On macOS, install the VST3 in a standard folder such as `/Library/Audio/Plug-Ins
 
 Expand the device and enable **Map** on an Audio Effect Rack or use Live’s MIDI Map Mode. Select a control on the panel. In Decapitator, the five Style buttons share one parameter (A, E, N, T, P). The Steep switch appears as **High Cut Slope** in Live.
 
-In Spectre, select a band before mapping its dials, On switch, Saturation (**Band N Color**) or Channel (**Band N Processing**). Each mapping stays with its original band when you switch pages. Choose **Global** for the Input, Output, Mix, Quality, Mode and De-emphasis controls. Both wrappers expose **Delta Listen** (Δ) as an Off/On parameter. It defaults to Off and Live now recalls its saved or mapped state.
+In Spectre, select a band before mapping its dials, On switch, Saturation (**Band N Color**) or Channel (**Band N Processing**). Each mapping stays with its original band when you switch pages. Choose **Global** for the Input, Output, Mix, Quality, Mode and De-emphasis controls. All three wrappers expose **Delta Listen** (Δ) as an Off/On parameter. It defaults to Off and Live recalls its saved or mapped state. The **Gain match** buttons can also be mapped.
 
 The source build uses embedded Max `gen~` patches for the 5 ms gain ramps and the three-second stereo meters. Max generates the audio code on the user’s machine. All three use the same device file on macOS and Windows. The published v1.4 downloads used a compiled gain and meter external.
 
@@ -48,7 +48,7 @@ A Max for Live license supports playback of devices with embedded Gen. Editing a
 - **Decapitator AutoGain and Output Trim.** With AutoGain on, Soundtoys changes the trim without telling Live when Drive or Punish changes from Live. Live's Output Trim can then show an older value. Undoing a later Output Trim change restores that older value, which can be louder. Decapitator loaded directly in Live behaves the same way.
 - **Decapitator at 88.2 kHz and above.** Decapitator in the wrapper can run with the latency it uses at 44.1 and 48 kHz. Timing stays correct, and the sound can differ by about 0.1 dB from Decapitator loaded directly in Live.
 
-[Decapitator Live test results](tests/portable/decapitator-transfer-final-283ab90.md)
+[Decapitator Live test results](tests/portable/decapitator-transfer-final-283ab90.md) · [Changes in 2.0-b6](docs/changelog.md)
 
 ## Build from source
 
