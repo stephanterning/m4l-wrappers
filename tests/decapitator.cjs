@@ -250,6 +250,20 @@ for(const origin of [0,-1,1.81,3.81]){
     assert.equal(values.trimOrigin,-1);
 }
 
+// A Macro or MIDI controller moves Drive in many steps. Any other parameter write between
+// them makes Live record each step in Undo, so trimOrigin follows once Drive has settled.
+{
+    const {ctx,values,messages,scheduled}=instance(1.23,1,2.3,-6);
+    vm.runInContext('lastClockTick=Date.now()',ctx);
+    const before=messages.filter(m=>m[0]==='trimOrigin').length;
+    for (let drive=2.4; drive<=6; drive+=.1) { values.param1=drive; ctx.control(1,drive); }
+    assert.equal(messages.filter(m=>m[0]==='trimOrigin').length,before);
+    assert.deepEqual([...scheduled.values()],[500]);
+    for (const [task] of scheduled) task.callback();
+    assert.equal(messages.filter(m=>m[0]==='trimOrigin').length,before+1);
+    assert.ok(close(values.trimOrigin,1+values.param1/10));
+}
+
 const {ctx,values,messages}=instance(0,1,2.3,-5);
 ctx.latency(62); ctx.latency(110); ctx.latency(110); ctx.latency(62);
 for (const invalid of [NaN, Infinity, -1, 62.5]) ctx.latency(invalid);

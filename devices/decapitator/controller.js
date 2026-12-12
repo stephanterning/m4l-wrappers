@@ -50,7 +50,20 @@ function rememberTrimSource(index, value) {
         const punish = index === punishSlot ? value : values[punishSlot];
         source = 1 + drive + 2 * Math.round(punish);
     } else return;
-    const storage = patch.getnamed("trimOrigin");
+    pendingTrimSource = source;
+    if (audioClockStopped()) writeTrimSource();
+    else trimSourceTask.schedule(500);
+}
+// Any parameter write between two Macro or MIDI steps makes Live record each step in Undo
+// on its own, so trimOrigin is written once Drive and Punish have settled. The Task stops
+// with the audio engine, and then the value is written at once.
+let pendingTrimSource;
+const trimSourceTask = new Task(writeTrimSource, this);
+function writeTrimSource() {
+    trimSourceTask.cancel();
+    if (pendingTrimSource === undefined) return;
+    const storage = patch.getnamed("trimOrigin"), source = pendingTrimSource;
+    pendingTrimSource = undefined;
     if (Math.abs(Number(storage.getvalueof()) - source) > 1e-6) storage.message("float", source);
 }
 function show(index, normalized) {
@@ -141,6 +154,7 @@ function restoreStep() {
     restoreTask.schedule(100);
 }
 function syncPlugin() {
+    writeTrimSource();
     const desired = liveValues();
     desired.forEach((v, i) => { values[i] = v; });
     render();
@@ -231,5 +245,6 @@ function cleanup() {
     resetEditorCapture();
     loadTimeout.cancel();
     restoreTask.cancel();
+    trimSourceTask.cancel();
     clear();
 }
