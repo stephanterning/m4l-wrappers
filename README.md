@@ -36,7 +36,7 @@ Choose one of five saturation styles, turn up Drive or engage Punish. Shape the 
 
 Build with `python3 build.py hg2` and drag `dist/v2/Black Box HG-2 Wrapper V2.amxd` into Live. This device requires **Black Box Analog Design HG-2** (VST3). The installation steps below apply to the three published wrappers.
 
-**In/Out** switches only the parallel saturation circuit. Use Live’s device activator to bypass the entire wrapper, including its gain stages. The original editor retains the linked Power and Bypass controls. The center panel follows the original control layout and omits the VU/PPM display. The standard side panels show input and output levels with LUFS, RMS and Peak matching. [Parameter mapping and tests](docs/hg2.md)
+**In/Out** switches only the parallel saturation circuit. Use Live’s device activator to bypass the entire wrapper, including its gain stages. The original editor retains Power and Bypass. Bypass can be active while Power stays on. The center panel follows the original control layout and omits the VU/PPM display. The standard side panels show input and output levels with LUFS, RMS and Peak matching. [Parameter mapping and tests](docs/hg2.md)
 
 ## Installation
 
@@ -68,7 +68,6 @@ Live saves the plug-in parameters exposed by the wrapper, whether or not you ass
 
 ## Known limitations
 
-- **Rack Macros.** Adjust a mapped control with its Macro or unmap it first. An edit in the VST3 window can change the sound without creating an Undo step. Reopening the Set restores the Macro value. In Spectre, this can affect just one axis of a two-axis drag.
 - **Gain match.** Automating a match button can repeatedly change Post Gain. With a Rack Macro, redoing a press can run the match again and clear the remaining Redo steps.
 - **Switching.** Toggling compensation or switching between dry and processed audio may click.
 - **Latency.** Compensate, Delta Listen and the input meter align up to 4095 samples. Above that limit, their references arrive early and changing Pre Gain may cause a brief level change. Live still receives the full reported latency. [Boundary tests](tests/portable/gain.md#boundary-tests)
@@ -111,7 +110,7 @@ When editing a panel, update the painted bounds in `tests/hit_areas.py`. Max can
 
 Preserve Live parameter identifiers when updating a wrapper. Check recall with two differently configured instances, including automation, Macro mappings and edits in the VST3 window. For supported upgrades, reopen Sets saved with the previous version after replacing the device at the same path. Test missing-plug-in recovery and compare CPU time and sample alignment against the VST3 loaded directly in Live, including modes that change latency.
 
-- [HG-2 development tests](docs/hg2.md) cover the panel controls, Power and Bypass behavior, CPU time and reported latency against the direct VST3.
+- [HG-2 development tests](docs/hg2.md) and the [Live 12 QA report](tests/portable/hg2-live12-qa.md) cover recall, editor sync, CPU time, latency and audio comparisons.
 - [b7 Live tests and measurements](tests/portable/b7-live-qa.md) cover recall, automation, Undo, Rack Macros and Spectre’s latency at startup for the published wrappers.
 - [Silent gain and alignment tests](tests/portable/gain.md) exercise the shared audio stages in Live. The gain test can also run in standalone Max.
 - [Decapitator transfer tests](tests/portable/decapitator-transfer-final-283ab90.md) and [earlier host comparisons](tests/portable/verification.md#v2-development-on-macos) document the move to the current Max host.
