@@ -12,7 +12,7 @@ Requires **Ableton Live 12.4 or later with Max for Live** (Max 9.1.4 or later) a
 
 Drag any of the five colour-coded points to adjust frequency and gain together. Select a band to set its Q, saturation type and channel. Use **Global** for Input, Output, Mix, Quality, Mode and De-emphasis. New instances start with Good quality and De-emphasis enabled.
 
-[Download b7 on Gumroad](https://stephanterning.gumroad.com/l/m4l-spectre-wrapper) · [Community listing on maxforlive.com](https://maxforlive.com/library/device/17391/spectre-wrapper)
+[Download b7 on Gumroad](https://stephanterning.gumroad.com/l/m4l-spectre-wrapper) · [Community listing on maxforlive.com](https://maxforlive.com/library/device/17391/spectre-wrapper) · [Buy Spectre VST3 at Wavesfactory](https://www.wavesfactory.com/audio-plugins/spectre/)
 
 ![Spectre Wrapper v2.0-b7 with band 2 selected at 374 Hz, +6.0 dB and Q 1.89, using Solid saturation in stereo](docs/images/spectre.png)
 
@@ -20,7 +20,7 @@ Drag any of the five colour-coded points to adjust frequency and gain together. 
 
 Adjust Input, Effect, Curve and Output with the four faders. Switch Clip 0 dB, Band Split and Effect In on or off directly from the panel.
 
-[Download b7 on Gumroad](https://stephanterning.gumroad.com/l/m4l-oxfird-inflator-wrapper) · [Community listing on maxforlive.com](https://maxforlive.com/library/device/17392/oxford-inflator-wrapper)
+[Download b7 on Gumroad](https://stephanterning.gumroad.com/l/m4l-oxfird-inflator-wrapper) · [Community listing on maxforlive.com](https://maxforlive.com/library/device/17392/oxford-inflator-wrapper) · [Buy Oxford Inflator VST3 at Sonnox](https://sonnox.com/products/oxford-inflator)
 
 ![Oxford Inflator Wrapper v2.0-b7 with Effect at 100%, Curve at 0, Output at −3.0 dB and Band Split and Effect In enabled](docs/images/oxford-inflator.png)
 
@@ -28,7 +28,7 @@ Adjust Input, Effect, Curve and Output with the four faders. Switch Clip 0 dB, B
 
 Choose one of five saturation styles, turn up Drive or engage Punish. Shape the sound with Low Cut, Thump, Tone, High Cut and Steep, then blend in the dry signal with Mix. Decapitator’s own AutoGain works independently of the wrapper’s **Compensate** switch.
 
-[Download b7 on Gumroad](https://stephanterning.gumroad.com/l/m4l-decapitator-wrapper) · [Community listing on maxforlive.com](https://maxforlive.com/library/device.php?id=17424)
+[Download b7 on Gumroad](https://stephanterning.gumroad.com/l/m4l-decapitator-wrapper) · [Community listing on maxforlive.com](https://maxforlive.com/library/device.php?id=17424) · [Buy Decapitator VST3 at Soundtoys](https://www.soundtoys.com/product/decapitator/)
 
 ![Decapitator Wrapper v2.0-b7 with style N, Punish and AutoGain on, and Post Gain at −6.1 dB matching input and output at −23.0 LUFS](docs/images/decapitator.png)
 
