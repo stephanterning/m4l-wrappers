@@ -26,7 +26,7 @@ vm.runInContext(['devices/oxford-inflator/controller.js','shared/editor-state.js
 function run(s){vm.runInContext(s,context);}
 function play(state){transportValue=state;callback(['is_playing',state]);}
 run('syncGains();watchTransport();phase="ready"');
-assert.deepEqual(seen.filter(r=>r[0]===0).slice(-2),[[0,'drive',0],[0,'output',0]]);
+assert.deepEqual(seen.filter(r=>r[0]===0).slice(-3),[[0,'drive',0],[0,'output',0],[0,'compensate',0]]);
 play(1);
 assert.deepEqual(seen.at(-1),[0,'metering',3]);
 run('levels(1,1,1,-18,-21,-3,-12,-14,-2,matchRevision)');
@@ -77,31 +77,33 @@ assert.equal(audioOutput(),2);
 const writesBefore=()=>seen.filter(r=>r[0]==='postOutput').length;
 const manualWrites=writesBefore();
 linkControl.message('int',1);
-assert.equal(readout.value,'-6.0 dB');assert.equal(audioOutput(),-4);
+assert.equal(readout.value,'-6.0 dB');assert.equal(audioOutput(),2);
+assert.deepEqual(seen.filter(r=>r[1]==='compensate').at(-1),[0,'compensate',1]);
 driveDial.message('float',-6);
-assert.equal(readout.value,'+6.0 dB');assert.equal(audioOutput(),8);
+assert.equal(readout.value,'+6.0 dB');assert.equal(audioOutput(),2);
 linkControl.message('int',0);
 assert.equal(readout.value,'0.0 dB');assert.equal(audioOutput(),2);
+assert.deepEqual(seen.filter(r=>r[1]==='compensate').at(-1),[0,'compensate',0]);
 assert.equal(writesBefore(),manualWrites,'Derived changes must never edit Post Gain');
 linkControl.message('int',1);
-for(const [pre,post,combined] of [[-24,24,48],[24,-24,-48],[6,2,-4]]){
+for(const [pre,post] of [[-24,24],[24,-24],[6,2]]){
     for(const preFirst of [true,false]){
         driveDial.message('float',0);outputDial.message('float',0);
         if(preFirst){driveDial.message('float',pre);outputDial.message('float',post);}
         else{outputDial.message('float',post);driveDial.message('float',pre);}
-        assert.equal(audioOutput(),combined);assert.equal(outputDial.value,post);
+        assert.equal(audioOutput(),post);assert.equal(outputDial.value,post);
     }
 }
-run('syncGains()');assert.equal(audioOutput(),-4);assert.equal(outputDial.value,2);
+run('syncGains()');assert.equal(audioOutput(),2);assert.equal(outputDial.value,2);
 run('levels(epoch,1,1,-2,-4,-6,-3,-5,-8,matchRevision);gainmatch(2)');
-assert.equal(outputDial.value,4);assert.equal(audioOutput(),-2);
+assert.equal(outputDial.value,4);assert.equal(audioOutput(),4);
 run('levels(epoch,1,1,-18,-21,-3,-17.9,-20.899,-3.099,matchRevision)');
 assert.deepEqual(Array.from(vm.runInContext('canMatch',context)),[false,true,false]);
 run('gainmatch(0);gainmatch(2)');assert.equal(outputDial.value,4);
 console.log('Pre compensation, independent Post automation, Gain Match and trim limits passed');
 
 // A panel edit changes only its Live parameter and the processor.
-const snapshotCount=()=>seen.filter(m=>m[1]==="snapshot" || m[0]==="bankTurn"&&m[1]!=="controlsChanged").length;
+const snapshotCount=()=>seen.filter(m=>m[1]==="snapshot" || m[0]==="bankTurn").length;
 const previousSnapshots=snapshotCount();
 run('phase="ready"; control(1,26);');
 assert.deepEqual(seen.at(-1),[0,'param',1,.26]);
@@ -109,7 +111,6 @@ assert.equal(snapshotCount(),previousSnapshots);
 run('phase="missing"; control(1,81);');
 assert.equal(snapshotCount(),previousSnapshots);
 // Inserting a device must leave only Live's own Undo step.
-patcher.getnamed('bankState').value='none';
 run('phase="loading"; ready();');
 assert.equal(snapshotCount(),previousSnapshots,'a new instance saved its bank');
 // Delta Listen is a Live parameter. Loading suspends audition but keeps Live's value.

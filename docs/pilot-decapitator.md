@@ -175,3 +175,58 @@ I en Live som startats direkt i 96 kHz låter wrappern ungefär 0,12 dB annorlun
 ### Steg 8 · QA
 
 Samma prov som för Spectre, plus AutoGain och återställning: [Decapitator-överlämningen](../tests/portable/decapitator-transfer-qa-handover.md).
+
+## AutoGain i b6 och vad som återstår att besluta
+
+**Beslut efter granskningen av b6.** Allt som rör Soundtoys AutoGain skjuts upp. Behåll nuvarande beteende, reglage, sparade värden och kompatibilitet med äldre set under arbetet med gemensamma funktioner. Den här anteckningen samlar problemet och alternativen inför ett senare beslut. Den ersätter beskrivningen av b5 i början av dokumentet för den som läser om b6.
+
+Tre funktioner påverkar nivån på olika sätt. **AutoGain** är Soundtoys egen beräkning av OutputTrim utifrån bland annat Drive och Punish. Wrapperns **Compensate output** motverkar Pre Gain i ljudvägen. **Gain Match** mäter skillnaden mellan in och ut när användaren trycker på en knapp och ändrar Post Gain en gång. De två senare är gemensamma funktioner.
+
+### Grundproblemet med OutputTrim
+
+Pluginens hörbara trim kan avvika från värdet som Live har fått. Ett förenklat exempel är att Drive står på 8 med AutoGain på, Live visar 0 dB trim och pluginen tillämpar −12 dB. De siffrorna illustrerar skillnaden.
+
+I [det isolerade VST3-provet](soundtoys-decapitator-autogain.md) var det manuella utgångsläget −10,5 dB. När värden ändrade Drive från 7,8 till 8,8 stod trimmet först kvar på −10,5 dB. Efter ett bearbetat block gick det att läsa −14 dB via SDK:t. Soundtoys skickade ingen motsvarande ändringsrapport. När värden skrev tillbaka sitt gamla värde steg nivån 3,50 dB. En läsning från Max `vst~` kan dessutom fortfarande visa ett tidigare värde. Även direkt i Live förekommer avvikelser mellan hörbart och visat trim. Se [jämförelsen med direkt VST3](soundtoys-decapitator-bug-report.md).
+
+### 2A. Varför wrappern återskapar tidigare inställningar
+
+1. Användaren slår på AutoGain och ställer Drive på 8.
+2. Soundtoys beräknar ett trim med aktuell Drive och Punish.
+3. Användaren slår av AutoGain. Den senaste kompensationen kan ligga kvar.
+4. Användaren ändrar Drive till 4 och sparar.
+
+Vid öppning säger Drive 4 och AutoGain av ingenting om vad som gav det kvarvarande trimmet. Därför minns [trimOrigin](../devices/decapitator/controller.js#L40) tidigare Drive och Punish. Värdet −1 anger manuellt trim, 0 är initialvärdet och ett värde från 1 till 4 kodar en automatisk beräkning. Informationen lagras utanför Undo.
+
+När AutoGain är av och en automatisk kompensation ska återskapas gör [syncPlugin och restoreStep](../devices/decapitator/controller.js#L138) följande i b6.
+
+1. Släpp igenom torrsignal och aktivera AutoGain i pluginen.
+2. Skicka Drive och Punish som gav det tidigare trimmet.
+3. Vänta in ljudstart om den ännu inte rapporterats och schemalägg nästa steg efter 100 ms.
+4. Skicka AutoGain av separat. Om Drive ändras i samma ljudblock kan Soundtoys räkna om trimmet för den nya Drive-inställningen.
+5. Schemalägg nästa steg efter ytterligare 100 ms. Skicka de aktuella reglagen och släpp fram det bearbetade ljudet.
+
+De två väntetiderna ger ingen säker uppgift om hur länge användaren hör torrsignal. De bekräftar inte heller att pluginen har behandlat rätt block. [Abletons råd om initialisering](https://github.com/Ableton/maxdevtools/blob/main/m4l-production-guidelines/m4l-production-guidelines.md#initialization) och [Max Task](https://docs.cycling74.com/apiref/js/task/) förklarar tidsberoendet.
+
+Automation kan börja under återställningen. Vid en ny initiering i samma instans kan den väntande uppgiften avbrytas. I [simuleringen av b6](granskning-b6.cjs) kom en ny initiering med AutoGain på innan den förra var klar. Styrenheten lämnade den tidigare spärren för torrsignal kvar utan ett väntande steg som kunde släppa den. Det återstår att kontrollera när Live återanvänder instansen på detta sätt. Panelens värden räcker inte för att avgöra vad som hörs.
+
+### 2B. Sparning före den fördröjda skrivningen
+
+Sedan `fe49d68` väntar styrenheten normalt 500 ms efter sista ändringen innan den skriver `trimOrigin`. Tidigare kunde en extra skrivning mellan varje steg i ett Macro- eller MIDI-drag dela upp gesten i många Undo-steg. När klockan bedöms stå still skrivs värdet direkt.
+
+Även markeringen för manuellt trim kan därför komma senare än själva trimvärdet. Om användaren ställer trimmet manuellt vid 0 ms och sparar efter 100 ms kan setet innehålla rätt OutputTrim och den gamla markeringen. I simuleringen av en sådan sparpunkt skickades manuella −6 dB först när den sparade markeringen hunnit bli −1. Detta är ett möjligt sparläge. Förlust efter verklig sparning med b6 är inte fastställd. [Provet med Cmd+S efter 8 ms](../tests/portable/decapitator-transfer-retest-17a5290.md#L24) gällde en tidigare kodversion.
+
+Ett intervall på 500 ms kan uppstå i vanligt arbete. Bedöm det separat från mycket ovanliga fall kring 10 ms. Bygg ingen extra bevakning av Lives sparkommando för att täcka ett sådant gränsfall. Ta upp frågan igen om problemet återkommer vid normal användning eller kan lösas genom att förenkla AutoGain.
+
+### 2C. Samtidig automation och Undo
+
+När AutoGain är på väntar [liveTurnEnded](../devices/decapitator/controller.js#L85) med OutputTrim från Live till slutet av en tur i Max lågprioritetskö. Om Drive eller Punish också ändrades under turen kan wrappern uppdatera panelen men hoppa över att skicka trimmet. Avsikten är att ett gammalt OutputTrim som följer med vid Undo av Drive inte ska skriva över Soundtoys nya beräkning.
+
+Samma mönster kan uppstå när användaren avsiktligt automatiserar två parametrar. Drive 6 och trim −6 dB i samma tur skickade bara Drive i simuleringen. Med en kögräns mellan dem skickades båda. [deferlow](https://docs.cycling74.com/reference/deferlow/) anger ordning i kön och kan inte tala om varför Live skickade värdena. Undvik fler gissningar om avsikten. Om frågan tas upp igen, jämför samtidiga kurvor, hörbart Undo och Redo med direkt VST3.
+
+### Möjlig förenkling för senare beslut
+
+Ett alternativ är att avstå från AutoGain, hålla den avstängd i Soundtoys och erbjuda wrapperns Gain Match för manuell nivåmatchning. Det förändrar arbetsflödet. Gain Match följer inte Drive kontinuerligt. Om alternativet fungerar kan det minska behovet av `trimOrigin`, fördröjd lagring, återskapande av Drive och Punish, båda väntetiderna, särskilda Undo-regler och visningslägen för automatiskt eller okänt trim.
+
+**Att ta bort knappen räcker inte.** VST3-fönstret ska finnas kvar. Prova vad som händer när användaren aktiverar AutoGain där eller laddar en preset med funktionen på. Om ett permanent avstängt läge kräver ständig övervakning och motstyrning kan förenklingen utebli. Kontrollera också befintliga set med AutoGain på, manuellt trim och kvarvarande automatiskt trim efter avstängning. Ändra inte deras ljud utan ett separat beslut om kompatibilitet. Det finns inget beslut att ta bort AutoGain.
+
+[Granskningen av b6](granskning-b6.md#2-decapitator-behöver-skilja-på-ljudblock-parameterändring-och-sparning) skiljer de simulerade fallen från äldre Live-mätningar.

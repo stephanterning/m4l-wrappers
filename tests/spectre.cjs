@@ -71,13 +71,8 @@ function advance(ms){
 class LiveAPI {constructor(){this.id=1;}get(){return 0;}}
 ctx=vm.createContext({patcher,Task,LiveAPI,outlet:(n,...args)=>commands.push(args),Date,Math});
 vm.runInContext(boxes.ctrl.code,ctx);
-values.bankState=['none'];
 ctx.load();
-assert.deepEqual(commands.at(-1),['load','-']);
-values.bankState=['symbol','AQI='];
-ctx.load();
-assert.deepEqual(commands.at(-1),['load','AQI=']);
-values.bankState=['none'];
+assert.deepEqual(commands.at(-1),['load']);
 ctx.initialized();ctx.ready();
 // Inserting a device must leave only Live's own Undo step.
 assert.ok(!commands.some(c=>c[0]==='snapshot'),'a new instance saved its bank');
@@ -163,12 +158,23 @@ for (let band=0; band<5; band++) {
 objects.get("postOutput").message("float",-12);ctx.driveLinkChanged(1);ctx.drive(24);ctx.drive(6);
 assert.equal(values.postOutput,-12);
 assert.equal(values.compensationReadout, '-6.0 dB');
-assert.deepEqual(commands.at(-1),["output",-18]);
+assert.deepEqual(commands.filter(c=>c[0]==='output').at(-1),["output",-12]);
+assert.deepEqual(commands.filter(c=>c[0]==='compensate').at(-1),["compensate",1]);
 ctx.setPlaying(true);
 ctx.levels(1,1,1,-13,-8,-1,-12.95,-8.1,-.75,vm.runInContext('matchRevision',ctx));
 assert.deepEqual(ui.at(-1),['outputMeter','available',0,0,1]);
 ctx.gainmatch(2);assert.equal(values.postOutput,-12.25);assert.deepEqual(commands.at(-1),['metering',5]);
+const oldEpoch=vm.runInContext('epoch',ctx);
+ctx.levels(oldEpoch,1,1,-24,-24,-24,-12,-12,-12,vm.runInContext('matchRevision',ctx));
+assert.deepEqual(ui.at(-1),['outputMeter','available',1,1,1]);
 ctx.latency(64);assert.equal(latency,64);
+assert.deepEqual(ui.findLast(m=>m[1]==='available'),['outputMeter','available',0,0,0]);
+assert.equal(vm.runInContext('epoch',ctx),oldEpoch+1);
+ctx.latency(64);
+assert.equal(vm.runInContext('epoch',ctx),oldEpoch+1);
+ctx.levels(oldEpoch,1,1,-24,-24,-24,-12,-12,-12,vm.runInContext('matchRevision',ctx));
+ctx.gainmatch(2);
+assert.equal(values.postOutput,-12.25,"A latency change must discard stale peak measurements");
 const auditionMessages = [];
 const host = vm.createContext({Task, outlet:(index,...message)=>auditionMessages.push([index,...message])});
 vm.runInContext(boxes.maxHostControl.code, host);
@@ -236,14 +242,14 @@ for (const extraTracks of [false, true]) {
     const names = extraTracks ? 'Bass\nMIX PRE-MASTER' : 'Bass';
     assert.deepEqual(commands.at(-1), ['symbol',
         'Wavesfactory Spectre (VST3) was not found.\n\nTracks:\n' + names +
-        '\n\nAudio passes through dry. Restore the VST3 installation, then click Retry in the device.']);
+        '\n\nAudio passes through dry. Check the VST3 installation, then reopen this Live Set to restore your settings.']);
 }
-// A timeout gives no evidence that the plug-in is missing. Group distinct causes by track.
+// A class or parameter mismatch is distinct from a missing plug-in. Group distinct causes by track.
 timers.clear();
 ctx=vm.createContext({patcher,Task,LiveAPI:trackAPI,Dict:Dictionary,Date:{now:()=>clock},Math,
     outlet:(n,...args)=>commands.push(args)});
 vm.runInContext(boxes.ctrl.code,ctx);
-ctx.load(); advance(15000);
+ctx.load(); ctx.loaderror('The expected VST3 plug-in could not be loaded.');
 vm.runInContext('queue.set("d778",JSON.stringify([pluginName,"Lead","Cannot map the required VST3 parameter: Effect (expected ID 1)."]))',ctx);
 vm.runInContext('queue.set("d780",JSON.stringify(["Soundtoys Decapitator","Drums","Could not load the VST3."]))',ctx);
 const warningsBefore=commands.filter(msg=>msg[0]==='symbol').length;
@@ -251,7 +257,7 @@ advance(650);
 assert.equal(commands.filter(msg=>msg[0]==='symbol').length,warningsBefore+1);
 const loadWarning=commands.at(-1)[1];
 assert(loadWarning.includes('An error occurred while loading Wavesfactory Spectre (VST3).'));
-assert(loadWarning.includes('The VST3 host did not respond.\n\nTracks:\nBass'));
+assert(loadWarning.includes('The expected VST3 plug-in could not be loaded.\n\nTracks:\nBass'));
 assert(loadWarning.includes('Effect (expected ID 1).\n\nTracks:\nLead'));
 assert(loadWarning.includes('Soundtoys Decapitator (VST3).\nCould not load the VST3.\n\nTracks:\nDrums'));
 assert(!loadWarning.includes('was not found'));
@@ -260,25 +266,18 @@ assert.equal(overlay.hidden,false);
 const modalCount=()=>commands.filter(msg=>msg[0]==='symbol').length;
 const lastStatus=()=>ui.filter(msg=>msg[0]==='face' && msg[1]==='status').at(-1)[2];
 const initialModals=modalCount();
-for(const [outcome,duration] of [['missing',50],['missing',1400],['loaderror',50],['ready',50]]){
-    const loads=commands.filter(msg=>msg[0]==='load').length;
-    ctx.retry();ctx.retry();
-    assert.equal(lastStatus(),'loading');
-    advance(50);
-    assert.equal(commands.filter(msg=>msg[0]==='load').length,loads+1);
-    advance(duration-50);
-    assert.equal(lastStatus(),'loading');
-    ctx[outcome]();
-    if(duration<1000){
-        advance(999-duration);
-        assert.equal(lastStatus(),'loading');
-        ctx.retry();
-        advance(1);
-    }
-    assert.equal(lastStatus(),outcome);
-    advance(700);
-    assert.equal(modalCount(),initialModals);
-}
+const initialCount=commands.length;
+ctx.action();ctx.initialized();advance(20000);
+assert.equal(typeof ctx.retry,'undefined');
+assert.equal(lastStatus(),'loaderror');
+assert.equal(modalCount(),initialModals);
+assert(!commands.slice(initialCount).some(c=>['load','openPlugin'].includes(c[0])));
+assert.equal(overlay.hidden,false);
+assert.ok(loadWarning.includes('reopen this Live Set'));
+ctx=vm.createContext({patcher,Task,LiveAPI,Dict:Dictionary,Date:{now:()=>clock},Math,
+    outlet:(n,...args)=>commands.push(args)});
+vm.runInContext(boxes.ctrl.code,ctx);
+ctx.initialized();ctx.ready();
 assert.equal(overlay.hidden,true);assert.equal(overlay.ignoreclick,true);
 assert(ui.some(e=>e[0]==='face' && e[1]==='status' && e[2]==='ready'));
 if (boxes.maxPlugin) {
@@ -300,10 +299,10 @@ if (boxes.maxPlugin) {
     assert.equal(overlay.hidden, true);
     assert.equal(overlay.ignoreclick, true);
 }
-console.log('Track-named English missing warning, Retry reload, and restored state routing passed.');
+console.log('Track-named English missing warning, dry failure and fresh instance routing passed.');
 
 // Vendor editor edits reach Live's saved value at once, without a scheduler tick or a bank.
-if(boxes.bankTurn){
+{
     const live=[0,0],auto=[0,0],writes=[];
     class ParamAPI {
         constructor(_,path){this.id=path==="this_device"?1:Number(path.split(" ")[1]);}

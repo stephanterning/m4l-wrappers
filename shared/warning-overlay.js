@@ -1,6 +1,6 @@
 // Foreground panel shared by every wrapper.
 inlets = 1;
-outlets = 1;
+outlets = 0;
 mgraphics.init();
 mgraphics.relative_coords = 0;
 mgraphics.autofill = 0;
@@ -9,21 +9,11 @@ let panelStart = Number(jsarguments[1]);
 let panelWidth = Number(jsarguments[2]);
 let phase = "loading";
 let detail = "";
-let started = 0;
-const pulse = new Task(function () { mgraphics.redraw(); }, this);
-pulse.interval = 100;
-const buttonY = 12, buttonWidth = 45, buttonHeight = 24;
-
 function status(value, reason) {
     reason = String(reason || "");
     if (phase === value && detail === reason) return;
-    pulse.cancel();
     phase = value;
     detail = reason;
-    if (phase === "missing" || phase === "loaderror") {
-        started = Date.now();
-        pulse.repeat();
-    }
     mgraphics.redraw();
 }
 
@@ -32,7 +22,10 @@ function compactview(value) {
     panelWidth = value ? 1 : Number(jsarguments[2]);
     mgraphics.redraw();
 }
-function cardSize() { return phase === "loaderror" ? [panelWidth === 1 ? 218 : 280, 76] : [218, 48]; }
+function cardSize() {
+    if (phase === "loading") return [218, 48];
+    return phase === "loaderror" ? [panelWidth === 1 ? 218 : 280, 100] : [218, 72];
+}
 
 function drawReason(width) {
     const g = mgraphics;
@@ -65,7 +58,7 @@ function text(value, x, baseline, size, bold, centered) {
 function paint() {
     if (phase !== "missing" && phase !== "loaderror" && phase !== "loading") return;
     const g = mgraphics, [w, h] = g.size;
-    const [cardWidth, cardHeight] = cardSize(), buttonX = cardWidth - buttonWidth - 9;
+    const [cardWidth, cardHeight] = cardSize();
     const loading = phase === "loading";
     g.set_source_rgba(0.07, 0.08, 0.11, 0.40);
     g.rectangle(w * panelStart, 0, w * panelWidth, h);
@@ -79,9 +72,8 @@ function paint() {
     if (loading) g.set_source_rgba(0.70, 0.70, 0.72, 1);
     else g.set_source_rgba(0.95, 0.61, 0.55, 1);
     rounded(0, 0, cardWidth, cardHeight, 5);
-    const blend = (1 - Math.cos((Date.now() - started) * Math.PI / 1200)) / 2;
     if (loading) g.set_source_rgba(0.28, 0.27, 0.29, 1);
-    else g.set_source_rgba(0.396 + 0.20 * blend, 0.153 + 0.09 * blend, 0.145 + 0.071 * blend, 1);
+    else g.set_source_rgba(0.46, 0.18, 0.17, 1);
     rounded(1, 1, cardWidth - 2, cardHeight - 2, 4);
     g.set_source_rgba(1, 1, 1, 1);
     g.set_line_width(1.25);
@@ -91,21 +83,9 @@ function paint() {
     text(loading ? "Looking for VST3…" : phase === "loaderror" ? "VST3 load error" : "VST3 missing", 36, 21, 13, true, false);
     text("Audio passes through dry.", 36, 36, 10, false, false);
     if (phase === "loaderror") drawReason(cardWidth - 24);
-    if (loading) g.set_source_rgba(0.59, 0.59, 0.60, 1);
-    else g.set_source_rgba(1, 0.94, 0.91, 1);
-    rounded(buttonX, buttonY, buttonWidth, buttonHeight, 4);
-    g.set_source_rgba(0.23, 0.15, 0.14, 1);
-    text("Retry", buttonX + buttonWidth / 2, 29, 11, true, true);
+    if (!loading) {
+        text("Check the VST3 installation, then", 12, cardHeight - 21, 10, false, false);
+        text("reopen this Live Set to restore settings.", 12, cardHeight - 8, 10, false, false);
+    }
     g.restore();
 }
-
-function onclick(x, y, button, cmd, shift, caps, alt, ctrl, pointer) {
-    if ((phase !== "missing" && phase !== "loaderror") || (pointer && pointer.contextModifier)) return;
-    const [w, h] = mgraphics.size;
-    const [cardWidth, cardHeight] = cardSize(), buttonX = cardWidth - buttonWidth - 9;
-    const dx = x - (w * (panelStart + panelWidth / 2) - cardWidth / 2) - buttonX;
-    const dy = y - (h - cardHeight) / 2 - buttonY;
-    if (dx >= 0 && dx < buttonWidth && dy >= 0 && dy < buttonHeight) outlet(0, "retry");
-}
-
-function notifydeleted() { pulse.cancel(); }

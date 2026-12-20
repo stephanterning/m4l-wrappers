@@ -32,22 +32,30 @@ Choose among five saturation styles, push Drive or engage Punish, then shape the
 
 ## How the wrappers work
 
-On macOS, install the VST3 in a standard folder such as `/Library/Audio/Plug-Ins/VST3`. Spectre in a folder selected only in Live can appear in Live’s browser while the wrapper passes dry audio. All three devices ask Max’s `vst~` to find the installed VST3 by name and process the audio in it. Each wrapper verifies the VST3 class ID and parameter names before it passes audio through the plug-in. The wrapper stores each instance’s preset in the Live Set. If loading fails, the wrapper lists the affected tracks and passes the original stereo input through at unity gain. After restoring the VST3 installation, click **Retry** on each affected device to reload its saved settings.
+On macOS, install the VST3 in a standard folder such as `/Library/Audio/Plug-Ins/VST3`. Spectre in a folder selected only in Live can appear in Live’s browser while the wrapper passes dry audio. All three devices ask Max’s `vst~` to find the installed VST3 by name and process the audio in it. Each wrapper verifies the VST3 class ID and parameter names before it passes audio through the plug-in.
+
+In **2.0-b7**, Live restores each mapped parameter from the Set, including active automation. You can still open the VST3 editor. A setting that the plug-in never reports through a mapped parameter may be lost on reopening. There is no separate preset bank or migration from older v2 betas. Keep a copy of the previous beta and its Sets if you need them.
+
+If the VST3 cannot load, the wrapper lists affected tracks and passes the original stereo input at unity gain. Check the installation, then **reopen the Live Set**. Retry has been removed in b7.
 
 Expand the device and enable **Map** on an Audio Effect Rack or use Live’s MIDI Map Mode. Select a control on the panel. In Decapitator, the five Style buttons share one parameter (A, E, N, T, P). The Steep switch appears as **High Cut Slope** in Live.
 
 In Spectre, select a band before mapping its dials, On switch, Saturation (**Band N Color**) or Channel (**Band N Processing**). Each mapping stays with its original band when you switch pages. Choose **Global** for the Input, Output, Mix, Quality, Mode and De-emphasis controls. All three wrappers expose **Delta Listen** (Δ) as an Off/On parameter. It defaults to Off and Live recalls its saved or mapped state. The **Gain match** buttons can also be mapped.
 
-The source build uses embedded Max `gen~` patches for the 5 ms gain ramps and the three-second stereo meters. Max generates the audio code on the user’s machine. All three use the same device file on macOS and Windows. The published v1.4 downloads used a compiled gain and meter external.
+The source build uses embedded Max `gen~` patches for the 5 ms gain ramps and the three-second stereo meters. With compensation enabled, the output divides by the actual Pre Gain factor delayed by the plug-in’s reported latency. Manual Post Gain stays independent. The input meter follows the same delay so LUFS, RMS and Peak compare the same passage. Changing latency clears the previous measurements. Max generates the audio code on the user’s machine. All three use the same device file on macOS and Windows. The published v1.4 downloads used a compiled gain and meter external.
 
 A Max for Live license supports playback of devices with embedded Gen. Editing and saving the Gen patch in the Max editor requires a standalone Max license. [Cycling ’74 on Max for Live licensing](https://docs.cycling74.com/userguide/m4l/live_limitations/)
 
-## Known limitations in 2.0-b6
+## Known limitations in 2.0-b7
 
-- **Rack Macros.** If a Rack Macro controls a parameter and you move that parameter in the plug-in window, the plug-in keeps your change and you hear it. Live keeps the Macro value, and reopening the Set restores it. Live does the same with a plug-in loaded directly.
+- **Audio engine off.** Leave Live’s audio engine on for panel edits to be saved. Playback can be stopped.
+- **Switching.** Switching compensation or switching between dry and processed audio may click. The internal alignment range is 0–4096 samples.
+- **Gain match.** Use a momentary MIDI button. Automating these actions can repeatedly change Post Gain. With a Rack Macro, redoing the press can run the match again and clear the remaining Redo steps.
+- **Rack Macros.** Edit a mapped control with its Macro or unmap it first. Moving it in the plug-in window can change the sound without creating an Undo step. Reopening the Set restores the Macro value. In Spectre, this can affect just one axis of a two-axis drag.
+- **Spectre latency.** When changing Quality via the Live API, keep the device active. In testing, changing it with the device off could leave the previous latency in effect.
 - **Decapitator AutoGain and Output Trim.** With AutoGain on, Soundtoys changes the trim without telling Live when Drive or Punish changes from Live. Live's Output Trim can then show an older value. Undoing a later Output Trim change restores that older value, which can be louder. Decapitator loaded directly in Live behaves the same way.
 
-[Decapitator Live test results](tests/portable/decapitator-transfer-final-283ab90.md) · [Changes in 2.0-b6](docs/changelog.md)
+[2.0-b7 Live tests and measurements](tests/portable/b7-live-qa.md) · [Decapitator Live test results](tests/portable/decapitator-transfer-final-283ab90.md) · [Changes in 2.0-b7](docs/changelog.md)
 
 ## Build from source
 
@@ -57,7 +65,7 @@ Run this command from the repository root with Python 3.9 or later. It builds al
 python3 build.py
 ```
 
-The v2 development devices are named **Decapitator Wrapper V2**, **Oxford Inflator Wrapper V2** and **Spectre Wrapper V2**. Keep the original Wrapper files at their existing paths for older Sets. Insert a Wrapper V2 device to start a new v2 instance. Below Pre Gain, **Compensate output** adds the opposite of Pre Gain after the plugin. Below Post Gain, **Output compensation** shows this adjustment in dB, or zero when off. Post Gain remains independently automatable. With Pre at +6 dB and Post at +2 dB, the output stage applies −4 dB with compensation on and +2 dB with compensation off. Decapitator’s own AutoGain is a separate Soundtoys control. The wrapper restores Decapitator from its Live parameters. If AutoGain set the trim and was then turned off, the wrapper recreates that trim from the Drive and Punish it was based on. That takes the first tenth of a second of audio, during which the device passes dry signal. Spectre starts with Good quality and De-Emphasis enabled. Decapitator reports the plug-in's latency to Live. In the host comparison in `docs/pilot-decapitator.md` it stayed aligned with a dry parallel track at every measured rate and export, from sample zero.
+The v2 development devices are named **Decapitator Wrapper V2**, **Oxford Inflator Wrapper V2** and **Spectre Wrapper V2**. Keep the original Wrapper files at their existing paths for older Sets. Insert a Wrapper V2 device to start a new v2 instance. Below Pre Gain, **Compensate output** adds the opposite of Pre Gain after the plugin. Below Post Gain, **Output compensation** shows this adjustment in dB, or zero when off. Post Gain remains independently automatable. With Pre at +6 dB and Post at +2 dB, the output stage applies −4 dB with compensation on and +2 dB with compensation off. Decapitator’s own AutoGain is a separate Soundtoys control. The wrapper restores Decapitator from its Live parameters. If AutoGain set the trim and was then turned off, the wrapper recreates that trim from the Drive and Punish it was based on. The device passes dry audio during this recovery. The [two scheduled steps](docs/pilot-decapitator.md#2a-varför-wrappern-återskapar-tidigare-inställningar) make the audible duration variable. Spectre starts with Good quality and De-Emphasis enabled. Decapitator reports the plug-in's latency to Live. In the host comparison in `docs/pilot-decapitator.md` it stayed aligned with a dry parallel track at every measured rate and export, from sample zero.
 
 On Windows, use `py -3 build.py`. To build one device, pass `decapitator`, `spectre` or `oxford-inflator`. Use `--output DIR` to select a different output directory. Ableton Live, Max for Live and the licensed VST3 are needed to play and test the device.
 
@@ -65,7 +73,7 @@ On Windows, use `py -3 build.py`. To build one device, pass `decapitator`, `spec
 
 The Max host adapter and shared audio code live in `host/`. Each wrapper’s controls, panel and configuration live under `devices/`. The common meter UI, gain linking, gain matching and missing-plug-in warnings live in `shared/`.
 
-When adding or updating a wrapper, preserve its Live parameter identifiers and per-instance plug-in state. Test recall by saving two differently configured instances in the previous version and reopening the Set after replacing the device at the same path. Also check automation, missing-plug-in recovery, CPU time and sample alignment against the VST3 loaded directly in Live. Include modes that change latency.
+When adding or updating a wrapper, preserve its Live parameter identifiers and per-instance plug-in state. Test recall with two differently configured instances. For supported upgrades, also reopen Sets saved with the previous version after replacing the device at the same path. Also check automation, missing-plug-in recovery, CPU time and sample alignment against the VST3 loaded directly in Live. Include modes that change latency.
 
 Run the archive, adapter and controller checks from the repository root. These checks also run in GitHub Actions.
 
@@ -78,6 +86,6 @@ node tests/editor-state.cjs
 node tests/spectre.cjs "dist/v2/Spectre Wrapper V2.amxd"
 ```
 
-The portable DSP also has acoustic tests that run with a local installation of Max. The verification notes include the gain-ramp, metering, audio, recall and CPU comparisons. [Portable audio verification](tests/portable/verification.md)
+Run the [silent gain and alignment tests](tests/portable/gain.md) in Live. The gain test also runs with a local installation of Max. The verification notes include the gain-ramp, metering, audio, recall and CPU comparisons. [Portable audio verification](tests/portable/verification.md)
 
 Earlier v2 builds ran Decapitator in a macOS-only Steinberg SDK host. Their measurements are in the [v2 verification](tests/portable/verification.md#v2-development-on-macos).

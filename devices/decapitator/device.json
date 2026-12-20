@@ -4,15 +4,12 @@
     "name": "Decapitator",
     "cid": "56535453744463646563617069746174",
     "refreshLatencyOnPlay": true,
-    "restoreProbe": 6,
     "autoGain": {
       "drive": 1,
       "punish": 2,
       "enabled": 7,
       "trim": 10
-    },
-    "uiQueueStartup": true,
-    "verifyPresetChunks": true
+    }
   },
   "panel": "decapitator-panel.js",
   "resources": {
@@ -21,5 +18,5 @@
     "oxford-transparent.js": "shared/transparent.js",
     "wrapper-warning-overlay.js": "shared/warning-overlay.js"
   },
-  "version": "2.0-b6"
+  "version": "2.0-b7"
 }

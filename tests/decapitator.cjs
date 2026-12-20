@@ -8,8 +8,8 @@ const source = ['devices/decapitator/controller.js','shared/device-latency.js','
     .map(f => fs.readFileSync(path.join(root,f),'utf8')).join('\n');
 const close = (a,b) => Math.abs(a-b) < 1e-6;
 
-function instance(trimSource, auto, drive, trim, bank='none', audioRunning=true) {
-    const values = {bankState:bank,trimOrigin:trimSource};
+function instance(trimSource, auto, drive, trim, audioRunning=true) {
+    const values = {trimOrigin:trimSource};
     parameters.forEach((p,i) => { values['param'+i] = p.initial; });
     Object.assign(values,{param1:drive,param7:auto,param10:trim});
     const emitted=[],messages=[],scheduled=new Map(),hidden={},writes=[];
@@ -62,7 +62,7 @@ function instance(trimSource, auto, drive, trim, bank='none', audioRunning=true)
     return {ctx,values,emitted,messages,scheduled,hidden,writes,plugin,sent,audio};
 }
 const banks = ({emitted,messages}) => emitted.filter(e=>e[1]==='snapshot').length +
-    messages.filter(m=>m[0]==='bankTurn'&&!['liveTurnEnded','controlsChanged'].includes(m[1])).length;
+    messages.filter(m=>m[0]==='bankTurn'&&m[1]!=='liveTurnEnded').length;
 
 {
     const {ctx,values,emitted,hidden,plugin}=instance(0,1,2.3,-5);
@@ -134,7 +134,7 @@ for(const origin of [0,-1,1.81,3.81]){
 
 // While a Set opens, the recreated trim waits for this device's audio to start.
 {
-    const opening=instance(1.81,0,3.6,-7,'none',false);
+    const opening=instance(1.81,0,3.6,-7,false);
     assert.deepEqual(opening.sent().map(([i])=>i),[7,1,2]);
     assert.equal(opening.scheduled.size,0);
     opening.ctx.audioStarted();

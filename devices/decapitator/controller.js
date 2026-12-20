@@ -6,9 +6,6 @@ const panelControls = parameters.map((_, i) => "param" + i);
 const pointerControls = ["preDrive", "postOutput", "driveLink", "deltaListen", ...panelControls];
 let phase = "cold", queue = null, key = "";
 const warningTask = new Task(flush, this);
-const loadTimeout = new Task(function () {
-    if (phase === "loading") loaderror("The VST3 host did not respond.");
-}, this);
 
 function panel() { return patch.getnamed("face"); }
 function parameter(index) { return patch.getnamed("param" + index); }
@@ -26,12 +23,6 @@ function denormalize(p, normalized) {
 }
 function render() { panel().message("values", ...values); }
 
-function storedState() {
-    const data = patch.getnamed("bankState").getvalueof();
-    const value = Array.isArray(data) ? data[data.length - 1] : data;
-    const state = String(value ?? "").replace(/^symbol[, ]/, "");
-    return state === "0" ? "" : state;
-}
 function editorParameterName(i) { return parameters[i].name; }
 function controlName(i) { return "param" + i; }
 function toLive(i,v) { return denormalize(parameters[i],clamp01(v)); }
@@ -40,6 +31,12 @@ function toPlugin(i,value) { return normalize(parameters[i],value); }
 // With AutoGain on, Soundtoys derives OutputTrim from Drive and Punish. It reports the
 // new trim only for a Drive drag in its own window. trimOrigin keeps the Drive and Punish
 // behind the last automatic trim, or -1 after a manual trim. It stays out of Undo.
+// Only the existing trimOrigin behavior depends on the audio clock.
+let lastClockTick = 0;
+const clockTask = new Task(function () { lastClockTick = Date.now(); }, this);
+clockTask.interval = 250;
+clockTask.repeat();
+function audioClockStopped() { return Date.now() - lastClockTick > 1000; }
 const driveSlot = 1, punishSlot = 2, autoSlot = 7, trimSlot = 10;
 function rememberTrimSource(index, value) {
     const enabled = index === autoSlot ? value : values[autoSlot];
@@ -101,7 +98,6 @@ function control(index, value) {
     const normalized = normalize(p, value);
     // The panel drags relative to the value it shows, so an older returned value must not reach it.
     if (phase === "ready" && takeLiveReturn(index, normalized)) return;
-    controlChanged(index);
     if (phase === "ready" && !restoringTrim && index === trimSlot && values[autoSlot] >= 0.5) {
         liveTrim = normalized;
         endLiveTurn();
@@ -117,8 +113,7 @@ function control(index, value) {
     noteParameter(index, normalized);
     if (pluginTakes(index, normalized)) outlet(0, "param", index, normalized);
 }
-// Live's 11 parameters and trimOrigin restore everything the panel and the editor can change,
-// so neither saves the bank.
+// Live stores the 11 plug-in parameters plus trimOrigin for AutoGain recall.
 function param(index, normalized) {
     if (phase !== "ready" || restoringTrim || !parameters[index]) return;
     // Choices snap to Live's steps so that the plug-in and Live hold the same value.
@@ -218,32 +213,16 @@ function initialized(){
     if (phase === "cold") { syncPlugin(); load(); }
     else if (phase === "ready") syncPlugin();
 }
-function load() {
-    // Suspend audition without overwriting Live's restored or mapped Delta value.
-    audition(0);
-    clear();
-    status("loading");
-    loadTimeout.schedule(15000);
-    loadSavedPlugin();
-}
-// A new instance saves no bank. Saving one would put an extra entry in Undo right after
-// the device is inserted.
 function ready() {
-    loadTimeout.cancel();
-    clear();
     status("ready");
     syncPlugin();
     audition(patch.getnamed("deltaListen").getvalueof());
 }
-function action() {
-    if (isLoadFailure(phase)) retry();
-    else if (phase === "ready") outlet(0, "openPlugin");
-}
 function cleanup() {
-    cancelRetry();
     if (transportObserver) { transportObserver.property = ""; transportObserver = null; }
     resetEditorCapture();
-    loadTimeout.cancel();
+
+    clockTask.cancel();
     restoreTask.cancel();
     trimSourceTask.cancel();
     clear();

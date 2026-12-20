@@ -42,10 +42,8 @@
           "maxclass": "v8ui",
           "filename": "wrapper-warning-overlay.js",
           "numinlets": 1,
-          "numoutlets": 1,
-          "outlettype": [
-            ""
-          ],
+          "numoutlets": 0,
+          "outlettype": [],
           "jsarguments": [
             0.14345991561181434,
             0.6434599156118144,
@@ -64,7 +62,7 @@
             948,
             169
           ],
-          "annotation": "Click Retry to look for the VST3 again if it fails to load. When the plug-in editor is open, click here to close it.",
+          "annotation": "If the plug-in is unavailable, check the VST3 installation and reopen this Live Set to restore your settings.",
           "annotation_name": "Plug-in status"
         }
       },
@@ -941,43 +939,6 @@
           ],
           "annotation": "Drag a band to set frequency and gain. Alt/Option-drag adjusts Q. Cmd-drag (Ctrl on Windows) adjusts frequency only. Right-click cycles saturation type. Hold Cmd/Ctrl to cycle backward. Use the Band and Global tabs to switch between selected-band and plug-in-wide settings. In compact view click SPECTRE for the VST3 editor, or the graph or Expand for the full device.",
           "annotation_name": "Spectre"
-        }
-      },
-      {
-        "box": {
-          "id": "ox-bankState",
-          "maxclass": "newobj",
-          "numinlets": 1,
-          "numoutlets": 3,
-          "outlettype": [
-            "",
-            "",
-            ""
-          ],
-          "patching_rect": [
-            370.0,
-            655.0,
-            250.0,
-            20.0
-          ],
-          "restore": [
-            "none"
-          ],
-          "saved_attribute_attributes": {
-            "valueof": {
-              "parameter_invisible": 1,
-              "parameter_longname": "Spectre state",
-              "parameter_modmode": 0,
-              "parameter_shortname": "Spectre state",
-              "parameter_type": 3
-            }
-          },
-          "saved_object_attributes": {
-            "parameter_enable": 1,
-            "parameter_mappable": 0
-          },
-          "text": "pattr bankState @parameter_enable 1 @thru 0",
-          "varname": "bankState"
         }
       },
       {
@@ -3737,7 +3698,12 @@
           ],
           "text": "p preGain",
           "numinlets": 3,
-          "numoutlets": 2
+          "numoutlets": 3,
+          "outlettype": [
+            "signal",
+            "signal",
+            "signal"
+          ]
         }
       },
       {
@@ -3752,8 +3718,13 @@
             22
           ],
           "text": "p postGainAndMeter",
-          "numinlets": 7,
-          "numoutlets": 3
+          "numinlets": 8,
+          "numoutlets": 3,
+          "outlettype": [
+            "signal",
+            "signal",
+            ""
+          ]
         }
       },
       {
@@ -3930,25 +3901,6 @@
           "patching_rect": [
             30,
             1470,
-            65,
-            21
-          ]
-        }
-      },
-      {
-        "box": {
-          "id": "bankTurn",
-          "varname": "bankTurn",
-          "maxclass": "newobj",
-          "text": "deferlow",
-          "numinlets": 1,
-          "numoutlets": 1,
-          "outlettype": [
-            ""
-          ],
-          "patching_rect": [
-            30,
-            1500,
             65,
             21
           ]
@@ -5185,18 +5137,6 @@
       {
         "patchline": {
           "source": [
-            "warning-overlay",
-            0
-          ],
-          "destination": [
-            "ox-ctrl",
-            0
-          ]
-        }
-      },
-      {
-        "patchline": {
-          "source": [
             "ox-in",
             0
           ],
@@ -5418,7 +5358,7 @@
           ],
           "destination": [
             "wrapperOutput",
-            6
+            7
           ]
         }
       },
@@ -5545,11 +5485,11 @@
       {
         "patchline": {
           "source": [
-            "bankTurn",
+            "ox-driveLinkCtl",
             0
           ],
           "destination": [
-            "ox-ctrl",
+            "sp-face",
             0
           ]
         }
@@ -5557,12 +5497,12 @@
       {
         "patchline": {
           "source": [
-            "ox-driveLinkCtl",
-            0
+            "driveRamp",
+            2
           ],
           "destination": [
-            "sp-face",
-            0
+            "wrapperOutput",
+            6
           ]
         }
       }
@@ -5572,11 +5512,6 @@
         "Delta Listen",
         "Delta Listen",
         1
-      ],
-      "ox-bankState": [
-        "Spectre state",
-        "Spectre state",
-        0
       ],
       "ox-driveLink": [
         "Drive Link",

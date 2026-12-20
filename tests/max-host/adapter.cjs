@@ -7,7 +7,7 @@ const events = [];
 const jobs = [];
 class Task {
     constructor(run) { this.run = run; }
-    schedule() { this.cancel(); jobs.push(this); }
+    schedule(ms) { this.cancel(); this.ms = ms; jobs.push(this); }
     cancel() { const i = jobs.indexOf(this); if (i >= 0) jobs.splice(i, 1); }
 }
 const files = new Map();
@@ -15,32 +15,31 @@ class File {
     constructor(key, mode) { this.key = key; this.isopen = mode === "write" || files.has(key); this.position = 0; }
     get eof() { return (files.get(this.key) || []).length; }
     set eof(n) { files.set(this.key, (files.get(this.key) || []).slice(0,n)); }
-    writebytes(bytes) { files.set(this.key, (files.get(this.key) || []).concat(Array.from(bytes))); this.position += bytes.length; }
     readbytes(n) { return files.get(this.key).slice(0,n); }
     close() {}
 }
 const product = {id: 17, cid:"0123456789ABCDEF0123456789ABCDEF", name:"Fixture", parameters:["Gain","Quality"],
     latencyParameters:["Quality"]};
 let pluginLatency = 60;
-let storedValue = 0.7, readParameter = 0;
-let installed = true, wrong = false, missingParameter = false, corruptRead = false;
-const globals = {Task, File, product, post(){}, patcher:{getnamed(){return {getattr(){return installed ? ["C74_VST3:/Fixture",17]:null;}};}},
+let installed = true, wrong = false, missingParameter = false;
+function exportHeader() {
+    return [...Buffer.from("VST3"),1,0,0,0,...Buffer.from(wrong ? "X".repeat(32) : product.cid),...Array(8).fill(0)];
+}
+const turns=[];
+const globals = {Task, File, product, patcher:{getnamed(name){
+    if(name==="hostTurn")return {message:method=>turns.push(method)};
+    return {getattr(){return installed ? ["C74_VST3:/Fixture",17]:null;}};
+}},
     outlet(out, op, ...args) {
         events.push([out,op,...args]);
         if (out !== 0) return;
-        if (Array.isArray(op)) readParameter = op[1];
-        if (op === "get") context.parameterChanged(args[0], args[0] === -8 ? (wrong ? 99 : 17) : args[0] === -10 ? pluginLatency : readParameter);
+        if (op === "get" && args[0] === -10) context.parameterChanged(-10, pluginLatency);
         if (op === "params") {
             context.inlet = 1;
             for (const name of missingParameter ? ["Gain"] : ["Quality","Gain"]) { context.messagename=name;context.anything(); }
             context.inlet = 0;
         }
-        if (op === "read" && !corruptRead) readParameter = storedValue;
-        if (op === "write") {
-            const preset = Array.from(context.legacyPreset([50,60,70]));
-            if (wrong) preset[8] = 88;
-            files.set(args[0],preset);
-        }
+        if (op === "write") files.set(args[0],exportHeader());
     }};
 const source = fs.readFileSync(path.join(__dirname, "../../host/adapter.js"), "utf8");
 function instantiate(overrides = {}) {
@@ -49,21 +48,18 @@ function instantiate(overrides = {}) {
     return instance;
 }
 let context = instantiate();
-function drain(){ while(jobs.length) jobs.shift().run(); }
+function drainUI(){while(turns.length) context[turns.shift()]();}
+function drain(){ drainUI(); while(jobs.length) { jobs.shift().run(); drainUI(); } }
 function reset(){events.length=0;}
 function was(out,op,...args) {return events.some(e=>JSON.stringify(e)===JSON.stringify([out,op,...args]));}
-for(const n of [1,2,3,256,4000,300000]){
-    const raw=Array.from({length:n},(_,i)=>(i*13)%256);
-    const encoded=Buffer.from(raw).toString("base64");
-    assert.deepEqual(Array.from(context.parsePreset(context.legacyPreset(context.decode(encoded))).component),raw);
-}
-const encode=bytes=>Buffer.from(bytes).toString("base64");
-const largeBank=context.legacyPreset(Array.from({length:300000},(_,i)=>i % 251));
-context.writeFile("big",largeBank);
-assert.equal(context.parsePreset(context.readFile("big")).component.length,300000);
-const invalid=Array.from(context.legacyPreset([1]));invalid[40]=255;
-assert.throws(()=>context.parsePreset(invalid));
-context.load("AQID");drain();assert.ok(was(1,"ready") && was(3,"wet",1));assert.ok(was(1,"latency",60));
+context.load();
+drainUI();
+assert.ok(was(1,"ready") && was(3,"wet",1) && was(1,"latency",60) && was(3,"latency",60));
+assert.equal(jobs.length,0,"Successful lookup must cancel the timeout");
+assert.ok(!events.some(e=>e[1]==="read"||e[1]==="plug_vst3"),"Do not reload a matching instance");
+assert.ok([...files.values()].every(f=>!f.length),"No vendor payload left in the scratch file");
+reset();context.compensate(1);context.output(-3);
+assert.deepEqual(events,[[3,"compensate",1],[3,"output",-3]]);
 reset();context.param(0,.4);assert.ok(was(0,[2,.4]));
 assert.ok(!was(0, "get", -10));
 context.param(0, .5);
@@ -86,86 +82,66 @@ pluginLatency = 0;
 context.parameterChanged(1, 0); // A mode change from the vendor editor.
 assert.ok(was(1, "latency", 0), "Publish the new delay before deferred work runs");
 drain();
-assert.equal(events.filter(e => e[1] === "latency").length, 1);
+assert.deepEqual(events.filter(e=>e[1]==="latency"),[[3,"latency",0],[1,"latency",0]]);
 reset();
 pluginLatency = 60;
 context.refreshLatency(); // DSP rate change.
 assert.ok(was(1, "latency", 60));
 drain();
-storedValue=.25;context.load("AQID");drain();assert.ok(was(1,"ready"));
-// Live's parameters restore every device, so the adapter never exports the vendor bank.
-assert.equal(typeof context.snapshot, "undefined");
-for(const failure of ["absent","wrong","missing parameter","corrupt preset","unconfirmed restore"]){
-    reset();installed=failure!=="absent";wrong=failure==="wrong";missingParameter=failure==="missing parameter";corruptRead=failure==="unconfirmed restore";
-    context.load(failure==="corrupt preset"?"bad!":"AQID");drain();
-    assert.ok(!events.some(e => e[1] === "scan"), "Retry must not open a Max scan dialog");
-    assert.ok(was(3,"wet",0) && events.some(e=>e[1]==="loaderror") && !was(1,"ready"),failure);
-}
-reset();installed=true;wrong=false;missingParameter=false;corruptRead=false;context.load("AQID");drain();assert.ok(was(1,"ready"));
-// The button only brings the window forward. Nothing reads its geometry afterwards.
-reset();context.openPlugin();context.openPlugin();
-assert.deepEqual(events, [[0,"wclose"],[0,"open"],[0,"wclose"],[0,"open"]]);
-assert.equal(jobs.length, 0);
-context.load("AQID");reset();context.openPlugin();assert.deepEqual(events, []);
-drain();
 
-
-// A saved Live Set contains the last good token even if the device stays missing
-// through a save and relaunch. A fresh adapter can subsequently load that token.
-const lastGood = Buffer.from([50,60,70]).toString("base64");
-const savedFile = JSON.stringify({bank:lastGood});
-for (let reopen = 0; reopen < 2; ++reopen) {
-    context = instantiate();
-    installed = false;
-    reset();
-    context.load(JSON.parse(savedFile).bank);
-    drain();
-    assert.ok(!was(1,"ready") && was(3,"wet",0));
-}
-installed = true;
+// Restore may precede the first audio blocks. Check that the ordinary edit
+// callback shares Spectre's one startup read, then returns to its normal delay.
+const spectre = JSON.parse(fs.readFileSync(path.join(__dirname, "../../devices/spectre/device.json"))).product;
+context = instantiate({product: {...product, initialLatencyCheckMs:spectre.initialLatencyCheckMs,
+    refreshLatencyOnPlay:spectre.refreshLatencyOnPlay}});
+pluginLatency = 0;
+context.load();drainUI();
+context.param(1, .5);
+assert.ok(was(3,"wet",1));
+assert.deepEqual(jobs.map(j=>j.ms), [250]);
 reset();
-context.load(JSON.parse(savedFile).bank);
+pluginLatency = 60;
+drain();
+assert.ok(was(3,"latency",60) && was(1,"latency",60));
+assert.equal(jobs.length,0);
+reset();
+context.param(0,.3);
+assert.deepEqual(jobs.map(j=>j.ms), [50]);
+drain();
+assert.ok(!events.some(e=>e[1]==="latency"), "Unchanged latency must not reset meters");
+reset();
+pluginLatency = 64;
+context.metering(3);
+assert.ok(was(3,"latency",64) && was(1,"latency",64), "Correct a late report on playback");
+drain();
+for(const failure of ["absent","wrong","missing parameter"]){
+    reset();
+    installed=failure!=="absent"; wrong=failure==="wrong"; missingParameter=failure==="missing parameter";
+    context=instantiate();
+    context.load();drain();
+    assert.ok(was(3,"wet",0) && !was(3,"wet",1) && !was(1,"ready"),failure);
+    assert.ok(failure==="absent" ? was(1,"missing") : events.some(e=>e[1]==="loaderror"));
+    assert.ok(!events.some(e=>["scan","read"].includes(e[1])));
+    reset();context.openPlugin();context.load();drain();
+    assert.deepEqual(events,[],"A failed instance stays dry until the Set reopens");
+}
+// On a fresh instance Max may complete discovery after the first UI turn.
+installed=wrong=missingParameter=false;
+context=instantiate();context.load();drainUI();
+assert.ok(was(0,"plug_vst3","Fixture") && !was(1,"ready"));
+installed=true;
 drain();
 assert.ok(was(1,"ready") && was(3,"wet",1));
-
-// A stopped Live audio clock never drains the Task list. The vst~ host completes
-// both the fresh load and the checked preset import on ordinary UI turns.
-{
-    const turns=[];
-    const uiPatcher={getnamed(name){
-        if(name==="hostTurn")return {message:(method,...args)=>turns.push([method,...args])};
-        return globals.patcher.getnamed(name);
-    }};
-    context=instantiate({product:{...product,uiQueueStartup:true},patcher:uiPatcher});
-    installed=true;
-    const runUI=()=>{let n=0;while(turns.length){assert.ok(++n<20);const [m,...args]=turns.shift();context[m](...args);}};
-    for(const state of ["-",lastGood]){
-        reset();context.load(state);runUI();
-        assert.equal(events.filter(e=>e[1]==="ready").length,1);
-        assert.ok(was(3,"wet",1));
-        drain();assert.equal(events.filter(e=>e[1]==="ready").length,1);
-    }
-    reset();context.load(lastGood);context.load(lastGood);runUI();
-    assert.equal(events.filter(e=>e[1]==="ready").length,1,"Ignore superseded UI turns");
-    drain();
-    // Soundtoys can import the component with a stale Max parameter cache.
-    // Accept an exact export, then verify a failed import still stays dry.
-    context=instantiate({product:{...product,uiQueueStartup:true,verifyPresetChunks:true},patcher:uiPatcher});
-    reset();corruptRead=true;
-    context.load("preset1_"+encode(context.legacyPreset([50,60,70])));runUI();
-    assert.ok(was(1,"ready") && !events.some(e=>Array.isArray(e[1])));
-    reset();context.load("preset1_"+encode(context.legacyPreset([1,2,3])));runUI();
-    assert.ok(events.some(e=>e[1]==="loaderror") && !was(3,"wet",1));
-    corruptRead=false;drain();
-
-}
+assert.equal(events.filter(e=>e[1]==="plug_vst3").length,1);
+reset();context.openPlugin();context.openPlugin();
+assert.deepEqual(events, [[0,"wclose"],[0,"open"],[0,"wclose"],[0,"open"]]);
+assert.equal(jobs.length,0);
 
 const decapitator = {
     ...product,
     name: "Decapitator",
     parameters: ["Style","Drive","Punish","LowCut","Tone","HighCut","Mix","AutoGain","LowThump","HighSlope","OutputTrim"],
     refreshLatencyOnPlay: true,
-    restoreProbe: 6,
     autoGain: {drive: 1, punish: 2, enabled: 7, trim: 10}
 };
 const pluginNames = ["Bypass", ...decapitator.parameters];
@@ -195,19 +171,14 @@ context = instantiate({
             }
             context.inlet = 0;
         }
-        if (op === "read") working.splice(0, working.length, ...saved);
-        if (op === "write") files.set(args[0], Array.from(context.legacyPreset([50, 60, 70])));
+        if (op === "write") files.set(args[0], exportHeader());
     }
 });
 reset();
-const preset = "preset1_" + encode(context.legacyPreset([50, 60, 70]));
-context.load(preset);
-drain();
-assert.ok(was(1, "ready") && was(1, "latency", 62));
-// The controller sends Live's values after ready. The adapter reads none back.
-assert.ok(!events.some(([out, op, index]) => out === 0 && op === "get" && index > 0 && index !== ordinal(decapitator.restoreProbe)));
-assert.deepEqual(events.filter(([out, op]) => out === 0 && Array.isArray(op)).map(e => Array.from(e[1])),
-                 [[ordinal(decapitator.restoreProbe), 0.25]], "Only the muted, unrelated recall probe may write during load");
+context.load();drain();
+assert.ok(was(1,"ready") && was(1,"latency",62));
+assert.ok(!events.some(([out,op,i])=>out===0 && (Array.isArray(op) || op==="read" || (op==="get" && i>0))),
+    "Only Live's controller should restore parameter values");
 // The controller restores AutoGain first and a manual trim last.
 context.param(decapitator.autoGain.enabled, 1);
 context.param(decapitator.autoGain.trim, 0.67);
@@ -256,4 +227,4 @@ assert.ok(was(1, "audioStarted"), "The controller learns that this device proces
 reset();
 context.audioFlowing();
 assert.ok(!was(1, "audioStarted"));
-console.log("Max host adapter, Retry and saved-state checks passed");
+console.log("Max host adapter, discovery and Live parameter checks passed");

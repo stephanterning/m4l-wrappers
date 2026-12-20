@@ -18,7 +18,9 @@ const stages = [
 function log(value) {
     const f = new File(resultFile, "readwrite");
     f.position = f.eof;
-    f.writeline(JSON.stringify(value));
+    // At 96 kHz the four-channel ramp exceeds Max's 32 KiB string write limit.
+    const line = JSON.stringify(value) + '\n';
+    for (let i = 0; i < line.length; i += 8192) f.writestring(line.slice(i, i + 8192));
     f.close();
 }
 
@@ -56,13 +58,20 @@ function recordStage() {
         for (let i = 1; i <= 4; ++i) channels.push(readSignal(buffer, i));
         log([name, buffer.framecount(), channels]);
         if (index < stages.length) later(60, recordStage);
-        else { outlet(2, 0); log(["done"]); }
+        else {
+            if (liveTest) this.patcher.getnamed("display").message("set","Done");
+            else outlet(2, 0);
+            log(["done"]);
+        }
     });
 }
 
 function loadbang() {
+    if (!liveTest) bang();
+}
+function bang() {
     if (started) return;
     started = true;
-    later(1000, () => outlet(2, 1));
+    if (!liveTest) later(1000, () => outlet(2, 1));
     later(2500, recordStage);
 }

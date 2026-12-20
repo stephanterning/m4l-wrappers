@@ -1,5 +1,38 @@
 # Åtgärdsplan för M4L Wrappers v2
 
+## Genomfört i 2.0-b7 efter granskningen av b6
+
+Detta avsnitt gäller Oxford Inflator, Spectre och Decapitator. Äldre mål och prov längre ned är historik. Vi prioriterar normalt arbete framför extra skydd för exempelvis sparning inom 10 ms efter ett drag. Ingen migrering krävs mellan v2-betorna. v1 är orörd.
+
+| Punkt | Beslut och implementation |
+|---|---|
+| 1A. Compensate output | [Pre-steget](../host/portable_audio.py) skickar ut exakt den faktor som multiplicerade ljudet under 5 ms-rampen. Post delar med den faktorn när motsvarande ljud når pluginutgången. Post har fortfarande en egen ramp och automation. Kompensationen skriver aldrig över Post. |
+| 1B. Mätning | Samma latens i samplar styr mätarens råa stereoreferens, Delta och Pre-faktorn. Internt område 0–4096 samplar. [Vid ändrad latens](../shared/device-latency.js) töms mätfönstret. Äldre svar avvisas även om de kommer efter ändringen. LUFS, RMS och Peak Gain Match är kvar. |
+| 1C. Torrsignal | Felvägen släpper omedelbart igenom rå stereo utan gain eller extra fördröjning. Ett klick vid omkoppling accepteras. |
+| 2. Decapitator | [AutoGain behandlas senare](pilot-decapitator.md#autogain-i-b6-och-vad-som-återstår-att-besluta). Befintlig trimOrigin och dess återställning är kvar. |
+| 3. Laddning | Retry är borttagen. [Värden](../host/adapter.js) kontrollerar VST3-klass och entydiga parameternamn innan ljudvägen aktiveras. Vid fel visas [en samlad engelsk varning](../shared/missing-plugin.js) med spårnamn. Åtgärda installationen och öppna setet igen. |
+| 4A. Returer | [Ekoskyddet](../shared/editor-state.js) är kvar för ändringar mellan Live och pluginfönstret. |
+| 4B. Avstängd motor | Den särskilda efterskrivningen för paneldrag är borttagen. Ha ljudmotorn på när värden ska sparas. Transporten kan stå still. Endast Decapitator behåller den befintliga klockan för trimOrigin. |
+| 4C. Alternativ 2 | Live sparar de mappade värdena. Aktiv automation styr där den finns. Panel, MIDI och VST3-editor använder samma parametrar. Äldre betabanker och deras importkod är borttagna. |
+| 5. Gain Match | Alla tre knapparna kan MIDI-mappas. Vi rekommenderar momentana tryck. Avsiktlig automation kan ändra Post upprepade gånger. |
+
+### Hur sparas en plugin med enbart en öppningsknapp?
+
+[I 4C-provet](experiment-4c.md) fick sju av sju instanser med `vst~` som **Stored Only** tillbaka sina avlästa värden och sin stabila utgångsnivå efter full omstart. Panelen kunde läsa pluginen vid `live.thisdevice`. Kontrollen med **Hidden** förlorade inställningarna. Max-inställningen `@autosave` rör snapshots när patchern sparas. Se [Parameter Mode](https://docs.cycling74.com/userguide/parameter_mode/), [vst~](https://docs.cycling74.com/reference/vst~/) och [Live-parametrar](https://docs.cycling74.com/userguide/m4l/live_parameters/).
+
+**Valet för b7.** Vanlig MIDI-mappning och automation prioriterades. Därför är `vst~` fortsatt Hidden och Lives värden skickas till pluginen när den är identifierad. Den tillfälliga presetexporten används enbart för att läsa klass-ID. Ljudet återställs från parametrarna. Inställningar som pluginen aldrig rapporterar kan gå förlorade, även om de går att ändra i editorn. En framtida plugin med t.ex. en egen impulssvarsfil behöver ett eget återställningsprov.
+
+### Kontroller i b7
+
+- Live 12.4.17 på macOS laddade alla tre enheterna. I ett separat set återkom Oxford Effect 6 %, Pre +1 dB, aktiv kompensation −1 dB och Post 0 dB. Ångra återförde ett Effect-drag från 15 till 0 %. MIDI-läget visade Oxford-reglagen och alla tre matchknapparna.
+- Två Oxford-testkopior sökte efter ett avsiktligt felaktigt pluginnamn. En dialog listade QA A och QA B. Efter sparning med saknad plugin, korrigerat uppslagsnamn i testkopian och återöppning visade panelerna åter 2 respektive 7 % Effect. Ingen installation ändrades. Det var ett prov av Live-värden och paneler, utan mätning av Oxford-ljudet.
+- [Tysta ljudprov vid 96 kHz](../tests/portable/gain.md) kontrollerade ramper, torrsignal, kompensation och mätning med kända fördröjningar. Arkiv- och styrtester kontrollerade även parameteridentiteter, editorreturer, bortfall och spärr mot gamla mätvärden.
+- [Fördjupat Live-prov av b7](../tests/portable/b7-live-qa.md) omfattade sex automationskurvor, sju Rack Macros, Ångra/Gör om, redigering i alla tre VST3-fönstren, återöppning samt CPU och latens mot direkt VST3. Rack Macro räcker som mappningsprov enligt beslut. Ingen fysisk MIDI-testning krävs.
+- [Spectres latens vid projektöppning](../tests/portable/b7-live-qa.md#uppföljning-av-spectre-vid-projektöppning) är rättad i b7. Utan ändring av Quality kunde ljudet hamna 60 samplar efter direkt VST3. Efter ändringen låg 18 av 18 par rätt under uppspelning vid 96 kHz.
+- Utgå från samma VST3 direkt i Live vid bedömning av pluginreglage. Åtgärda försämringar som wrappern orsakar i vanligt arbete. Undvik speciallogik för beteenden som också uppstår direkt i Live. Avstå från extra skydd för ovanlig automation av Quality, Gain Match och Compensate. Behåll mappningarna. Gör om efter ett manuellt Macro-tryck på Gain Match är en separat dokumenterad begränsning. Inga nya Windowsprov eller prov av Decapitators AutoGain.
+
+### Tidigare plan och resultat
+
 Bygg v2 som en separat generation av Oxford Inflator, Spectre och Decapitator. Använd friheten att välja ett nytt lagringsformat och nya interna parameter-ID:n där det förenklar lösningen. Låt v1 ligga kvar på sin befintliga sökväg för äldre set. Nya Spectre-instanser ska starta med **Quality = Good** och **De-Emphasis = på**, enligt produktbeslut.
 
 **Arbetsordning.** Börja med två parallella arbeten. Lös sparning och Undo tillsammans eftersom båda berör skrivningar till Live. Utred samtidigt Decapitators exportlatens, eftersom resultatet kan avgöra vilken VST3-värd v2 behöver. Gör dessa försök med en liten prototyp innan alla tre enheter byggs om. Därefter följer Gain Match, Gain Link och slutprov.

@@ -35,10 +35,6 @@ function mappingTargets(base) {
     showInspector(base, true);
     visibleMappingBase = base;
 }
-function storedState() {
-    const data = patch.getnamed("bankState").getvalueof();
-    return String(Array.isArray(data) ? data[data.length - 1] : data || "").replace(/^symbol[, ]/, "");
-}
 function editorParameterName(i) { return parameters[i].name; }
 function controlName(i) { return "param" + i; }
 function control(index, value) {
@@ -46,14 +42,13 @@ function control(index, value) {
     const normalized = toPlugin(index, value);
     // The panel drags relative to the value it shows, so an older returned value must not reach it.
     if (phase === "ready" && takeLiveReturn(index, normalized)) return;
-    controlChanged(index);
     panel().message("param", index, normalized);
     if (phase === "ready") {
         noteParameter(index,normalized);
         if (pluginTakes(index, normalized)) outlet(0, "param", index, normalized);
     }
 }
-// Live's 39 parameters restore everything the panel and the editor can change, so neither saves the bank.
+// Panel and editor share the same 39 Live parameters.
 function param(index, normalized) {
     if (phase !== "ready" || !parameters[index]) return;
     // Choices snap to Live's steps so that the plug-in and Live hold the same value.
@@ -74,7 +69,6 @@ function syncPlugin() {
     forgetPluginValues();
     values.forEach((v, i) => { if (pluginTakes(i, v)) outlet(0, "param", i, v); });
 }
-const loadTimeout = new Task(function () { if (phase === "loading") loaderror("The VST3 host did not respond."); }, this);
 const warningTask = new Task(flush, this);
 function initialized() {
     applyView(Number(patch.getnamed("spectreView").getvalueof()) === 1);
@@ -86,27 +80,16 @@ function initialized() {
     if (phase === "cold") { syncPlugin(); load(); }
     else if (phase === "ready") syncPlugin();
 }
-function load() {
-    audition(0);
-    clear(); status("loading"); loadTimeout.schedule(15000);
-    loadSavedPlugin();
-}
-// A new instance saves no bank. Saving one would put an extra entry in Undo right after
-// the device is inserted.
 function ready() {
-    loadTimeout.cancel(); clear(); status("ready"); syncPlugin();
+    status("ready");
+    syncPlugin();
     audition(patch.getnamed("deltaListen").getvalueof());
 }
-function action() {
-    if (isLoadFailure(phase)) retry();
-    else if (phase === "ready") outlet(0, "openPlugin");
-}
 function cleanup() {
-    cancelRetry();
     if (transportObserver) { transportObserver.property = ""; transportObserver = null; }
-    resetEditorCapture(); loadTimeout.cancel(); clear();
+    resetEditorCapture();
+    clear();
 }
-
 
 // Presentation only. The existing face and DSP stay alive across width changes.
 let compactView = false;

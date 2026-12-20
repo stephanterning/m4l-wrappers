@@ -132,10 +132,8 @@
           "maxclass": "v8ui",
           "filename": "wrapper-warning-overlay.js",
           "numinlets": 1,
-          "numoutlets": 1,
-          "outlettype": [
-            ""
-          ],
+          "numoutlets": 0,
+          "outlettype": [],
           "jsarguments": [
             0.2073170731707317,
             0.4847560975609756,
@@ -154,7 +152,7 @@
             656,
             169.0
           ],
-          "annotation": "If the VST3 is missing or fails to load, click Retry to try loading it again. When the plug-in editor is open, click the shaded area to close it.",
+          "annotation": "If the plug-in is unavailable, check the VST3 installation and reopen this Live Set to restore your settings.",
           "annotation_name": "Plug-in status"
         }
       },
@@ -835,43 +833,6 @@
           "varname": "editorButton",
           "annotation": "Opens the Oxford Inflator plug-in editor.",
           "annotation_name": "Open plug-in"
-        }
-      },
-      {
-        "box": {
-          "id": "ox-bankState",
-          "maxclass": "newobj",
-          "numinlets": 1,
-          "numoutlets": 3,
-          "outlettype": [
-            "",
-            "",
-            ""
-          ],
-          "patching_rect": [
-            370.0,
-            655.0,
-            250.0,
-            20.0
-          ],
-          "restore": [
-            "none"
-          ],
-          "saved_attribute_attributes": {
-            "valueof": {
-              "parameter_invisible": 1,
-              "parameter_longname": "Sonnox state",
-              "parameter_modmode": 0,
-              "parameter_shortname": "Sonnox state",
-              "parameter_type": 3
-            }
-          },
-          "saved_object_attributes": {
-            "parameter_enable": 1,
-            "parameter_mappable": 0
-          },
-          "text": "pattr bankState @parameter_enable 1 @thru 0",
-          "varname": "bankState"
         }
       },
       {
@@ -1749,7 +1710,12 @@
           ],
           "text": "p preGain",
           "numinlets": 3,
-          "numoutlets": 2
+          "numoutlets": 3,
+          "outlettype": [
+            "signal",
+            "signal",
+            "signal"
+          ]
         }
       },
       {
@@ -1764,8 +1730,13 @@
             22
           ],
           "text": "p postGainAndMeter",
-          "numinlets": 7,
-          "numoutlets": 3
+          "numinlets": 8,
+          "numoutlets": 3,
+          "outlettype": [
+            "signal",
+            "signal",
+            ""
+          ]
         }
       },
       {
@@ -1781,25 +1752,6 @@
           ],
           "numinlets": 3,
           "numoutlets": 4
-        }
-      },
-      {
-        "box": {
-          "id": "bankTurn",
-          "varname": "bankTurn",
-          "maxclass": "newobj",
-          "text": "deferlow",
-          "numinlets": 1,
-          "numoutlets": 1,
-          "outlettype": [
-            ""
-          ],
-          "patching_rect": [
-            30,
-            1500,
-            65,
-            21
-          ]
         }
       },
       {
@@ -2513,18 +2465,6 @@
       {
         "patchline": {
           "source": [
-            "warning-overlay",
-            0
-          ],
-          "destination": [
-            "ox-ctrl",
-            0
-          ]
-        }
-      },
-      {
-        "patchline": {
-          "source": [
             "ox-in",
             0
           ],
@@ -2698,7 +2638,7 @@
           ],
           "destination": [
             "wrapperOutput",
-            6
+            7
           ]
         }
       },
@@ -2731,18 +2671,6 @@
           "source": [
             "wrapperOutput",
             2
-          ],
-          "destination": [
-            "ox-ctrl",
-            0
-          ]
-        }
-      },
-      {
-        "patchline": {
-          "source": [
-            "bankTurn",
-            0
           ],
           "destination": [
             "ox-ctrl",
@@ -2857,6 +2785,18 @@
             0
           ]
         }
+      },
+      {
+        "patchline": {
+          "source": [
+            "driveRamp",
+            2
+          ],
+          "destination": [
+            "wrapperOutput",
+            6
+          ]
+        }
       }
     ],
     "parameters": {
@@ -2903,11 +2843,6 @@
       "obj-8": [
         "Input Gain",
         "Input",
-        0
-      ],
-      "ox-bankState": [
-        "Sonnox state",
-        "Sonnox state",
         0
       ],
       "ox-driveLink": [

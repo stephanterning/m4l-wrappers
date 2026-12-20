@@ -115,32 +115,23 @@ for (const [device, edits] of [
         assert.equal(snapshots.length,0,'a panel edit saved the bank');
     }
     {
-        // With the audio engine off, Live does not take a value from its live.* control. The
-        // wrapper writes it at the end of the UI turn, except where a Macro holds the parameter.
-        const [a,b]=[0,1].map(i=>ctx.toLive(i,.15));
-        const macro=ctx.toLive(3,.9), heldByMacro=live.get(3);
-        sent.length=0;
-        for(const [i,v] of [[0,a],[1,b],[3,macro]]){dials.set(ctx.controlName(i),v);ctx.control(i,v);}
-        assert.deepEqual(sent,[0,1,3],'a control change must still reach the plug-in');
-        assert.equal(turns.filter(t=>t==='controlsChanged').length,1);
+        // Panel edits reach vst~ without an additional Live API write, even if DSP is stopped.
         const before=writes.length;
-        endTurns();
-        assert.deepEqual(writes.slice(before),[0,1]);
-        assert.ok(Math.abs(live.get(0)-a)<1e-9&&Math.abs(live.get(1)-b)<1e-9);
-        assert.equal(live.get(3),heldByMacro);
-        // Live returns the written values through the controls. That return is no new change.
-        ctx.control(0,a);ctx.control(1,b);
-        assert.deepEqual(turns,[]);
-        // While the scheduler runs, so does the engine, and Live takes the value itself.
-        vm.runInContext('lastClockTick=Date.now()',ctx);
-        dials.set(ctx.controlName(0),ctx.toLive(0,.85));ctx.control(0,ctx.toLive(0,.85));
-        assert.deepEqual(turns,[]);
+        sent.length=0;
+        for(const i of [0,1,3])ctx.control(i,ctx.toLive(i,i === 3 ? 0.9 : 0.15));
+        assert.deepEqual(sent,[0,1,3]);
+        assert.deepEqual(turns,device==='decapitator' ? ['liveTurnEnded'] : []); endTurns();
+        assert.equal(writes.length,before);
     }
     const patch=JSON.parse(fs.readFileSync(path.join(dir,'device.maxpat'))).patcher;
     for(const [id,target] of [['hostTurn','maxHostControl'],['bankTurn','ox-ctrl']]){
+        if(id==='bankTurn' && device!=='decapitator'){
+            assert(!patch.boxes.some(b=>b.box.id===id));
+            continue;
+        }
         assert.ok(patch.boxes.some(b=>b.box.id===id&&b.box.text==='deferlow'));
         assert.ok(patch.lines.some(l=>l.patchline.source[0]===id&&l.patchline.destination[0]===target));
     }
-    assert.equal(JSON.parse(fs.readFileSync(path.join(dir,'device.json'))).product.uiQueueStartup,true);
+    assert(!patch.boxes.some(b=>b.box.varname==='bankState'));
     console.log(device+' editor changes reach Live without a bank, with the audio clock stopped.');
 }

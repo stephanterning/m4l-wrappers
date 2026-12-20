@@ -132,10 +132,8 @@
           "maxclass": "v8ui",
           "filename": "wrapper-warning-overlay.js",
           "numinlets": 1,
-          "numoutlets": 1,
-          "outlettype": [
-            ""
-          ],
+          "numoutlets": 0,
+          "outlettype": [],
           "jsarguments": [
             0.16113744075829384,
             0.5995260663507109,
@@ -154,7 +152,7 @@
             844,
             169.0
           ],
-          "annotation": "Shows whether the Decapitator VST3 is available. When its editor is open, click Close to return to the wrapper.",
+          "annotation": "If the plug-in is unavailable, check the VST3 installation and reopen this Live Set to restore your settings.",
           "annotation_name": "Decapitator plug-in status"
         }
       },
@@ -468,43 +466,6 @@
           "varname": "face",
           "annotation": "Choose style A (Ampex 350 tape preamp), E (Chandler/EMI TG Channel), N (Neve 1057), T (Culture Vulture triode) or P (Culture Vulture pentode). Use Drive and Punish to shape saturation. Auto controls the internal output trim. Open plug-in shows the original editor.",
           "annotation_name": "Decapitator"
-        }
-      },
-      {
-        "box": {
-          "id": "ox-bankState",
-          "maxclass": "newobj",
-          "numinlets": 1,
-          "numoutlets": 3,
-          "outlettype": [
-            "",
-            "",
-            ""
-          ],
-          "patching_rect": [
-            370.0,
-            655.0,
-            250.0,
-            20.0
-          ],
-          "restore": [
-            "none"
-          ],
-          "saved_attribute_attributes": {
-            "valueof": {
-              "parameter_invisible": 1,
-              "parameter_longname": "Decapitator state",
-              "parameter_modmode": 0,
-              "parameter_shortname": "Decapitator state",
-              "parameter_type": 3
-            }
-          },
-          "saved_object_attributes": {
-            "parameter_enable": 1,
-            "parameter_mappable": 0
-          },
-          "text": "pattr bankState @parameter_enable 1 @thru 0",
-          "varname": "bankState"
         }
       },
       {
@@ -1765,7 +1726,12 @@
           ],
           "text": "p preGain",
           "numinlets": 3,
-          "numoutlets": 2
+          "numoutlets": 3,
+          "outlettype": [
+            "signal",
+            "signal",
+            "signal"
+          ]
         }
       },
       {
@@ -1780,8 +1746,13 @@
             22
           ],
           "text": "p postGainAndMeter",
-          "numinlets": 7,
-          "numoutlets": 3
+          "numinlets": 8,
+          "numoutlets": 3,
+          "outlettype": [
+            "signal",
+            "signal",
+            ""
+          ]
         }
       },
       {
@@ -2654,18 +2625,6 @@
       {
         "patchline": {
           "source": [
-            "warning-overlay",
-            0
-          ],
-          "destination": [
-            "ox-ctrl",
-            0
-          ]
-        }
-      },
-      {
-        "patchline": {
-          "source": [
             "ox-in",
             0
           ],
@@ -2839,7 +2798,7 @@
           ],
           "destination": [
             "wrapperOutput",
-            6
+            7
           ]
         }
       },
@@ -3022,6 +2981,18 @@
             0
           ]
         }
+      },
+      {
+        "patchline": {
+          "source": [
+            "driveRamp",
+            2
+          ],
+          "destination": [
+            "wrapperOutput",
+            6
+          ]
+        }
       }
     ],
     "parameters": {
@@ -3029,11 +3000,6 @@
         "Delta Listen",
         "Delta Listen",
         1
-      ],
-      "ox-bankState": [
-        "Decapitator state",
-        "Decapitator state",
-        0
       ],
       "ox-driveLink": [
         "Drive Link",

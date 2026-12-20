@@ -10,14 +10,7 @@ function editorParameterName(i){return liveNames[i];}
 function controlName(i){return names[i];}
 function toPlugin(i,value){return (value-low[i])/(high[i]-low[i]);}
 function toLive(i,v){return low[i]+Math.max(0,Math.min(1,v))*(high[i]-low[i]);}
-// Retain the existing storage key so older Live sets can restore VST3 state.
-function storedState(){
-    const data=patch.getnamed("bankState").getvalueof();
-    if(Array.isArray(data))return String(data[data.length-1]||"");
-    return String(data||"").replace(/^symbol[, ]/,"");
-}
 const warningTask=new Task(flush,this);
-const loadTimeout=new Task(function(){if(phase==="loading")loaderror("The VST3 host did not respond.");},this);
 function panel(){return patch.getnamed("face");}
 function update(i,v){panel().message("value",i,v);}
 function control(i,value){
@@ -26,7 +19,6 @@ function control(i,value){
         const normalized=(v-low[i])/(high[i]-low[i]);
         noteParameter(i,normalized);
         if(takeLiveReturn(i,normalized))return;
-        controlChanged(i);
         if(pluginTakes(i,normalized))outlet(0,"param",i,normalized);
     }
 }
@@ -34,14 +26,12 @@ function synced(){
     forgetPluginValues();
     for(let i=0;i<8;i++)control(i,Number(patch.getnamed(names[i]).getvalueof()));
 }
-// Live's eight parameters restore a new instance, so it saves no bank. Saving one would
-// put an extra entry in Undo right after the device is inserted.
-function ready(){loadTimeout.cancel();clear();status("ready");synced();audition(patch.getnamed("deltaListen").getvalueof());}
+// Recall the eight mapped values without adding a separate Undo step.
+function ready(){status("ready");synced();audition(patch.getnamed("deltaListen").getvalueof());}
 function edited(i,v){
     if(phase!=="ready"||i<0||i>=8)return;
     let value=low[i]+Math.max(0,Math.min(1,v))*(high[i]-low[i]);value=Math.round(value*(i<4?100000:1))/(i<4?100000:1);
     noteParameter(i,v);update(i,value);
-    // Live's eight parameters restore everything the editor can change, so the bank is not saved here.
     editReachesLive(i,v);
 }
 const expandedControls = [...pointerControls, "inputMeter", "outputMeter", "compensateOutputLabel",
@@ -95,12 +85,5 @@ function initialized(){
     panel().message("posttrim",patch.getnamed("postOutput").getvalueof());
     syncGains();watchTransport();watchSelection();if(phase==="cold")load();else if(phase==="ready")synced();
 }
-function load(){
-    // Suspend audition without overwriting Live's restored or mapped Delta value.
-    audition(0);
-    clear();status("loading");loadTimeout.schedule(15000);
-    loadSavedPlugin();
-}
-function action(){if(isLoadFailure(phase))retry();else if(phase==="ready")outlet(0,"openPlugin");}
-function cleanup(){cancelRetry();if(transportObserver){transportObserver.property="";transportObserver=null;}if(selectionObserver){selectionObserver.property="";selectionObserver=null;}resetEditorCapture();loadTimeout.cancel();clear();}
+function cleanup(){if(transportObserver){transportObserver.property="";transportObserver=null;}if(selectionObserver){selectionObserver.property="";selectionObserver=null;}resetEditorCapture();clear();}
 

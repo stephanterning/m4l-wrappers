@@ -39,7 +39,7 @@ def directory(data):
 
 
 def compatibility_signature(patch):
-    # Captured from the public v1.4 devices. Covers automation identities,
+    # Captured from verified b6 archives, normalized to v1.4 minus the retired bank. Covers automation identities,
     # parameter metadata, initial values, preset storage and Live parameter banks.
     parameters = [row["box"] for row in patch["boxes"]
                   if "valueof" in row["box"].get("saved_attribute_attributes", {})]
@@ -68,7 +68,7 @@ def verify(candidate, expected):
     files = directory(candidate.read_bytes())
     after = json.loads(files[candidate.name][1].rstrip(b"\0"))["patcher"]
     # Check v2 additions first, then verify the remaining control contract against
-    # the independently captured v1.4 fixtures.
+    # the normalized parameter fixtures.
     prior = deepcopy(after)
     product = candidate.name.split(" Wrapper V2.")[0]
     old_product_name = "Oxford" if product == "Oxford Inflator" else product
@@ -273,17 +273,25 @@ def verify(candidate, expected):
     assert after["platform_compatibility"] == 0
     host = boxes["maxPlugin"]
     assert host["text"].startswith("vst~ 2 2 @prefer VST3") and "@parameter_enable 1" in host["text"]
-    assert boxes[names["bankState"]]["restore"] == ["none"]
+    host_param = host["saved_attribute_attributes"]["valueof"]
+    assert (host_param["parameter_type"], host_param["parameter_invisible"]) == (3, 2)  # Hidden Blob
+    assert "bankState" not in names and "ox-bankState" not in after["parameters"]
+    assert overlay["numoutlets"] == 0
+    assert "Retry" not in files[overlay["filename"]][1].decode()
+    assert "reopen this Live Set" in boxes[names["ctrl"]]["code"]
     for stage in ("driveRamp", "wrapperOutput"):
         check_embedded_graph(boxes[stage]["patcher"])
     assert (("maxHostControl", 2), ("driveRamp", 2)) in edges
     output_control = boxes["wrapperOutput"]["numinlets"] - 1
     assert (("maxHostControl", 3), ("wrapperOutput", output_control)) in edges
-    assert output_control == 6
+    assert output_control == 7
+    assert (("driveRamp", 2), ("wrapperOutput", 6)) in edges
+    post = boxes["wrapperOutput"]["patcher"]
+    for ch in range(2):
+        assert any(l["patchline"]["source"] == ["trim", ch+2] and
+                   l["patchline"]["destination"] == ["portableMeter", ch] for l in post["lines"])
     assert (("deltaListen", 0), ("deltaListenCtl", 0)) in edges
     assert (("deltaListenCtl", 0), (names["ctrl"], 0)) in edges
-    assert (("maxHostControl", 1), ("deltaLatency", 0)) in edges
-    assert (("deltaLatency", 0), ("wrapperOutput", output_control)) in edges
     for ch in (0, 1):
         assert (("driveRamp", ch), ("wrapperOutput", 4 + ch)) in edges
     assert (("wrapperOutput", 2), (names["ctrl"], 0)) in edges
@@ -305,6 +313,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("devices", type=Path)
     args = parser.parse_args()
-    signatures = json.loads(Path(__file__).with_name("v1.4-parameters.json").read_text())
+    signatures = json.loads(Path(__file__).with_name("v2-parameters.json").read_text())
     for name, signature in signatures.items():
         verify(args.devices / name.replace(" Wrapper.", " Wrapper V2."), signature)

@@ -6,104 +6,37 @@ function loadedName() {
     const id = patch.getnamed("maxPlugin").getattr("currentplug");
     return Array.isArray(id) ? id[0] : id;
 }
-const temp = "Tempfolder:/m4l-host-" + Date.now() + "-" + Math.floor(Math.random() * 0x100000000).toString(16);
-const exportPath = temp + "-export.vstpreset";
-const presetPath = temp + "-import.vstpreset";
-const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-const restoreProbe = product.restoreProbe ?? 1;
+// Only the VST3 class identifier is needed from the temporary export.
+function matchesClass() {
+    const path = "Tempfolder:/m4l-host-" + Date.now() + "-" + Math.random().toString(16).slice(2) + ".vstpreset";
+    outlet(0, "write", path);
+    const file = new File(path, "readwrite");
+    try {
+        if (!file.isopen || file.eof < 48) return false;
+        const header = String.fromCharCode(...file.readbytes(40));
+        return header.slice(0, 8) === "VST3\x01\0\0\0" && header.slice(8).toUpperCase() === product.cid;
+    } finally {
+        if (file.isopen) file.eof = 0;
+        file.close();
+    }
+}
 const gainParameters = product.autoGain;
 const knownTrim = 0, automaticTrim = 1, unknownTrim = 2;
-let phase = "idle", state = "-", names = [], mapping = [], inverse = [];
+let phase = "idle", names = [], mapping = [], inverse = [];
 let attempts, reportedLatency = -1;
-const restoreError = "The plug-in could not restore its state from this Live Set.";
-let probeValue, probeReply, probePass, expectedChunks;
 let autoGainEnabled = false, lastDrive, trimDisplay;
 let wetHeld = false;
-const recallTask = new Task(importAndCheck, this);
 const inspectTask = new Task(inspect, this);
-const finishTask = new Task(finish, this);
 let latencyCheckPending = false;
 const latencyTask = new Task(function () {
     latencyCheckPending = false;
     if (phase === "ready") outlet(0, "get", -10);
 }, this);
 
-function decode(text) {
-    if (!text || text.length % 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(text)) throw Error("Invalid saved state.");
-    const bytes = [];
-    for (let i = 0; i < text.length; i += 4) {
-        let bits = 0;
-        for (let j = 0; j < 4; j++) bits = (bits << 6) | Math.max(0, alphabet.indexOf(text[i+j]));
-        bytes.push((bits >>> 16) & 255);
-        if (text[i+2] !== "=") bytes.push((bits >>> 8) & 255);
-        if (text[i+3] !== "=") bytes.push(bits & 255);
-    }
-    return bytes;
-}
-function writeFile(path, bytes) {
-    const f = new File(path, "write");
-    try {
-        if (!f.isopen) throw Error("Could not open the temporary preset.");
-        f.eof = 0;
-        for (let i = 0; i < bytes.length; i += 4096) f.writebytes(bytes.slice(i, i+4096));
-        if (f.position !== bytes.length) throw Error("Could not write the temporary preset.");
-    } finally { f.close(); }
-}
-function bytesOf(text) { return Array.from(text, c => c.charCodeAt(0)); }
-function little(value, n) {
-    const bytes = [];
-    while (n--) { bytes.push(value % 256); value = Math.floor(value / 256); }
-    return bytes;
-}
-function legacyPreset(bytes) {
-    return bytesOf("VST3").concat(little(1,4),bytesOf(product.cid),little(48+bytes.length,8),bytes,
-        bytesOf("List"),little(1,4),bytesOf("Comp"),little(48,8),little(bytes.length,8));
-}
-// The VST3 preset directory uses little-endian 64-bit offsets. Reject unsafe indexes
-// before extracting the vendor's opaque component or handing a saved preset to Max.
-function parsePreset(bytes) {
-    function tag(at, size) { return String.fromCharCode(...bytes.slice(at, at + size)); }
-    function integer(at, size) {
-        if (at < 0 || at + size > bytes.length) throw Error("Incomplete VST3 directory.");
-        let value = 0;
-        for (let i = size-1; i >= 0; i--) value = value * 256 + bytes[at+i];
-        if (!Number.isSafeInteger(value)) throw Error("Invalid VST3 offset.");
-        return value;
-    }
-    if (bytes.length < 76 || tag(0,4) !== "VST3" || integer(4,4) !== 1 ||
-        tag(8,32).toUpperCase() !== product.cid) throw Error("Unexpected VST3 preset.");
-    const at = integer(40,8);
-    if (at < 48 || tag(at,4) !== "List") throw Error("Invalid VST3 directory.");
-    const count = integer(at+4,4);
-    if (count > (bytes.length-at-8)/20) throw Error("Incomplete VST3 directory.");
-    let component, controller;
-    for (let i = 0; i < count; i++) {
-        const ix = at + 8 + 20*i, name = tag(ix,4);
-        const offset = integer(ix+4,8), length = integer(ix+12,8);
-        if (offset < 48 || offset > at || length > at-offset) throw Error("Invalid VST3 chunk.");
-        if (name === "Comp") {
-            if (component || !length) throw Error("Invalid VST3 component state.");
-            component = bytes.slice(offset, offset+length);
-        } else if (name === "Cont") {
-            if (controller) throw Error("Duplicate VST3 controller state.");
-            controller = bytes.slice(offset, offset+length);
-        }
-    }
-    if (!component) throw Error("No VST3 component state.");
-    return {component, controller};
-}
-function readFile(path) {
-    const f = new File(path, "read");
-    try {
-        if (!f.isopen || f.eof <= 0) throw Error("The plug-in snapshot could not be read.");
-        const bytes = f.readbytes(f.eof);
-        if (!bytes || bytes.length !== f.eof) throw Error("Incomplete plug-in snapshot.");
-        return bytes;
-    } finally { f.close(); }
-}
 function setLatency(value) {
     if (!Number.isInteger(value) || value < 0 || value === reportedLatency) return;
     reportedLatency = value;
+    outlet(3, "latency", value);
     outlet(1, "latency", value);
 }
 function fail(detail) {
@@ -112,58 +45,39 @@ function fail(detail) {
     setLatency(0);
     outlet(1, "loaderror", detail);
 }
-// Plugin lookup and preset recall can complete with the Live audio engine off.
-// deferlow runs on the UI queue even when a timed scheduler Task cannot run.
-let loadTicket = 0;
-function hostStep(which) {
-    patch.getnamed("hostTurn").message("hostTurnReady",loadTicket,which);
+// The UI turn handles synchronous discovery even when the audio clock is stopped.
+// Bound the wait for a plug-in that Max has not finished loading.
+function hostTurnReady() {
+    if (phase === "discovering" && loadedName()) inspect();
+    else if (phase === "mapped") commitReady();
 }
-function hostTurnReady(ticket,which) {
-    if (ticket !== loadTicket) return;
-    if (which === "inspect" && phase === "discovering") {
-        if (loadedName()) { inspectTask.cancel(); inspect(); }
-    } else if (which === "read" && phase === "restoring") importAndCheck();
-    else if (which === "verifyPreset" && phase === "restoring" && expectedChunks) verifyImportedPreset();
-    else if (which === "finish" && phase === "restoring") finish();
-}
-function load(encoded) {
-    ++loadTicket;
-    expectedChunks = null;
-    const firstLoad = phase === "idle";
-    inspectTask.cancel(); finishTask.cancel(); recallTask.cancel(); latencyTask.cancel();
-    latencyCheckPending = false;
-    wetHeld = false;
-    outlet(3, "wet", 0); setLatency(0);
+function load() {
+    if (phase !== "idle") return;
+    outlet(3, "wet", 0);
+    setLatency(0);
     phase = "discovering";
-    state = String(encoded); attempts = 0;
-    if (gainParameters) {
-        autoGainEnabled = false;
-        lastDrive = undefined;
-        trimDisplay = undefined;
-    }
-    const current = loadedName();
-    if (!firstLoad && current) {
-        outlet(0, "disable", 1);
-        outlet(0, "drop");
-    }
-    // Max can already have restored this instance during Set loading.
-    // Retry always performs a fresh name lookup.
-    if (!firstLoad || current !== "C74_VST3:/" + product.name)
+    attempts = 0;
+    if (loadedName() !== "C74_VST3:/" + product.name)
         outlet(0, "plug_vst3", product.name);
+    patch.getnamed("hostTurn").message("hostTurnReady");
     inspectTask.schedule(250);
-    if (product.uiQueueStartup) hostStep("inspect");
 }
 function inspect() {
-    const id = loadedName();
-    if (!id && ++attempts < 12) { inspectTask.schedule(250); return; }
-    if (!id) { fail("Install the VST3 in a standard VST3 folder so Max can find it."); return; }
+    if (phase !== "discovering") return;
+    inspectTask.cancel();
+    if (!loadedName()) {
+        if (++attempts < 12) inspectTask.schedule(250);
+        else {
+            phase = "failed";
+            outlet(1, "missing");
+        }
+        return;
+    }
     outlet(0, "disable", 0);
     // Max can resolve another format with the same display name. Confirm the
     // portable VST3 class ID from the vendor preset before enabling audio.
     try {
-        writeFile(exportPath, []);
-        outlet(0, "write", exportPath);
-        parsePreset(readFile(exportPath));
+        if (!matchesClass()) throw Error("Unexpected VST3 class");
     } catch (error) { fail("The expected VST3 plug-in could not be loaded."); return; }
     phase = "parameters";
     names = [];
@@ -181,75 +95,14 @@ function inspect() {
         }
         inverse[mapping[i]] = i;
     }
-    phase = "restoring";
-    try {
-        if (state !== "-") {
-            const full = state.startsWith("preset1_");
-            const bytes = full ? decode(state.slice(8)) : legacyPreset(decode(state));
-            const chunks = parsePreset(bytes);
-            writeFile(presetPath, bytes);
-            probePass = 0;
-            if (product.verifyPresetChunks) {
-                expectedChunks = chunks;
-                outlet(0,"read",presetPath);
-                hostStep("verifyPreset");
-            } else prepareReadback();
-            return;
-        }
-    } catch (error) { fail(restoreError); return; }
-    if (product.uiQueueStartup) hostStep("finish"); else finishTask.schedule(120);
-}
-// With DSP stopped, Soundtoys can restore its state while Max's parameter cache
-// still reports the last host write. Verify a fresh export before using the
-// parameter probe. Compare vendor state only, since hosts may add preset metadata.
-function verifyImportedPreset() {
-    const expected = expectedChunks;
-    expectedChunks = null;
-    const equal = (a,b) => !!b && a.length === b.length && a.every((v,i)=>v===b[i]);
-    try {
-        writeFile(exportPath, []);
-        outlet(0,"write",exportPath);
-        const actual = parsePreset(readFile(exportPath));
-        if (equal(expected.component,actual.component) &&
-            (!expected.controller?.length || equal(expected.controller,actual.controller))) {
-            commitReady();
-            return;
-        }
-    } catch (error) { /* A plugin can serialize an equivalent preset differently. */ }
-    prepareReadback();
-}
-// vst~ does not return a success flag for read. While muted, change one continuous
-// parameter and verify the preset replaces it. A second marker handles a real
-// preset whose stored value happens to equal the first marker. The wrapper never
-// sends these private host edits to Live or stores them in the instance bank.
-function prepareReadback() {
-    probeValue = probePass === 0 ? 0.25 : 0.75;
-    outlet(0, [mapping[restoreProbe], probeValue]);
-    if (product.uiQueueStartup) hostStep("read"); else recallTask.schedule(100);
-}
-function importAndCheck() {
-    if (phase !== "restoring") return;
-    probeReply = null;
-    outlet(0, "get", mapping[restoreProbe]);
-    if (probeReply === null || Math.abs(probeReply-probeValue) > 0.01) { fail(restoreError); return; }
-    outlet(0, "read", presetPath);
-    if (product.uiQueueStartup) hostStep("finish"); else finishTask.schedule(150);
-}
-function finish() {
-    if (phase !== "restoring") return;
-    if (state !== "-") {
-        probeReply = null;
-        outlet(0, "get", mapping[restoreProbe]);
-        if (probeReply === null) { fail(restoreError); return; }
-        if (Math.abs(probeReply-probeValue) < 0.01) {
-            if (probePass++ === 0) { prepareReadback(); return; }
-            fail(restoreError); return;
-        }
-    }
-    commitReady();
+    phase = "mapped";
+    patch.getnamed("hostTurn").message("hostTurnReady");
 }
 function commitReady() {
     phase = "ready";
+    // Spectre can still report zero 50 ms after recall in a multi-instance Set.
+    // Share one delayed read with the parameter writes below. Audio starts normally.
+    if (product.initialLatencyCheckMs) scheduleLatencyCheck(product.initialLatencyCheckMs);
     outlet(1, "ready");
     if (phase !== "ready") return;
     outlet(0, "get", -10);
@@ -286,7 +139,6 @@ function parameterChanged(index, value) {
     if (index === -10) { if (phase === "ready") setLatency(value); return; }
     const slot = inverse[index];
     if (slot === undefined || !Number.isFinite(value) || value < 0 || value > 1) return;
-    if (phase === "restoring") { if (slot === restoreProbe) probeReply = value; return; }
     if (phase !== "ready") return;
     observeAutoGain(slot, value);
     updateDeltaBypass(slot, value);
@@ -326,6 +178,7 @@ function openPlugin() {
 }
 function drive(db) { outlet(2, "output", db); }
 function matchrevision(revision) { outlet(3, "revision", revision); }
+function compensate(active) { outlet(3, "compensate", active); }
 function output(db) { outlet(3, "output", db); }
 function audition(active) { outlet(3, "audition", active); }
 function metering(token) {
@@ -347,11 +200,11 @@ function latencyAfterEdit(slot) {
     if (product.latencyParameters?.includes(product.parameters[slot])) refreshLatency();
     else scheduleLatencyCheck();
 }
-function scheduleLatencyCheck() {
+function scheduleLatencyCheck(delayMs = 50) {
     // A processor may apply the change on a later audio block. Several automated
     // writes share one read. An ongoing gesture must not postpone it indefinitely.
     if (latencyCheckPending) return;
     latencyCheckPending = true;
-    latencyTask.schedule(50);
+    latencyTask.schedule(delayMs);
 }
-function notifydeleted() { inspectTask.cancel(); finishTask.cancel(); recallTask.cancel(); latencyTask.cancel(); }
+function notifydeleted() { inspectTask.cancel(); latencyTask.cancel(); }

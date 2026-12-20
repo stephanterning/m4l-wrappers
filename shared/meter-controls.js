@@ -27,15 +27,16 @@ function syncGains(){
     driveLinked=Number(patch.getnamed("driveLink").getvalueof())!==0;
     showCompensationState();
     outlet(0,"drive",driveDb);
-    applyOutputGain();
+    outlet(0,"output",outputDb);
+    syncCompensation();
 }
 function driveLinkChanged(value){
     const linked=Number(value)!==0;
     if(driveLinked===linked)return;
     driveLinked=linked;
     showCompensationState();
-    if(driveDb!==0)gainChanged();
-    applyOutputGain();
+    gainChanged();
+    syncCompensation();
 }
 function watchTransport(){
     if(transportObserver)return;
@@ -68,18 +69,21 @@ function drive(db){
     driveDb=db;
     outlet(0,"drive",db);
     gainChanged();
-    if(driveLinked)applyOutputGain();
+    if(driveLinked)showCompensation();
 }
 function outputTrim(db){
     db=Number(db);
     if(db===outputDb)return;
     outputDb=db;
     gainChanged();
-    applyOutputGain();
+    outlet(0,"output",outputDb);
 }
-function applyOutputGain(){
+function syncCompensation(){
+    outlet(0,"compensate",Number(driveLinked));
+    showCompensation();
+}
+function showCompensation(){
     const compensation=driveLinked ? -driveDb : 0;
-    outlet(0,"output",outputDb+compensation);
     const rounded=Number(compensation.toFixed(1));
     const text=(rounded>0 ? "+" : "")+rounded.toFixed(1)+" dB";
     if(text!==lastCompensationText){
