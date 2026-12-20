@@ -1,0 +1,13 @@
+device	mode	round	order	native_blocks	wrapper_blocks	native_cpu_us	wrapper_cpu_us	native_latency_samples	wrapper_latency_samples	native_rms	wrapper_rms	lag_left_samples	lag_right_samples	max_abs_difference_after_shift
+Decapitator	default	1	Native-Wrapper	151	152	189.666	273.75	110	62	0.04201252	0.041471649	-1	-1	0.0379969
+Decapitator	default	2	Wrapper-Native	151	152	184.291	275.292	110	62	0.04201252	0.041471649	-1	-1	0.0379969
+Oxford	split_off	1	Native-Wrapper	152	152	26.708	71.375	0	0	0.099192851	0.099192851	0	0	0
+Oxford	split_off	2	Wrapper-Native	152	152	26.458	73.459	0	0	0.099192851	0.099192851	0	0	0
+Oxford	split_on	1	Native-Wrapper	152	152	26.333	73.709	0	0	0.100067871	0.100067871	0	0	0
+Oxford	split_on	2	Wrapper-Native	152	152	26.541	80.292	0	0	0.100067871	0.100067871	0	0	0
+Spectre	Good	1	Native-Wrapper	151	151	138.792	169.084	60	60	0.092457848	0.092457848	0	0	0
+Spectre	Good	2	Wrapper-Native	151	151	139.709	160.625	60	60	0.092457848	0.092457848	0	0	1.49012e-08
+Spectre	Normal	1	Native-Wrapper	153	152	27.458	50.542	0	60	0.092466879	0.092466879	-60	-60	1.49012e-08
+Spectre	Normal	2	Wrapper-Native	152	152	28.084	50.208	0	60	0.092466879	0.092466879	-60	-60	7.45058e-09
+Spectre	Best	1	Native-Wrapper	151	151	264.084	290.458	64	0	0.092388772	0.092388772	64	64	2.98023e-08
+Spectre	Best	2	Wrapper-Native	151	151	272.083	290.667	64	0	0.092388772	0.092388772	64	64	2.98023e-08

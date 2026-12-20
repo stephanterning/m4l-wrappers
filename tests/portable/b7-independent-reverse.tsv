@@ -1,0 +1,7 @@
+device	mode	round	order	native_blocks	wrapper_blocks	native_cpu_us	wrapper_cpu_us	native_latency_samples	wrapper_latency_samples	native_rms	wrapper_rms	lag_left_samples	lag_right_samples	max_abs_difference_after_shift
+Spectre	Good	1	Wrapper-Native	152	151	139.041	161	60	60	0.092457848	0.092457848	0	0	2.98023e-08
+Spectre	Good	2	Native-Wrapper	152	151	137.167	162.625	60	60	0.092457848	0.092457848	0	0	2.98023e-08
+Spectre	Normal	1	Wrapper-Native	152	152	27.291	49.667	0	0	0.092466879	0.092466879	60	60	7.45058e-09
+Spectre	Normal	2	Native-Wrapper	152	152	27.541	50.625	0	0	0.092466879	0.092466879	0	0	1.49012e-08
+Spectre	Best	1	Wrapper-Native	151	151	269.583	291.459	64	64	0.092388772	0.092388772	-64	-64	2.98023e-08
+Spectre	Best	2	Native-Wrapper	151	151	272.75	296.458	64	64	0.092388772	0.092388772	0	0	0
