@@ -1,8 +1,8 @@
 # Åtgärdsplan för M4L Wrappers v2
 
-## Lokal utveckling efter 2.0-b7
+## Publicerad beta 2.0-b7
 
-[Black Box HG-2 Wrapper V2](hg2.md) är den fjärde wrappern och byggs lokalt med `python3 build.py hg2`. Den publicerade betan omfattar Oxford Inflator, Spectre och Decapitator.
+[Black Box HG-2 Wrapper V2 är publicerad på Gumroad](https://stephanterning.gumroad.com/l/m4l-black-box-hg-2-wrapper) som den fjärde V2-betan tillsammans med Oxford Inflator, Spectre och Decapitator. Se [HG-2-dokumentationen](hg2.md) och [slutprovet i Live 12](../tests/portable/hg2-live12-qa.md).
 
 Alla fyra använder samma [sidopaneler](../shared/wrapper.maxpat) med in- och utmätare och Gain Match samt samma [gainvisning i kompaktvyn](../shared/compact.js). HG-2:s mittpanel utelämnar VU/PPM-mätarna och separata Power- och Bypass-knappar. När Power är av eller någon av de två Bypass-parametrarna är aktiv släcks rören och panelen visar **BYPASSED**. In/Out styr enbart den parallella saturationskretsen.
 

@@ -1,6 +1,12 @@
 # Black Box HG-2 Wrapper V2
 
-This wrapper is in local development. Install and license **Black Box Analog Design HG-2** (VST3), run `python3 build.py hg2` and drag `dist/v2/Black Box HG-2 Wrapper V2.amxd` onto an audio track in Live.
+[Download the v2.0-b7 beta on Gumroad](https://stephanterning.gumroad.com/l/m4l-black-box-hg-2-wrapper) · [Live 12 QA report](../tests/portable/hg2-live12-qa.md)
+
+Install and license **Black Box Analog Design HG-2** (VST3) separately. Unzip the download and drag `Black Box HG-2 Wrapper V2.amxd` onto an audio track in Ableton Live. See the [installation guide](../README.md#installation) for the plug-in location and setup.
+
+![Black Box HG-2 Wrapper V2 v2.0-b7 with Pentode at 74%, Triode at 69%, Mix at 85% and matched input and output at −14.7 LUFS](images/hg2.png)
+
+To build the wrapper from source, run `python3 build.py hg2` from the repository root. The device is written to `dist/v2/`.
 
 ## Panel and recall
 
@@ -12,7 +18,13 @@ The expanded device is 858 pixels wide with 13 plug-in controls. The 520-pixel f
 - **Density, Input and Mix** accept vertical drags across the entire field, including the label, value and horizontal bar. Input Gain affects HG-2’s wet path. Wrapper Pre Gain affects everything entering HG-2. Density uses the plug-in’s own gain compensation.
 - The [parameter definitions](../devices/hg2/parameters.json) use the installed VST3’s percentages for the main dials. The manual describes them on a 0–10 scale. The wrapper restores mapped values via Live. Bank A–D and Meter Mode are outside the mapping.
 
-## Local verification · 20 December 2026
+## Beta verification · 20 December 2026
+
+The published build matched the direct VST3’s reported latency of 32 samples at 44.1, 48 and 96 kHz in Live 12.4.17 on macOS. The stereo comparisons showed no sample offset at any of the three rates.
+
+The [Live 12 QA report](../tests/portable/hg2-live12-qa.md) covers the shared-panel build, Set recall, automation, cold restart, original editor gestures, simulated plug-in recovery, alignment at three sample rates and offline rendering at 96 kHz. Windows remains unverified.
+
+### Earlier Live 13 beta measurements
 
 HG-2 1.10.2.0, macOS, Live 13.0b30, 96 kHz, 64-sample processing vectors. The same track alternated between native and wrapped instances in four paired measurements, reversing order every pair. Pentode 68%, Triode 54%, Saturation In, Saturation 36%, wet Mix 100%, wrapper trims at unity. Values include the path between the timing devices. The measurement is audio-thread time per block.
 
@@ -28,5 +40,3 @@ A separate Max probe used a 997 Hz tone with Pentode at 85%. Measured levels wer
 A separate Max test with the packaged host and installed VST3 toggled both Bypass indices in sequence and verified that clearing one did not clear the other. With Power Off, clearing Bypass kept Delta silent by command. The original expanded panel and Alt Tube were checked in Live. Automated checks cover archive structure, routing, parameter conversions, editor echoes, compact readouts and panel actions.
 
 The [hit-area test](../tests/hit_areas.py) confirmed the loaded dimensions of all 13 HG-2 panel controls in the Max versions bundled with Live 12 Suite and Live 13 Beta. The user also tested the revised drag areas in Live and reported that they worked well.
-
-The [Live 12 QA report](../tests/portable/hg2-live12-qa.md) covers the shared-panel build, Set recall, automation, cold restart, original editor gestures, simulated plug-in recovery, alignment at three sample rates and offline rendering at 96 kHz. Windows remains unverified.

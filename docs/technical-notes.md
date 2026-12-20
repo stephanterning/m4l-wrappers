@@ -2,7 +2,7 @@
 
 [Installation](../README.md#installation) · [Tips for best results](../README.md#tips-for-best-results) · [Changelog](changelog.md)
 
-These notes cover the three published 2.0-b7 wrappers and the HG-2 development build. The Live comparisons were made on macOS. Windows verification is pending.
+These notes cover all four published 2.0-b7 wrappers, including [Black Box HG-2 Wrapper V2](https://stephanterning.gumroad.com/l/m4l-black-box-hg-2-wrapper). The Live comparisons were made on macOS. Windows verification is pending.
 
 ## Saving and reopening Sets
 

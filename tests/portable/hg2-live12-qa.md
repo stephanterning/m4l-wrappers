@@ -2,6 +2,8 @@
 
 20 december 2026 · 2.0-b7 · kod från `3dfe50f` · Live 12.4.17 Suite · Max 9.1.5 · macOS 27.3 · HG-2 VST3 1.10.2.0
 
+> **Efter provet.** [Black Box HG-2 Wrapper V2 publicerades som beta v2.0-b7 på Gumroad](https://stephanterning.gumroad.com/l/m4l-black-box-hg-2-wrapper). Den nedladdade ZIP-filen innehöll en enda enhet, identisk med den som testades här.
+
 ## Ljud och belastning
 
 Jag byggde alla fyra enheter i ett separat Live-projekt. Första öppningen saknade projektreferenser och gav inga mätdata. Efter att projektmappen fått Abletons projektinformation laddade mätarna och enheterna korrekt.

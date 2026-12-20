@@ -2,22 +2,27 @@
 
 ## Unreleased
 
-- Added [Black Box HG-2 Wrapper V2](hg2.md) for local development. The panel shows **BYPASSED** and turns off the tube lights when Power is off or either Bypass parameter is active.
-- All four wrappers now share the same side panels and compact gain readouts.
-- Expanded the drag areas on HG-2 and Decapitator and the click areas on Spectre’s inspector dials and menus. On HG-2, drag anywhere in the Density, Input or Mix field to change its value.
+- All four wrappers now share the same side panels and compact gain readouts in the source tree.
+- Expanded the drag areas on Decapitator and the click areas on Spectre’s inspector dials and menus.
 
 ## 2.0-b7
 
-These changes apply to Oxford Inflator, Spectre and Decapitator unless noted otherwise.
+### Black Box HG-2 Wrapper V2
 
-### Gain, metering and latency
+- Released [Black Box HG-2 Wrapper V2 on Gumroad](https://stephanterning.gumroad.com/l/m4l-black-box-hg-2-wrapper) as the fourth V2 beta. See the [panel and installation guide](hg2.md).
+- The panel shows **BYPASSED** and turns off the tube lights when Power is off or either Bypass parameter is active.
+- Drag anywhere in the Density, Input or Mix field to change its value.
+
+### Oxford Inflator, Spectre and Decapitator
+
+#### Gain, metering and latency
 
 - **Compensate output** follows the same 5 ms ramp as Pre Gain, delayed to match the plug-in. You can still adjust and automate Post Gain independently.
 - **Gain Match** compares the same passage before and after processing. A latency change clears old readings and pauses LUFS, RMS and Peak matching until the meter has three seconds of fresh audio. All three buttons remain MIDI mappable.
 - **Compensate, Delta Listen and the input meter** now use at most 4095 samples of delay in their existing 4096-sample buffers. This prevents the +48 dB spike seen in testing at 4096 samples. At that latency the references arrive one sample early, so rapid Pre Gain changes can still cause a brief level change. Live receives the full reported latency. [Boundary tests](../tests/portable/gain.md#boundary-tests)
 - **Spectre** checks its latency again after loading and when playback starts. This fixed a timing error observed when opening Sets with several instances in Good mode. [Comparison with direct VST3](../tests/portable/b7-live-qa.md#uppföljning-av-spectre-vid-projektöppning)
 
-### Saving and reopening Sets
+#### Saving and reopening Sets
 
 - Live restores mapped parameters and active automation. The VST3 editor still works in both directions. Settings the plug-in never reports through a mapped parameter may be lost when reopening a Set.
 - The wrappers no longer import preset banks from earlier v2 betas. Keep a copy of the previous beta and its Sets if you need them.

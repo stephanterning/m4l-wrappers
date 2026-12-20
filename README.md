@@ -2,11 +2,11 @@
 
 Control VST3 plug-ins from Ableton Live’s Device View. Adjust the plug-in, match the output level to the input, or use **Δ** to hear what the processing changes.
 
-The published V2 wrappers cover Wavesfactory Spectre, Sonnox Oxford Inflator and Soundtoys Decapitator. A fourth wrapper, [Black Box HG-2 Wrapper V2](docs/hg2.md), is in local development.
+Four V2 wrappers are available in beta on Gumroad for Wavesfactory Spectre, Sonnox Oxford Inflator, Soundtoys Decapitator and Black Box Analog Design HG-2.
 
 **Current beta · v2.0-b7** · [What changed](docs/changelog.md#20-b7) · [Installation](#installation) · [Tips for best results](#tips-for-best-results) · [Technical notes](docs/technical-notes.md)
 
-Requires **Ableton Live 12.4 or later with Max for Live** (Max 9.1.4 or later) and a separately installed, licensed copy of the corresponding **VST3** plug-in. The three published wrappers were tested on macOS with Live 12.4.17. Windows verification is pending for this beta.
+Requires **Ableton Live 12.4 or later with Max for Live** (Max 9.1.4 or later) and a separately installed, licensed copy of the corresponding **VST3** plug-in. All four wrappers were tested on macOS with Live 12.4.17. Windows verification is pending for this beta.
 
 ## Spectre Wrapper
 
@@ -32,11 +32,13 @@ Choose one of five saturation styles, turn up Drive or engage Punish. Shape the 
 
 ![Decapitator Wrapper v2.0-b7 with style N, Punish and AutoGain on, and Post Gain at −6.1 dB matching input and output at −23.0 LUFS](docs/images/decapitator.png)
 
-## Black Box HG-2 Wrapper V2 · local development
+## Black Box HG-2 Wrapper V2
 
-Build with `python3 build.py hg2` and drag `dist/v2/Black Box HG-2 Wrapper V2.amxd` into Live. This device requires **Black Box Analog Design HG-2** (VST3). The installation steps below apply to the three published wrappers.
+Drive the Pentode and Triode stages, add Air and blend in the processed signal with Mix. Use **In/Out** to switch the parallel saturation circuit on or off. The tubes go dark and the panel shows **BYPASSED** when Power is off or Bypass is active in HG-2.
 
-**In/Out** switches only the parallel saturation circuit. Use Live’s device activator to bypass the entire wrapper, including its gain stages. The original editor retains Power and Bypass. Bypass can be active while Power stays on. The center panel follows the original control layout and omits the VU/PPM display. The standard side panels show input and output levels with LUFS, RMS and Peak matching. [Parameter mapping and tests](docs/hg2.md)
+[Download b7 on Gumroad](https://stephanterning.gumroad.com/l/m4l-black-box-hg-2-wrapper) · [Parameter mapping and tests](docs/hg2.md)
+
+![Black Box HG-2 Wrapper V2 v2.0-b7 with Pentode at 74%, Triode at 69%, Mix at 85% and matched input and output at −14.7 LUFS](docs/images/hg2.png)
 
 ## Installation
 
@@ -77,7 +79,7 @@ See the [technical notes](docs/technical-notes.md) for details on recall, Rack M
 
 ## Build from source
 
-Run this command from the repository root with Python 3.9 or later. It builds the three beta devices and the HG-2 development device in `dist/v2/`. The `V2` in each filename identifies the shared wrapper framework generation and stays the same across releases.
+Run this command from the repository root with Python 3.9 or later. It builds all four beta devices in `dist/v2/`. The `V2` in each filename identifies the shared wrapper framework generation and stays the same across releases.
 
 ```sh
 python3 build.py
@@ -111,7 +113,7 @@ When editing a panel, update the painted bounds in `tests/hit_areas.py`. Max can
 
 Preserve Live parameter identifiers when updating a wrapper. Check recall with two differently configured instances, including automation, Macro mappings and edits in the VST3 window. For supported upgrades, reopen Sets saved with the previous version after replacing the device at the same path. Test missing-plug-in recovery and compare CPU time and sample alignment against the VST3 loaded directly in Live, including modes that change latency.
 
-- [HG-2 development tests](docs/hg2.md) and the [Live 12 QA report](tests/portable/hg2-live12-qa.md) cover recall, editor sync, CPU time, latency and audio comparisons.
-- [b7 Live tests and measurements](tests/portable/b7-live-qa.md) cover recall, automation, Undo, Rack Macros and Spectre’s latency at startup for the published wrappers.
+- [HG-2 panel and test notes](docs/hg2.md) and the [Live 12 QA report](tests/portable/hg2-live12-qa.md) cover recall, editor sync, CPU time, latency and audio comparisons.
+- [b7 Live tests and measurements](tests/portable/b7-live-qa.md) cover recall, automation, Undo, Rack Macros and Spectre’s latency at startup for Oxford Inflator, Spectre and Decapitator.
 - [Silent gain and alignment tests](tests/portable/gain.md) exercise the shared audio stages in Live. The gain test can also run in standalone Max.
 - [Decapitator transfer tests](tests/portable/decapitator-transfer-final-283ab90.md) and [earlier host comparisons](tests/portable/verification.md#v2-development-on-macos) document the move to the current Max host.
