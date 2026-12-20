@@ -2,7 +2,7 @@
 
 [Download the v2.0-b7 beta on Gumroad](https://stephanterning.gumroad.com/l/m4l-black-box-hg-2-wrapper) · [Live 12 QA report](../tests/portable/hg2-live12-qa.md)
 
-Install and license **Black Box Analog Design HG-2** (VST3) separately. Unzip the download and drag `Black Box HG-2 Wrapper V2.amxd` onto an audio track in Ableton Live. See the [installation guide](../README.md#installation) for the plug-in location and setup.
+The wrapper requires a separate license for [Black Box Analog Design HG-2 VST3 from Plugin Alliance](https://www.plugin-alliance.com/products/hg-2). Install the plug-in, unzip the wrapper download and drag `Black Box HG-2 Wrapper V2.amxd` onto an audio track in Ableton Live. See the [installation guide](../README.md#installation) for the plug-in location and setup.
 
 ![Black Box HG-2 Wrapper V2 v2.0-b7 with Pentode at 74%, Triode at 69%, Mix at 85% and matched input and output at −14.7 LUFS](images/hg2.png)
 

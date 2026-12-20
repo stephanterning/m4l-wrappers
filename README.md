@@ -36,7 +36,7 @@ Choose one of five saturation styles, turn up Drive or engage Punish. Shape the 
 
 Drive the Pentode and Triode stages, add Air and blend in the processed signal with Mix. Use **In/Out** to switch the parallel saturation circuit on or off. The tubes go dark and the panel shows **BYPASSED** when Power is off or Bypass is active in HG-2.
 
-[Download b7 on Gumroad](https://stephanterning.gumroad.com/l/m4l-black-box-hg-2-wrapper) · [Parameter mapping and tests](docs/hg2.md)
+[Download the b7 wrapper on Gumroad](https://stephanterning.gumroad.com/l/m4l-black-box-hg-2-wrapper) · [Buy HG-2 VST3 at Plugin Alliance](https://www.plugin-alliance.com/products/hg-2) · [Parameter mapping and tests](docs/hg2.md)
 
 ![Black Box HG-2 Wrapper V2 v2.0-b7 with Pentode at 74%, Triode at 69%, Mix at 85% and matched input and output at −14.7 LUFS](docs/images/hg2.png)
 
