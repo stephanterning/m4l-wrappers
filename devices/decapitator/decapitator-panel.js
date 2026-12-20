@@ -162,12 +162,7 @@ function drawDial(dial) {
     } else if(mode===1) text("A",x,y+3,10,palette.accent,true,true);
     if (slot === 10) text(mode===1?"Auto":mode===2?"—":dial.display(value),x,y+r+12,8.5,mode===1?palette.accent:palette.text,true,false);
 }
-let compact = false, preDb = 0, postDb = 0;
-function layoutmode(v) { compact = Number(v) === 1; drag = null; mgraphics.redraw(); }
-var compensateOn=false;
-function driveLinkChanged(v){compensateOn=Number(v)!==0;if(compact)mgraphics.redraw();}
-function pretrim(v) { preDb = Number(v); if (compact) mgraphics.redraw(); }
-function posttrim(v) { postDb = Number(v); if (compact) mgraphics.redraw(); }
+function panelLayoutChanged() { drag = null; }
 
 function overviewDial(slot,x,y,r,label) {
     text(label,x,y-r-4,9,palette.label,true,true);
@@ -208,18 +203,7 @@ function paintOverview() {
     rect(7,122,210,20,palette.recessed);
     for(let y=124;y<142;y+=3) for(let x=9;x<216;x+=4) disk(x+y%2,y,.55,[.035,.035,.035]);
     styles.forEach((s,i)=>button({x:49+i*26,y:124,width:22,height:16,label:s.label},i===Math.round(positions[0]*4)));
-    const gray=[.28,.29,.30];
-    rect(0,145,224,24,gray); rounded(5,148,54,18,3,[.52,.55,.56]); rounded(6,149,52,16,2,gray);
-    text("Expand",32,161,10,palette.text,true,true);
-    const g=mgraphics;
-    const prefix="Pre Gain "+signedDb(preDb)+"   Post Gain ";
-    const value=signedDb(postDb-(compensateOn?preDb:0));
-    g.select_font_face("Arial","normal","normal");g.set_font_size(10);
-    const size=Math.min(10,1540/(g.text_measure(prefix)[0]+g.text_measure(value)[0]));
-    g.set_font_size(size);
-    const valueX=218-g.text_measure(value)[0];
-    text(prefix,valueX-g.text_measure(prefix)[0],161,size,palette.text,false,false);
-    text(value,valueX,161,size,compensateOn?[1,159/255,64/255]:palette.text,false,false);
+    drawWrapperFooter();
 }
 
 function paint() {
@@ -266,8 +250,7 @@ function onclick(px, py, but, cmd, shift, caps, alt, ctrl, pointer) {
     if (phase !== "ready" || (pointer && pointer.contextModifier)) return;
     if (compact) {
         const x=px*224/mgraphics.size[0], y=py*height/mgraphics.size[1];
-        if(y<23 && x>=50 && x<=174) outlet(0,"action");
-        else if(y<145 || (x>=5 && x<=59 && y>=148 && y<=166)) outlet(0,"decapLayout",0);
+        overviewClick(x,y,y<23 && x>=50 && x<=174);
         return;
     }
     const [x, y] = logical(px, py);

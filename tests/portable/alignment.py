@@ -17,7 +17,7 @@ def build(folder):
     folder.mkdir(exist_ok=True, parents=True)
     log = folder / 'alignment.jsonl'
     log.touch()
-    patch = json.loads((ROOT / 'devices/oxford-inflator/device.maxpat').read_text())['patcher']
+    patch = json.loads((ROOT / 'shared/wrapper.maxpat').read_text())['patcher']
     patch.update(boxes=[], lines=[], parameters={}, dependency_cache=[], devicewidth=190,
                  rect=[0, 0, 190, 169], openrect=[0, 0, 190, 169], digest='Silent alignment probe')
     code = f'const fileName = {json.dumps(str(log))};\nconst cases = {json.dumps(CASES)};\n'

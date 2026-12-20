@@ -1,5 +1,7 @@
 # Plan för att föra över piloten till Spectre
 
+> Historik från tidigare V2-arbete. [Aktuella beslut](atgardsplan-v2.md) gäller för nya wrappers. Vid laddningsfel öppnas setet igen efter åtgärd. Retry är borttagen.
+
 10 december 2026 · Bygger på den [godkända piloten i Oxford](pilot-oxford.md) och 2.0-b5
 
 ## Syfte

@@ -1,5 +1,7 @@
 # Genomlysning av M4L Wrappers v2
 
+> Historik från tidigare V2-arbete. [Aktuella beslut](atgardsplan-v2.md) gäller för nya wrappers. Vid laddningsfel öppnas setet igen efter åtgärd. Retry är borttagen.
+
 9 december 2026. Granskningen gäller 2.0-b4, incheckad i `82e8995` och `3c37a12` (merge `b61e6ce`). Den är uppdaterad efter implementationsagentens svar, `overlamning-v2.md`, med rättelser och de fynd därifrån som har bekräftats i koden.
 
 ## Sammanfattning

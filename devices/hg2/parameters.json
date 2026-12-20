@@ -1,0 +1,134 @@
+[
+  {
+    "vst": "Power",
+    "name": "HG-2 Power",
+    "low": 0,
+    "high": 1,
+    "initial": 1,
+    "choices": [
+      "Off",
+      "On"
+    ]
+  },
+  {
+    "vst": "Pentode",
+    "name": "Pentode",
+    "low": 0,
+    "high": 100,
+    "initial": 50,
+    "unit": 5
+  },
+  {
+    "vst": "Triode",
+    "name": "Triode",
+    "low": 0,
+    "high": 100,
+    "initial": 50,
+    "unit": 5
+  },
+  {
+    "vst": "Saturation In",
+    "name": "Saturation In",
+    "low": 0,
+    "high": 1,
+    "initial": 0,
+    "choices": [
+      "Off",
+      "On"
+    ]
+  },
+  {
+    "vst": "Saturation",
+    "name": "Saturation",
+    "low": 0,
+    "high": 100,
+    "initial": 50,
+    "unit": 5
+  },
+  {
+    "vst": "Saturation Frequency",
+    "name": "Saturation Frequency",
+    "low": 0,
+    "high": 2,
+    "initial": 1,
+    "choices": [
+      "Low",
+      "Flat",
+      "High"
+    ]
+  },
+  {
+    "vst": "Alt Tube",
+    "name": "Alt Tube",
+    "low": 0,
+    "high": 1,
+    "initial": 0,
+    "choices": [
+      "Off",
+      "On"
+    ]
+  },
+  {
+    "vst": "Air In",
+    "name": "Air In",
+    "low": 0,
+    "high": 1,
+    "initial": 0,
+    "choices": [
+      "Off",
+      "On"
+    ]
+  },
+  {
+    "vst": "Air",
+    "name": "Air Amount",
+    "low": 0,
+    "high": 100,
+    "initial": 50,
+    "unit": 5
+  },
+  {
+    "vst": "Cal.",
+    "name": "Calibration",
+    "low": 0,
+    "high": 2,
+    "initial": 1,
+    "choices": [
+      "Dark",
+      "Norm",
+      "Bright"
+    ]
+  },
+  {
+    "vst": "Density",
+    "name": "Density",
+    "low": -100,
+    "high": 100,
+    "initial": 0,
+    "unit": 5
+  },
+  {
+    "vst": "Input Gain",
+    "name": "Input Gain",
+    "low": -12,
+    "high": 12,
+    "initial": 0,
+    "unit": 4
+  },
+  {
+    "vst": "Output",
+    "name": "Output",
+    "low": 0,
+    "high": 100,
+    "initial": 50,
+    "unit": 5
+  },
+  {
+    "vst": "Mix",
+    "name": "Mix",
+    "low": 0,
+    "high": 100,
+    "initial": 100,
+    "unit": 5
+  }
+]

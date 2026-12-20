@@ -1,32 +1,6 @@
-inlets = 1;
-outlets = 2;
-const patch = this.patcher;
 const pluginName = "Soundtoys Decapitator";
-const panelControls = parameters.map((_, i) => "param" + i);
-const pointerControls = ["preDrive", "postOutput", "driveLink", "deltaListen", ...panelControls];
-let phase = "cold", queue = null, key = "";
-const warningTask = new Task(flush, this);
-
-function panel() { return patch.getnamed("face"); }
-function parameter(index) { return patch.getnamed("param" + index); }
-const clamp01 = value => Math.max(0, Math.min(1, Number(value)));
-const values = parameters.map(p => normalize(p, p.initial));
-function normalize(p, value) {
-    const scaled = p.log ? Math.log(value / p.low) / Math.log(p.high / p.low)
-                         : (value - p.low) / (p.high - p.low);
-    return clamp01(scaled);
-}
-function denormalize(p, normalized) {
-    if (p.log) return p.low * Math.pow(p.high / p.low, normalized);
-    const value = p.low + normalized * (p.high - p.low);
-    return p.choices ? Math.round(value) : value;
-}
+const values = parameters.map((p, i) => toPlugin(i, p.initial));
 function render() { panel().message("values", ...values); }
-
-function editorParameterName(i) { return parameters[i].name; }
-function controlName(i) { return "param" + i; }
-function toLive(i,v) { return denormalize(parameters[i],clamp01(v)); }
-function toPlugin(i,value) { return normalize(parameters[i],value); }
 
 // With AutoGain on, Soundtoys derives OutputTrim from Drive and Punish. It reports the
 // new trim only for a Drive drag in its own window. trimOrigin keeps the Drive and Punish
@@ -90,12 +64,11 @@ function liveTurnEnded() {
     if (moved && values[autoSlot] >= 0.5) { values[trimSlot] = trim; render(); return; }
     show(trimSlot, trim);
     noteParameter(trimSlot, trim);
-    if (pluginTakes(trimSlot, trim)) outlet(0, "param", trimSlot, trim);
+    sendToPlugin(trimSlot, trim);
 }
 function control(index, value) {
-    const p = parameters[index];
-    if (!p) return;
-    const normalized = normalize(p, value);
+    if (!parameters[index]) return;
+    const normalized = toPlugin(index, value);
     // The panel drags relative to the value it shows, so an older returned value must not reach it.
     if (phase === "ready" && takeLiveReturn(index, normalized)) return;
     if (phase === "ready" && !restoringTrim && index === trimSlot && values[autoSlot] >= 0.5) {
@@ -111,7 +84,7 @@ function control(index, value) {
     show(index, normalized);
     if (phase !== "ready" || restoringTrim) return;
     noteParameter(index, normalized);
-    if (pluginTakes(index, normalized)) outlet(0, "param", index, normalized);
+    sendToPlugin(index, normalized);
 }
 // Live stores the 11 plug-in parameters plus trimOrigin for AutoGain recall.
 function param(index, normalized) {
@@ -128,8 +101,6 @@ function edited(index, normalized) {
     noteParameter(index, normalized);
     if (editReachesLive(index, normalized)) show(index, normalized);
 }
-function liveValues() { return parameters.map((p, i) => normalize(p, parameter(i).getvalueof())); }
-function sendToPlugin(i, v) { if (pluginTakes(i, v)) outlet(0, "param", i, v); }
 // Soundtoys applies an automatic trim only after it has processed audio with AutoGain on.
 // While a Set opens, the scheduler runs before Live processes the new devices, so the
 // remaining values wait until this device's audio has started. Audio stays dry meanwhile.
@@ -180,50 +151,8 @@ function sendLiveValues() {
     if (Number(patch.getnamed("trimOrigin").getvalueof()) < 0) sendToPlugin(trimSlot, desired[trimSlot]);
     if (restoringTrim) { restoringTrim = false; outlet(0, "holdWet", 0); }
 }
-const expandedControls = [...pointerControls, "inputMeter", "outputMeter", "compensateOutputLabel",
-    "compensationLabel", "compensationReadout", "match0", "match1", "match2", "collapseButton"];
-let compactView = false;
-function applyView(compact) {
-    compactView = compact;
-    const width = compact ? 224 : 844;
-    for (const name of expandedControls) patch.getnamed(name).hidden = compact;
-    const face = panel(), overlay = patch.getnamed("warningOverlay");
-    face.setboxattr("presentation_rect", compact ? [0,0,width,169] : [136,0,506,169]);
-    if (!compact) for (const name of panelControls) patch.bringtofront(patch.getnamed(name));
-    face.message("layoutmode",Number(compact));
-    overlay.setboxattr("presentation_rect",[0,0,width,169]);
-    overlay.message("compactview",Number(compact));
-    if (!compact) patch.bringtofront(patch.getnamed("collapseButton"));
-    patch.getnamed("init").message("setwidth",width);
-    if (!overlay.hidden) patch.bringtofront(overlay);
-}
-function decapLayout(value) {
-    const compact = Number(value) === 1;
-    if (compact === compactView) return;
-    patch.getnamed("decapView").message("int",Number(compact));
-    applyView(compact);
-}
-function initialized(){
-    applyView(Number(patch.getnamed("decapView").getvalueof()) === 1);
-    panel().message("driveLinkChanged",patch.getnamed("driveLink").getvalueof());
-    panel().message("pretrim",patch.getnamed("preDrive").getvalueof());
-    panel().message("posttrim",patch.getnamed("postOutput").getvalueof());
-    syncGains();
-    watchTransport();
-    if (phase === "cold") { syncPlugin(); load(); }
-    else if (phase === "ready") syncPlugin();
-}
-function ready() {
-    status("ready");
-    syncPlugin();
-    audition(patch.getnamed("deltaListen").getvalueof());
-}
-function cleanup() {
-    if (transportObserver) { transportObserver.property = ""; transportObserver = null; }
-    resetEditorCapture();
-
+function panelCleanup() {
     clockTask.cancel();
     restoreTask.cancel();
     trimSourceTask.cancel();
-    clear();
 }

@@ -1,5 +1,7 @@
 # Till dig som granskade M4L Wrappers v2
 
+> Historik från tidigare V2-arbete. [Aktuella beslut](atgardsplan-v2.md) gäller för nya wrappers. Vid laddningsfel öppnas setet igen efter åtgärd. Retry är borttagen.
+
 9 december 2026 · Svar på [din genomlysning](genomlysning-v2.md) · 2.0-b4 · Jämförd med `b61e6ce`
 
 Jag håller med om att vi har gjort för mycket för att styra ordningen mellan Live, Max och pluggarna. Det tydligaste exemplet är att en fördröjd skrivning från editorn kan vinna över en nyare ändring från Live. Här tycker jag att vi gjorde fel.

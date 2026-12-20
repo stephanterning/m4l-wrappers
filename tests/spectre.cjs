@@ -1,30 +1,6 @@
-const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
-const path = require('node:path');
-const base = process.argv[2] || path.join(__dirname,'../dist/v2/Spectre Wrapper V2.amxd');
-const b = fs.readFileSync(base), archive = b.subarray(32);
-assert.equal(b.readUInt32LE(28),archive.length);
-const entries = new Map();
-function chunks(buf) {
-    const result = [];
-    for(let i=0;i<buf.length;) {
-        const size=buf.readUInt32BE(i+4);
-        assert(size>=8 && size<=buf.length-i);
-        result.push([buf.toString('ascii',i,i+4),buf.subarray(i+8,i+size)]); i+=size;
-    }
-    return result;
-}
-const table=chunks(archive.subarray(archive.readUInt32BE(12)))[0];
-assert.equal(table[0],'dlst');
-for(const [type,entry] of chunks(table[1])) {
-    const tags=Object.fromEntries(chunks(entry));
-    const name=tags.fnam.toString().replace(/\0+$/,'');
-    const offset=tags.of32.readUInt32BE(), size=tags.sz32.readUInt32BE();
-    entries.set(name,archive.subarray(offset,offset+size));
-}
-const patch=JSON.parse(entries.get(path.basename(base)).toString().replace(/\0+$/,'')).patcher;
-const boxes=Object.fromEntries(patch.boxes.map(({box:b})=>[b.varname,b]));
+const {patch, boxes, entries} = require('./frozen.cjs')('spectre',process.argv[2]);
 const ids=new Set(patch.boxes.map(({box})=>box.id));
 for(const {patchline:l} of patch.lines) assert(ids.has(l.source[0]) && ids.has(l.destination[0]));
 const assets=[...entries.keys()];
@@ -84,11 +60,11 @@ if(boxes.spectreView){
     assert.deepEqual(boxes.spectreView.restore,[0]);
     assert.equal(values.spectreView,0);
     assert.deepEqual(ui.filter(m=>m[1]==='setwidth'),[['init','setwidth',948]]);
-    ctx.spectreLayout(1);
+    ctx.wrapperLayout(1);
     assert.equal(values.spectreView,1);
     assert.deepEqual(objects.get('face').presentation_rect,[0,0,224,169]);
     assert.deepEqual(ui.filter(m=>m[1]==='setwidth').at(-1),['init','setwidth',224]);
-    ctx.expand();
+    ctx.wrapperLayout(0);
     assert.equal(values.spectreView,0);
     assert.deepEqual(objects.get('face').presentation_rect,[136,0,610,169]);
     assert.equal(objects.get('collapseButton').hidden,false);
@@ -117,12 +93,12 @@ if(boxes.spectreView){
     vm.runInContext(entries.get(boxes.face.filename).toString(),face);
     face.status("ready");face.layoutmode(1);events.length=0;
     for(const [x,y] of [[15,14],[130,15],[112,80],[28,157],[180,157]])face.onclick(x,y,1);
-    assert.deepEqual(events,[["action"],["expand"],["expand"],["expand"]]);
+    assert.deepEqual(events,[["action"],["wrapperLayout",0],["wrapperLayout",0],["wrapperLayout",0]]);
     assert.ok(Math.abs((face.plot.right-face.plot.left)/(face.plot.bottom-face.plot.top)-385/104)<1e-10);
     face.param(7,.5);face.ondrag(100,50,1);face.layoutmode(0);
     assert.equal(face.values[7],.5);
-    ctx.spectreLayout(1);ctx.initialized();assert.equal(objects.get("preDrive").hidden,true);
-    ctx.expand();ctx.initialized();assert.equal(objects.get("preDrive").hidden,false);
+    ctx.wrapperLayout(1);ctx.initialized();assert.equal(objects.get("preDrive").hidden,true);
+    ctx.wrapperLayout(0);ctx.initialized();assert.equal(objects.get("preDrive").hidden,false);
 }
 const initial=commands.filter(c=>c[0]==='param').slice(-39);
 assert.equal(initial.length,39);

@@ -1,5 +1,7 @@
 # Genomlysning av M4L Wrappers 2.0-b6
 
+> Historik från tidigare V2-arbete. [Aktuella beslut](atgardsplan-v2.md) gäller för nya wrappers. Vid laddningsfel öppnas setet igen efter åtgärd. Retry är borttagen.
+
 12 december 2026 · Oxford Inflator, Spectre och Decapitator · Git `595f316`
 
 **Jag skulle behålla den gemensamma värden `vst~` och prioritera ljudvägen och återställningen innan jag bygger fler enheter på mallen.** Två separata gainramper kan tillsammans ge en kraftig nivåhöjning. Peak Match kan göra en tillfällig skillnad mellan två mätfönster till en permanent höjning av Post Gain. Decapitator använder dessutom tiden mellan meddelanden för att avgöra vad användaren avsåg att spara och automatisera.

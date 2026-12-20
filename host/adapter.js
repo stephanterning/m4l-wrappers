@@ -24,6 +24,10 @@ const gainParameters = product.autoGain;
 const knownTrim = 0, automaticTrim = 1, unknownTrim = 2;
 let phase = "idle", names = [], mapping = [], inverse = [];
 let attempts, reportedLatency = -1;
+// Some plug-ins expose multiple identically named bypass switches. Observe
+// every matching index without making any of them a writable mapping.
+const bypassStates = new Map();
+let powerOff = false, bypassActive = false;
 let autoGainEnabled = false, lastDrive, trimDisplay;
 let wetHeld = false;
 const inspectTask = new Task(inspect, this);
@@ -95,6 +99,9 @@ function inspect() {
         }
         inverse[mapping[i]] = i;
     }
+    if (product.observeBypass) names.forEach((name, i) => {
+        if (name === product.observeBypass) bypassStates.set(i + 1, false);
+    });
     phase = "mapped";
     patch.getnamed("hostTurn").message("hostTurnReady");
 }
@@ -105,6 +112,7 @@ function commitReady() {
     if (product.initialLatencyCheckMs) scheduleLatencyCheck(product.initialLatencyCheckMs);
     outlet(1, "ready");
     if (phase !== "ready") return;
+    for (const index of bypassStates.keys()) outlet(0, "get", index);
     outlet(0, "get", -10);
     outlet(3, "wet", wetHeld ? 0 : 1);
 }
@@ -134,12 +142,27 @@ function observeAutoGain(slot, value) {
 function updateDeltaBypass(slot, value) {
     if (product.deltaBypassParameter && product.parameters[slot] === product.deltaBypassParameter)
         outlet(3, "deltaBypass", Number(value >= 0.5));
+    else if (product.deltaPowerParameter && product.parameters[slot] === product.deltaPowerParameter) {
+        powerOff = value < 0.5;
+        outlet(3, "deltaBypass", Number(powerOff || bypassActive));
+    }
 }
 function parameterChanged(index, value) {
     if (index === -10) { if (phase === "ready") setLatency(value); return; }
+    if (phase !== "ready" || !Number.isFinite(value) || value < 0 || value > 1) return;
+    if (bypassStates.has(index)) {
+        bypassStates.set(index, value >= 0.5);
+        const active = Array.from(bypassStates.values()).some(Boolean);
+        if (active !== bypassActive) {
+            bypassActive = active;
+            outlet(3, "deltaBypass", Number(powerOff || active));
+            outlet(1, "pluginBypass", Number(active));
+            scheduleLatencyCheck();
+        }
+        return;
+    }
     const slot = inverse[index];
-    if (slot === undefined || !Number.isFinite(value) || value < 0 || value > 1) return;
-    if (phase !== "ready") return;
+    if (slot === undefined) return;
     observeAutoGain(slot, value);
     updateDeltaBypass(slot, value);
     outlet(1, "edited", slot, value);

@@ -8,6 +8,7 @@ import tempfile
 import time
 
 from host.portable_audio import install_audio
+from shared.wrapper import assemble
 
 ROOT = Path(__file__).resolve().parent
 WRAPPER_VERSION = "2.0-b7"
@@ -44,9 +45,14 @@ def freeze(patch, path, resources):
         tmp.replace(path)
 
 
-def resources_for(config):
-    for name, source in config["resources"].items():
-        path = ROOT / source
+def resources_for(device, config):
+    resources = {
+        "wrapper-meter.js": ROOT / "shared/meter-ui.js",
+        "wrapper-transparent.js": ROOT / "shared/transparent.js",
+        "wrapper-warning-overlay.js": ROOT / "shared/warning-overlay.js",
+        config["panel"]: device / config["panel"],
+    }
+    for name, path in resources.items():
         if name.endswith(".png"):
             yield name, b"PNG ", path.read_bytes()
             continue
@@ -55,12 +61,13 @@ def resources_for(config):
             text, count = re.subn(r'"v\d+\.\d+(?:-[\w.]+)?"', f'"v{config.get("version", WRAPPER_VERSION)}"', text)
             if count != 1:
                 raise ValueError(f"Expected one visible version label in {name}")
+            text = (ROOT / "shared/compact.js").read_text(encoding="utf-8") + "\n" + text
         yield name, b"TEXT", text.encode("utf-8")
 
 
 def build_device(device, output):
     config = json.loads((device / "device.json").read_text(encoding="utf-8"))
-    patch = json.loads((device / "device.maxpat").read_text(encoding="utf-8"))["patcher"]
+    patch, layout = assemble(device, config)
     boxes = {row["box"].get("varname"): row["box"] for row in patch["boxes"]}
     product = config["product"]
     controller = (device / "controller.js").read_text(encoding="utf-8")
@@ -68,8 +75,10 @@ def build_device(device, output):
     if definitions.exists():
         parameters = json.loads(definitions.read_text(encoding="utf-8"))
         product["parameters"] = [p["vst"] for p in parameters]
-        controller = "const parameters = " + json.dumps(parameters) + ";\n" + controller
-    boxes["ctrl"]["code"] = "\n".join((controller, (ROOT / "shared/editor-state.js").read_text(encoding="utf-8"),
+        controller = "\n".join(("const parameters = " + json.dumps(parameters) + ";",
+                                (ROOT / "shared/parameters.js").read_text(encoding="utf-8"), controller))
+    frame = "const frame = " + json.dumps(layout) + ";\n" + (ROOT / "shared/wrapper.js").read_text(encoding="utf-8")
+    boxes["ctrl"]["code"] = "\n".join((frame, controller, (ROOT / "shared/editor-state.js").read_text(encoding="utf-8"),
                                       (ROOT / "shared/device-latency.js").read_text(encoding="utf-8"),
                                       (ROOT / "shared/missing-plugin.js").read_text(encoding="utf-8"),
                                       (ROOT / "shared/meter-controls.js").read_text(encoding="utf-8")))
@@ -77,7 +86,7 @@ def build_device(device, output):
                                         + (ROOT / "host/adapter.js").read_text(encoding="utf-8"))
     path = output / (config["name"] + ".amxd")
     install_audio(patch)
-    resources = list(resources_for(config))
+    resources = list(resources_for(device, config))
     freeze(patch, path, resources)
     print(path)
 

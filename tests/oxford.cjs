@@ -1,4 +1,4 @@
-const vm=require('node:vm'), fs=require('node:fs'), assert=require('node:assert/strict');
+const vm=require('node:vm'), assert=require('node:assert/strict');
 const seen=[], objects=new Map(), observers={};let currentDate=9000,transportValue=0,callback;
 const patcher={bringtofront(){},getnamed(name){
     if(!objects.has(name)){
@@ -22,7 +22,8 @@ class LiveAPI{
     }
 }
 const context=vm.createContext({patcher,Task:class{cancel(){} schedule(){} repeat(){}},LiveAPI,Date:{now:()=>currentDate},outlet:(...msg)=>seen.push(msg)});
-vm.runInContext(['devices/oxford-inflator/controller.js','shared/editor-state.js','shared/missing-plugin.js','shared/meter-controls.js'].map(file=>fs.readFileSync(__dirname+'/../'+file,'utf8')).join('\n'),context);
+const frozen = require('./frozen.cjs')('oxford-inflator');
+vm.runInContext(frozen.boxes.ctrl.code,context);
 function run(s){vm.runInContext(s,context);}
 function play(state){transportValue=state;callback(['is_playing',state]);}
 run('syncGains();watchTransport();phase="ready"');
@@ -139,7 +140,7 @@ assert.deepEqual(Array.from(vm.runInContext('canMatch',context)),[true,true,true
 // Both layouts share the same Live parameters. Toggling the presentation may not
 // post audio commands or turn an editor click into a plugin parameter write.
 {
-    const patch=JSON.parse(fs.readFileSync(__dirname+'/../devices/oxford-inflator/device.maxpat')).patcher;
+    const patch=frozen.patch;
     const boxes=Object.fromEntries(patch.boxes.map(({box})=>[box.varname,box]));
     assert.equal(patch.devicewidth,656);
     assert.deepEqual(boxes.oxfordView.restore,[0]);
@@ -150,13 +151,13 @@ assert.deepEqual(Array.from(vm.runInContext('canMatch',context)),[true,true,true
     run('phase="ready";initialized()');
     assert.deepEqual(seen.filter(r=>r[1]==='setwidth').at(-1),['init','setwidth',656]);
     seen.length=0;
-    run('oxfordLayout(1);oxfordLayout(1)');
+    run('wrapperLayout(1);wrapperLayout(1)');
     assert.deepEqual(seen.filter(r=>r[1]==='setwidth'),[['init','setwidth',224]]);
     assert.equal(patcher.getnamed('oxfordView').value,1);
     for(const name of ['amount','effectIn','input','output','clip','split','curve','preDrive','editorButton','collapseButton'])
         assert.equal(patcher.getnamed(name).hidden,true);
     assert.equal(patcher.getnamed('face').ignoreclick,0);
-    run('oxfordLayout(0)');
+    run('wrapperLayout(0)');
     assert.equal(patcher.getnamed('face').ignoreclick,1);
     assert.equal(patcher.getnamed('amount').hidden,false);
     assert.equal(patcher.getnamed('oxfordView').value,0);
@@ -169,15 +170,15 @@ assert.deepEqual(Array.from(vm.runInContext('canMatch',context)),[true,true,true
     run('editorParameter=i=>({id:String(20+i)})');
     observers['live_set view'](['selected_parameter','id',22]);
     assert.deepEqual(selection(),['face','selected',195,29,54,132]);
-    run('oxfordLayout(1)');assert.deepEqual(selection(),['face','selected']);
-    run('oxfordLayout(0)');assert.deepEqual(selection(),['face','selected',195,29,54,132]);
+    run('wrapperLayout(1)');assert.deepEqual(selection(),['face','selected']);
+    run('wrapperLayout(0)');assert.deepEqual(selection(),['face','selected',195,29,54,132]);
     observers['live_set view'](['selected_parameter','id',99]);
     assert.deepEqual(selection(),['face','selected']);
 
     const messages=[],triangles=[],g={size:[224,169],init(){},redraw(){},
         set_source_rgba(){},move_to(x,y){triangles.push([x,y])},line_to(){},close_path(){},fill(){},rectangle(){}};
     const face=vm.createContext({mgraphics:g,outlet:(...msg)=>messages.push(msg)});
-    vm.runInContext(fs.readFileSync(__dirname+'/../devices/oxford-inflator/oxford-panel-v1.js','utf8'),face);
+    vm.runInContext(frozen.entries.get(frozen.boxes.face.filename).toString(),face);
     face.selected(195,29,54,132);assert.deepEqual(Array.from(face.selection),[195,29,54,132]);
     face.selected();assert.equal(face.selection,null);
     face.status('ready');face.layoutmode(1);
@@ -187,6 +188,6 @@ assert.deepEqual(Array.from(vm.runInContext('canMatch',context)),[true,true,true
     face.onclick(112,60,1,0,0,0,0,1);
     face.status('editor');face.onclick(112,15,1);
     face.layoutmode(0);face.status('ready');face.onclick(112,15,1);
-    assert.deepEqual(messages,[[0,'action'],...Array.from({length:4},()=>[0,'oxfordLayout',0])]);
+    assert.deepEqual(messages,[[0,'action'],...Array.from({length:4},()=>[0,'wrapperLayout',0])]);
     console.log('Oxford fresh layout, persistent view, read-only markers, routing and hit targets passed.');
 }

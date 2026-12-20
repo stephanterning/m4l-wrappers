@@ -15,15 +15,18 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - name: Package the three devices
+      - name: Package all devices
         run: python3 build.py
       - name: Check release compatibility, routing, resources and controllers
         run: |
           python3 tests/package.py dist/v2
+          python3 tests/hit_areas.py dist/v2
+          node tests/side-panels.cjs
           node tests/max-host/adapter.cjs
           node tests/decapitator.cjs
           node tests/oxford.cjs
           node tests/editor-state.cjs
+          node tests/hg2.cjs
           node tests/spectre.cjs
       - uses: actions/upload-artifact@v4
         with:

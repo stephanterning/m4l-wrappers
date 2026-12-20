@@ -1,5 +1,7 @@
 # Plan för att föra över grunden till Decapitator
 
+> Historik från tidigare V2-arbete. [Aktuella beslut](atgardsplan-v2.md) gäller för nya wrappers. Vid laddningsfel öppnas setet igen efter åtgärd. Retry är borttagen.
+
 11 december 2026 · Bygger på den godkända grunden i [Oxford](pilot-oxford.md) och [Spectre](pilot-spectre.md) samt [genomlysningen](genomlysning-v2.md#föreslagen-ordning), punkt 5 och 6
 
 ## Syfte

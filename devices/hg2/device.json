@@ -1,0 +1,13 @@
+{
+  "name": "Black Box HG-2 Wrapper V2",
+  "product": {
+    "name": "Black Box Analog Design HG-2",
+    "cid": "56535442414832626C61636B20626F78",
+    "refreshLatencyOnPlay": true,
+    "initialLatencyCheckMs": 250,
+    "deltaPowerParameter": "Power",
+    "observeBypass": "Bypass"
+  },
+  "panel": "hg2-panel.js",
+  "label": "HG-2"
+}

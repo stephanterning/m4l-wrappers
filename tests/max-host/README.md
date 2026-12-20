@@ -1,6 +1,6 @@
 # Max VST3 host evaluation
 
-The following measurements were collected during the transition from the v1.3 native host to Max. For current build and test instructions see the [project README](../../README.md).
+The following measurements were collected during the transition from the v1.3 native host to Max. The bank and Retry tests below are historical. V2 restores Live parameters after the user fixes the installation and reopens the Set. For current build and test instructions see the [project README](../../README.md).
 
 ## Release decision
 

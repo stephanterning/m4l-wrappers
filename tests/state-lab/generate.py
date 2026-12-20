@@ -6,7 +6,7 @@ sys.path.insert(0,str(ROOT))
 from build import freeze
 
 def probe(out,label,name="Oxford Inflator",visibility=1,autosave=0,panel=None,dynamic=False,feedback='always'):
-    p=json.loads((ROOT/'devices/oxford-inflator/device.maxpat').read_text())['patcher']
+    p=json.loads((ROOT/'shared/wrapper.maxpat').read_text())['patcher']
     old={b['box']['id']:b['box'] for b in p['boxes']}
     p.update(boxes=[],lines=[],parameters={},dependency_cache=[],devicewidth=185,rect=[0,0,185,169],openrect=[0,0,185,169],
              description="Silent VST3 recall experiment",digest=label,tags="State Lab")

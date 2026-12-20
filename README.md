@@ -1,10 +1,12 @@
 # M4L Wrappers
 
-Control Wavesfactory Spectre, Sonnox Oxford Inflator and Soundtoys Decapitator from Ableton Live’s Device View. Adjust the plug-in, match the output level to the input, or use **Δ** to hear what the processing changes.
+Control VST3 plug-ins from Ableton Live’s Device View. Adjust the plug-in, match the output level to the input, or use **Δ** to hear what the processing changes.
+
+The published V2 wrappers cover Wavesfactory Spectre, Sonnox Oxford Inflator and Soundtoys Decapitator. A fourth wrapper, [Black Box HG-2 Wrapper V2](docs/hg2.md), is in local development.
 
 **Current beta · v2.0-b7** · [What changed](docs/changelog.md#20-b7) · [Installation](#installation) · [Known limitations](#known-limitations)
 
-Requires **Ableton Live 12.4 or later with Max for Live** (Max 9.1.4 or later) and a separately installed, licensed copy of the corresponding **VST3** plug-in. Tested on macOS with Live 12.4.17. Windows verification is pending for this beta.
+Requires **Ableton Live 12.4 or later with Max for Live** (Max 9.1.4 or later) and a separately installed, licensed copy of the corresponding **VST3** plug-in. The three published wrappers were tested on macOS with Live 12.4.17. Windows verification is pending for this beta.
 
 ## Spectre Wrapper
 
@@ -30,6 +32,12 @@ Choose one of five saturation styles, turn up Drive or engage Punish. Shape the 
 
 ![Decapitator Wrapper v2.0-b7 with style N, Punish and AutoGain on, and Post Gain at −6.1 dB matching input and output at −23.0 LUFS](docs/images/decapitator.png)
 
+## Black Box HG-2 Wrapper V2 · local development
+
+Build with `python3 build.py hg2` and drag `dist/v2/Black Box HG-2 Wrapper V2.amxd` into Live. This device requires **Black Box Analog Design HG-2** (VST3). The installation steps below apply to the three published wrappers.
+
+**In/Out** switches only the parallel saturation circuit. Use Live’s device activator to bypass the entire wrapper, including its gain stages. The original editor retains the linked Power and Bypass controls. The center panel follows the original control layout and omits the VU/PPM display. The standard side panels show input and output levels with LUFS, RMS and Peak matching. [Parameter mapping and tests](docs/hg2.md)
+
 ## Installation
 
 1. Install the licensed VST3 in the standard plug-in folder. On macOS, one such folder is `/Library/Audio/Plug-Ins/VST3`. A custom folder added only to Live can make a plug-in visible in Live’s browser while Max’s `vst~` cannot find it.
@@ -54,6 +62,7 @@ Expand the wrapper and use Live’s MIDI Map Mode or **Map** on an Audio Effect 
 
 - **Spectre** · Select a band before mapping its dials, On switch, Saturation (**Band N Color**) or Channel (**Band N Processing**). The mapping stays with that band when you select another one.
 - **Decapitator** · The five Style buttons share one parameter (A, E, N, T, P). Steep appears as **High Cut Slope** in Live.
+- **Black Box HG-2** · The panel’s In/Out switch appears as **Saturation In** in Live. **HG-2 Power** controls processing in the plug-in. The wrapper monitors both Bypass parameters without exposing them for automation.
 
 Live saves the plug-in parameters exposed by the wrapper, whether or not you assign them to a MIDI controller or Macro. Active automation takes precedence. Settings the plug-in never reports through an exposed parameter may be lost when you reopen the Set. **Keep the audio engine on while editing the panel.** Playback can be stopped.
 
@@ -68,17 +77,19 @@ Live saves the plug-in parameters exposed by the wrapper, whether or not you ass
 
 ## Build from source
 
-Run this command from the repository root with Python 3.9 or later. It builds all three devices in `dist/v2/`.
+Run this command from the repository root with Python 3.9 or later. It builds the three beta devices and the HG-2 development device in `dist/v2/`. The `V2` in each filename identifies the shared wrapper framework generation and stays the same across releases.
 
 ```sh
 python3 build.py
 ```
 
-On Windows, use `py -3 build.py`. To build one device, pass `decapitator`, `spectre` or `oxford-inflator`. Use `--output DIR` to select a different output directory.
+On Windows, use `py -3 build.py`. To build one device, pass `decapitator`, `spectre`, `oxford-inflator` or `hg2`. Use `--output DIR` to select a different output directory.
 
 ## Development and verification
 
-The Max host adapter and shared audio code live in `host/`. Each wrapper’s controls, panel and configuration live under `devices/`. The meter UI, gain matching, editor updates and missing-plug-in warnings live in `shared/`.
+All wrappers use one [Max patch](shared/wrapper.maxpat) for both side panels and their connections. [The builder](shared/wrapper.py) inserts each plug-in’s center panel and shifts the right side to fit. Keep `devices/<name>/device.maxpat` limited to the center panel, its controls and their connections. Use local presentation coordinates starting at (0, 0) and set the width on the `face` object. The builder packages the result as a standalone device.
+
+Implement shared behavior once for every wrapper. Change view handling in [wrapper.js](shared/wrapper.js) and the compact gain readouts and Expand button in [compact.js](shared/compact.js). Metering, gain matching, editor updates and missing-plug-in warnings also live in `shared/`. The Max host adapter and audio code live in `host/`. Keep only plug-in-specific controls, mappings and behavior in `devices/`. The side-panel tests discover each device automatically and check its packaged layout, wiring and view changes.
 
 Each device uses Max’s `vst~` to load the VST3 by name and checks the plug-in class ID and parameter names before processing. Embedded `gen~` patches handle the 5 ms gain ramps and three-second stereo meters. Compensate delays the inverse of the Pre Gain ramp to match plug-in latency. The input meter and Delta Listen use the same delay. Max for Live can run these patches. Editing and saving the Gen patches in Max requires a [full Max license](https://docs.cycling74.com/userguide/m4l/live_limitations/).
 
@@ -86,15 +97,21 @@ Run the archive, adapter and controller checks with Python and Node.js after bui
 
 ```sh
 python3 tests/package.py dist/v2
+python3 tests/hit_areas.py dist/v2
+node tests/side-panels.cjs
 node tests/max-host/adapter.cjs
 node tests/decapitator.cjs
 node tests/oxford.cjs
 node tests/editor-state.cjs
+node tests/hg2.cjs
 node tests/spectre.cjs "dist/v2/Spectre Wrapper V2.amxd"
 ```
 
+When editing a panel, update the painted bounds in `tests/hit_areas.py`. Max can resize transparent controls on load. Run `python3 tests/hit_areas.py dist/v2 --max "/path/to/Max.app/Contents/MacOS/Max"` to check the loaded rectangles in a temporary patch without audio. In Live, start drags at the center and edges of each dial and on both the label and value of each numeric field.
+
 Preserve Live parameter identifiers when updating a wrapper. Check recall with two differently configured instances, including automation, Macro mappings and edits in the VST3 window. For supported upgrades, reopen Sets saved with the previous version after replacing the device at the same path. Test missing-plug-in recovery and compare CPU time and sample alignment against the VST3 loaded directly in Live, including modes that change latency.
 
-- [b7 Live tests and measurements](tests/portable/b7-live-qa.md) cover recall, automation, Undo, Rack Macros and Spectre’s latency at startup.
+- [HG-2 development tests](docs/hg2.md) cover the panel controls, Power and Bypass behavior, CPU time and reported latency against the direct VST3.
+- [b7 Live tests and measurements](tests/portable/b7-live-qa.md) cover recall, automation, Undo, Rack Macros and Spectre’s latency at startup for the published wrappers.
 - [Silent gain and alignment tests](tests/portable/gain.md) exercise the shared audio stages in Live. The gain test can also run in standalone Max.
 - [Decapitator transfer tests](tests/portable/decapitator-transfer-final-283ab90.md) and [earlier host comparisons](tests/portable/verification.md#v2-development-on-macos) document the move to the current Max host.

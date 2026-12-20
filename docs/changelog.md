@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Added [Black Box HG-2 Wrapper V2](hg2.md) for local development. The panel shows **BYPASSED** and turns off the tube lights when Power is off or either Bypass parameter is active.
+- All four wrappers now share the same side panels and compact gain readouts.
+- Expanded the drag areas on HG-2 and Decapitator and the click areas on Spectre’s inspector dials and menus. On HG-2, drag anywhere in the Density, Input or Mix field to change its value.
+
 ## 2.0-b7
 
 These changes apply to Oxford Inflator, Spectre and Decapitator unless noted otherwise.
@@ -46,4 +52,4 @@ All three wrappers now need Live 12.4 or later. Oxford Inflator and Spectre prev
 
 ### Known limitations
 
-See [current known limitations](../README.md#known-limitations-in-20-b7).
+See [current known limitations](../README.md#known-limitations).

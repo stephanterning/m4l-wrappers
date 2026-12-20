@@ -92,6 +92,10 @@ def verify(candidate, expected):
     for row in list(prior["boxes"]):
         box = row["box"]
         name = box.get("varname")
+        if product == "Oxford Inflator" and name in ("input", "amount", "curve", "output", "effectIn", "split", "clip"):
+            # Only the historical fixture uses the old name for the shared painter.
+            assert box["jspainterfile"] == "wrapper-transparent.js"
+            box["jspainterfile"] = "oxford-transparent.js"
         # Info View metadata is separate from the historical parameter identity.
         box.pop("annotation", None)
         box.pop("annotation_name", None)
@@ -114,8 +118,10 @@ def verify(candidate, expected):
             prior["boxes"].insert(at, row)
             if spectre_dial:
                 assert box.pop("hidden") == 1
-            # Transparent dials above the painted face expose the existing parameters in Live's Map Mode.
-            assert box["maxclass"] == "live.dial" and box["parameter_enable"] == 1
+            # Max fixes a transparent live.dial at 28 px high. A relative slider
+            # preserves the complete drag area and the original Live parameter.
+            assert box["maxclass"] == "live.slider" and box["parameter_enable"] == 1
+            assert box.pop("relative") == 1
             assert box.pop("showname") == box.pop("shownumber") == 0
             box["maxclass"] = "live.numbox"
             assert box.pop("presentation") == 1
@@ -127,7 +133,7 @@ def verify(candidate, expected):
             x, y, w, h = decap_choices[name]
             assert box.pop("presentation_rect") == [136 + x, y, w, h]
             assert box.pop("presentation") == box["parameter_enable"] == 1
-            assert box.pop("jspainterfile") == "oxford-transparent.js"
+            assert box.pop("jspainterfile") == "wrapper-transparent.js"
             if name == "param0":
                 assert box["maxclass"] == "live.tab" and box["numoutlets"] == 3
                 assert box.pop("mode") == box.pop("multiline") == 0
@@ -141,7 +147,7 @@ def verify(candidate, expected):
             index = int(name[5:])
             if (index < 30 and index % 6 >= 3) or index in (34, 35, 36):
                 assert box.pop("presentation") == box.pop("hidden") == box["parameter_enable"] == 1
-                assert box.pop("jspainterfile") == "spectre-transparent.js"
+                assert box.pop("jspainterfile") == "wrapper-transparent.js"
                 rect = box.pop("presentation_rect")
                 if index == 35 or (index < 30 and index % 6 == 3):
                     assert box["maxclass"] == "live.toggle" and box["outlettype"] == ["int"]
@@ -149,6 +155,7 @@ def verify(candidate, expected):
                     box.update(maxclass="live.menu", numoutlets=3, outlettype=["int", "", "float"])
                 else:
                     assert box["maxclass"] == "live.menu"
+                    assert box.pop("fontsize") == 12  # 19 px menu height in Max
                     assert rect == ([570, 137, 95, 19] if index % 6 == 4 else [669, 137, 70, 19])
         if name in ("spectreView","oxfordView","decapView"):
             attr = box["saved_attribute_attributes"]["valueof"]
@@ -209,6 +216,35 @@ def verify(candidate, expected):
     if "Decapitator" in candidate.name:
         assert "trimOrigin" in after["parameters"]
     assert compatibility_signature(prior) == expected, "Unexpected change to the Live parameter contract"
+    verify_shared(candidate, files, after)
+
+
+def verify_hg2(candidate):
+    files = directory(candidate.read_bytes())
+    patch = json.loads(files[candidate.name][1].rstrip(b"\0"))["patcher"]
+    controls = {r["box"].get("varname"): r["box"] for r in patch["boxes"]}
+    order = [r["box"].get("varname") for r in patch["boxes"]]
+    definitions = json.loads((ROOT / "devices/hg2/parameters.json").read_text())
+    assert len(definitions) == 14 and definitions[0]["vst"] == "Power"
+    assert not controls["hg2View"]["saved_attribute_attributes"]["valueof"]["parameter_visible_undoable"]
+    for i, p in enumerate(definitions):
+        key = f"param{i}"
+        b = controls[key]
+        assert bool(b.get("presentation")) == (i != 0)
+        assert order.index(key) < order.index("face")
+        assert controls[key + "ctl"]["text"] == f"prepend control {i}"
+        attr = b["saved_attribute_attributes"]["valueof"]
+        assert attr["parameter_longname"] == attr["parameter_shortname"] == p["name"]
+        assert attr["parameter_initial"] == [p["initial"]]
+        if "choices" in p:
+            assert attr["parameter_enum"] == p["choices"]
+        else:
+            assert attr["parameter_unitstyle"] == p["unit"]
+        assert (attr["parameter_mmin"], attr["parameter_mmax"]) == (p["low"], p["high"])
+    verify_shared(candidate, files, patch)
+
+
+def verify_shared(candidate, files, after):
     boxes = {r["box"]["id"]: r["box"] for r in after["boxes"]}
     names = {b.get("varname"): b["id"] for b in boxes.values()}
     assert not any(box.get("hint") for box in boxes.values())
@@ -261,7 +297,8 @@ def verify(candidate, expected):
     assert boxes["deltaListen"]["presentation_rect"] == [meter_x + meter_width - 28, 9, 23, 15]
     # The clickable Gain Match buttons must cover the buttons that meter-ui.js draws.
     for row in range(3):
-        assert boxes[names[f"match{row}"]]["presentation_rect"] == [meter_x + meter_width - 59, 43 + 42 * row, 54, 20]
+        expected = [meter_x + meter_width - 59, 43 + 42 * row, 54, 20]
+        assert boxes[names[f"match{row}"]]["presentation_rect"] == expected
     # Live's map modes ignore the background layer, so a parameter listed after the meter cannot be selected there.
     order = [r["box"]["id"] for r in after["boxes"]]
     meter_index = order.index(names["outputMeter"])
@@ -323,3 +360,4 @@ if __name__ == "__main__":
     signatures = json.loads(Path(__file__).with_name("v2-parameters.json").read_text())
     for name, signature in signatures.items():
         verify(args.devices / name.replace(" Wrapper.", " Wrapper V2."), signature)
+    verify_hg2(args.devices / "Black Box HG-2 Wrapper V2.amxd")

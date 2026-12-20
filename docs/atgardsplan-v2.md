@@ -1,5 +1,11 @@
 # Åtgärdsplan för M4L Wrappers v2
 
+## Lokal utveckling efter 2.0-b7
+
+[Black Box HG-2 Wrapper V2](hg2.md) är den fjärde wrappern och byggs lokalt med `python3 build.py hg2`. Den publicerade betan omfattar Oxford Inflator, Spectre och Decapitator.
+
+Alla fyra använder samma [sidopaneler](../shared/wrapper.maxpat) med in- och utmätare och Gain Match samt samma [gainvisning i kompaktvyn](../shared/compact.js). HG-2:s mittpanel utelämnar VU/PPM-mätarna och separata Power- och Bypass-knappar. När Power är av eller någon av de två Bypass-parametrarna är aktiv släcks rören och panelen visar **BYPASSED**. In/Out styr enbart den parallella saturationskretsen.
+
 ## Genomfört i 2.0-b7 efter granskningen av b6
 
 Detta avsnitt gäller Oxford Inflator, Spectre och Decapitator. Äldre mål och prov längre ned är historik. Vi prioriterar normalt arbete framför extra skydd för exempelvis sparning inom 10 ms efter ett drag. Ingen migrering krävs mellan v2-betorna. v1 är orörd.
@@ -97,6 +103,6 @@ I v2 sitter **Compensate output** under Pre Gain. När kryssrutan är på visar 
 - **Saknad plugin.** Ge en samlad engelsk varning med plugin- och spårnamn. Båda kanalerna ska passera torrt med oförändrad nivå även vid inställd Pre/Post Gain. Prova att spara och öppna setet medan pluginen är otillgänglig och återställ därefter installationen. Retry ska göra ett nytt uppslag och återställa rätt bank på varje spår. Testa även en verklig återinstallation och anpassad pluginsökväg. Beskriv Retry i användarinstruktionen.
 - **Parameterkoppling och läsbarhet.** Verifiera pluginens klass och entydiga parameterkopplingar i stödda versioner. Visa en begriplig engelsk status vid saknad eller tvetydig parameter. Byt Oxfords `val1/val2` mot meningsfulla värdetexter och kontrollera att de visas rätt i Live och på kontrollenheter.
 - **Äldre set.** Ge v2 en separat installationsplats och tydlig identitet i Live. Kontrollera med båda generationerna installerade att ett äldre set hittar v1 och ett nytt set hittar v2. Den första v2-leveransen kan avstå från automatisk migrering av banker och automation. Beskriv hur användaren behåller v1 för gamla projekt.
-- **Slutprov.** Lägg de reproducerbara felfallen i projektets testsamling. Kör ljud-, latens-, CPU- och sparproven på stabil Live för macOS och på Windows x64 inför stöd för den plattformen. Mät CPU mot direkt VST3 och v1.5 vid samma signal, läge, blockstorlek och samplingsfrekvens. Utred märkbara regressioner i synnerhet för Oxford. Bygg versionsfria `.amxd` i en separat v2-katalog under utveckling. Skapa versionsmärkta zippar först vid releaseförberedelsen.
+- **Slutprov.** Lägg de reproducerbara felfallen i projektets testsamling. Kör ljud-, latens-, CPU- och sparproven på stabil Live för macOS och på Windows x64 inför stöd för den plattformen. Mät CPU mot direkt VST3 och v1.5 vid samma signal, läge, blockstorlek och samplingsfrekvens. Utred märkbara regressioner i synnerhet för Oxford. Bygg `<pluginnamn> Wrapper V2.amxd` i en separat v2-katalog under utveckling. V2 anger ramverkets generation och filnamnet är stabilt mellan releaser. Skapa versionsmärkta zippar först vid releaseförberedelsen.
 
 Utgå från de dokumenterade referensmätningarna och behåll det gamla jämförelseutfallet bredvid resultatet för v2. [Tidigare ljud- och CPU-prov](../tests/portable/verification.md)

@@ -137,6 +137,43 @@ reset();context.openPlugin();context.openPlugin();
 assert.deepEqual(events, [[0,"wclose"],[0,"open"],[0,"wclose"],[0,"open"]]);
 assert.equal(jobs.length,0);
 
+// HG-2 has two parameters called Bypass. Both are read-only and combine with Power.
+const hg2 = require("../../devices/hg2/device.json").product;
+const mapped = require("../../devices/hg2/parameters.json").map(p=>p.vst);
+const hg2Names = [...mapped, "Meter Mode", "Bank", "Bypass", "Bypass"];
+assert(!mapped.includes("Bypass") && !mapped.includes("Meter Mode"));
+context = instantiate({
+    product: {...hg2, cid:product.cid, parameters:mapped},
+    outlet(port, op, ...args) {
+        if (port!==0 || op!=="params") return globals.outlet(port,op,...args);
+        context.inlet=1;
+        for(const name of hg2Names){context.messagename=name;context.anything();}
+        context.inlet=0;
+    }
+});
+reset();context.load();drain();
+assert(was(1,"ready"));
+const bypass1 = hg2Names.indexOf("Bypass")+1, bypass2 = hg2Names.lastIndexOf("Bypass")+1;
+assert(was(0,"get",bypass1) && was(0,"get",bypass2));
+reset();context.parameterChanged(bypass1,1);
+assert(was(1,"pluginBypass",1) && was(3,"deltaBypass",1));
+reset();context.parameterChanged(bypass2,1);context.parameterChanged(bypass1,0);
+assert.deepEqual(events,[], "One bypass is still active");
+context.param(mapped.indexOf("Power"),1);
+assert(was(3,"deltaBypass",1));
+reset();context.parameterChanged(bypass2,0);
+assert(was(1,"pluginBypass",0) && was(3,"deltaBypass",0));
+reset();context.param(mapped.indexOf("Power"),0);
+assert(was(3,"deltaBypass",1));
+reset();context.parameterChanged(bypass2,1);context.parameterChanged(bypass2,0);
+assert(!was(3,"deltaBypass",0), "Power remains off");
+assert(!events.some(e=>e[1]==="edited" || Array.isArray(e[1])));
+reset();context.parameterChanged(hg2Names.indexOf("Power")+1,1);
+assert(was(3,"deltaBypass",0));
+reset();context.param(mapped.indexOf("Saturation In"),0);
+assert(!events.some(e=>e[1]==="deltaBypass"));
+drain();reset();
+
 const decapitator = {
     ...product,
     name: "Decapitator",

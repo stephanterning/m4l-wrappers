@@ -1,17 +1,12 @@
-const pointerControls = ["preDrive", "postOutput", "driveLink", "deltaListen", "input", "amount", "curve", "output", "effectIn", "split", "clip", "editorButton"];
 const pluginName = "Sonnox Oxford Inflator";
-inlets=1;outlets=2;
-const patch=this.patcher,names=["input","amount","curve","output","effectIn","split","clip","hostBypass"];
+const names=["input","amount","curve","output","effectIn","split","clip","hostBypass"];
 const low=[-6,0,-50,-12,0,0,0,0],high=[12,100,50,0,1,1,1,1];
-let phase="cold",queue=null,key="";
 // Live exposes the short names for the two gain faders.
 const liveNames=["Input","Effect","Curve","Output","Effect In","Band Split","Clip 0 dB","VST3 Bypass"];
 function editorParameterName(i){return liveNames[i];}
 function controlName(i){return names[i];}
 function toPlugin(i,value){return (value-low[i])/(high[i]-low[i]);}
 function toLive(i,v){return low[i]+Math.max(0,Math.min(1,v))*(high[i]-low[i]);}
-const warningTask=new Task(flush,this);
-function panel(){return patch.getnamed("face");}
 function update(i,v){panel().message("value",i,v);}
 function control(i,value){
     const v=Number(value);update(i,v);
@@ -22,35 +17,16 @@ function control(i,value){
         if(pluginTakes(i,normalized))outlet(0,"param",i,normalized);
     }
 }
-function synced(){
+function syncPlugin(){
+    if(phase!=="ready")return;
     forgetPluginValues();
     for(let i=0;i<8;i++)control(i,Number(patch.getnamed(names[i]).getvalueof()));
 }
-// Recall the eight mapped values without adding a separate Undo step.
-function ready(){status("ready");synced();audition(patch.getnamed("deltaListen").getvalueof());}
 function edited(i,v){
     if(phase!=="ready"||i<0||i>=8)return;
     let value=low[i]+Math.max(0,Math.min(1,v))*(high[i]-low[i]);value=Math.round(value*(i<4?100000:1))/(i<4?100000:1);
     noteParameter(i,v);update(i,value);
     editReachesLive(i,v);
-}
-const expandedControls = [...pointerControls, "inputMeter", "outputMeter", "compensateOutputLabel",
-    "compensationLabel", "compensationReadout", "match0", "match1", "match2", "collapseButton"];
-let compactView = false;
-function applyView(compact) {
-    compactView = compact;
-    const width = compact ? 224 : 656;
-    for (const name of expandedControls) patch.getnamed(name).hidden = compact;
-    const face = panel(), overlay = patch.getnamed("warningOverlay");
-    face.setboxattr("presentation_rect", compact ? [0,0,width,169] : [136,0,318,169]);
-    face.ignoreclick = compact ? 0 : 1;
-    face.message("layoutmode",Number(compact));
-    overlay.setboxattr("presentation_rect",[0,0,width,169]);
-    overlay.message("compactview",Number(compact));
-    if (!compact) patch.bringtofront(patch.getnamed("collapseButton"));
-    patch.getnamed("init").message("setwidth",width);
-    if (!overlay.hidden) patch.bringtofront(overlay);
-    showSelection();
 }
 // Live marks the selected parameter with pale corners that vanish against Oxford's light
 // columns and buttons, so the panel draws dark corners of its own around the same control.
@@ -72,18 +48,9 @@ function showSelection(){
     const r=patch.getnamed(names[selectedControl]).getboxattr("presentation_rect"),f=panel().getboxattr("presentation_rect");
     panel().message("selected",r[0]-f[0],r[1]-f[1],r[2],r[3]);
 }
-function oxfordLayout(value) {
-    const compact = Number(value) === 1;
-    if (compact === compactView) return;
-    patch.getnamed("oxfordView").message("int",Number(compact));
-    applyView(compact);
-}
-function initialized(){
-    applyView(Number(patch.getnamed("oxfordView").getvalueof()) === 1);
-    panel().message("driveLinkChanged",patch.getnamed("driveLink").getvalueof());
-    panel().message("pretrim",patch.getnamed("preDrive").getvalueof());
-    panel().message("posttrim",patch.getnamed("postOutput").getvalueof());
-    syncGains();watchTransport();watchSelection();if(phase==="cold")load();else if(phase==="ready")synced();
-}
-function cleanup(){if(transportObserver){transportObserver.property="";transportObserver=null;}if(selectionObserver){selectionObserver.property="";selectionObserver=null;}resetEditorCapture();clear();}
 
+function panelInitialized() { watchSelection(); }
+function panelViewChanged() { showSelection(); }
+function panelCleanup() {
+    if (selectionObserver) { selectionObserver.property = ""; selectionObserver = null; }
+}

@@ -4,20 +4,15 @@ const path = require('node:path');
 const vm = require('node:vm');
 const root = path.join(__dirname, '..');
 
-function definitions(dir) {
-    const file=path.join(dir,'parameters.json');
-    if(fs.existsSync(file))return JSON.parse(fs.readFileSync(file));
-    const inline=fs.readFileSync(path.join(dir,'controller.js'),'utf8').match(/^const parameters = (\[.*\]);$/m);
-    return inline?JSON.parse(inline[1]):null;
-}
-
 for (const [device, edits] of [
     ['oxford-inflator', [[0,.5,3],[1,.65,65],[2,.25,-25],[3,.25,-9],[4,0,0],[5,1,1],[6,0,0]]],
     ['spectre', [[0,.5,Math.sqrt(20*20000)],[1,.65,7.8],[2,.25,2.575],[3,0,0],[7,.5,6],[32,.3,30],[33,1,1]]],
+    ['hg2', [[0,0,0],[1,.68,68],[2,.54,54],[3,1,1],[4,.36,36],[5,1,2],[6,1,1],
+             [7,1,1],[8,.43,43],[9,0,0],[10,.25,-50],[11,.75,6],[12,.6,60],[13,.8,80]]],
     ['decapitator', [[0,.25,1],[1,.34,3.4],[2,1,1],[3,.5,Math.sqrt(20*1000)],[4,.75,6],[10,.75,-6]]],
 ]) {
-    const dir=path.join(root,'devices',device);
-    const parameters=definitions(dir);
+    const file=path.join(root,'devices',device,'parameters.json');
+    const parameters=fs.existsSync(file)?JSON.parse(fs.readFileSync(file)):null;
     const names=parameters?parameters.map(p=>p.name):['Input','Effect','Curve','Output','Effect In','Band Split','Clip 0 dB'];
     const dials=new Map(), live=new Map(), turns=[], writes=[], snapshots=[], pluginValues=new Map(), actives=[], sent=[], face=[];
     (parameters||[]).forEach((p,i)=>{dials.set("param"+i,p.initial);live.set(i,p.initial);});
@@ -46,10 +41,9 @@ for (const [device, edits] of [
             if(port===0&&cmd==='param'){pluginValues.set(i,v);sent.push(i);}
         }
     };
-    // The build prepends parameters.json to the controller.
-    if(fs.existsSync(path.join(dir,'parameters.json')))globals.parameters=parameters;
+    const {patch, boxes}=require('./frozen.cjs')(device);
     const ctx=vm.createContext(globals);
-    vm.runInContext([path.join(dir,'controller.js'),...['editor-state','missing-plugin','meter-controls'].map(f=>path.join(root,'shared',f+'.js'))].map(f=>fs.readFileSync(f,'utf8')).join('\n'),ctx);
+    vm.runInContext(boxes.ctrl.code,ctx);
     vm.runInContext('phase="ready"',ctx);
     for(const [i,v] of edits)ctx.edited(i,v);
     // A vendor edit is written to Live at once, with no work left for a later UI turn.
@@ -118,12 +112,13 @@ for (const [device, edits] of [
         // Panel edits reach vst~ without an additional Live API write, even if DSP is stopped.
         const before=writes.length;
         sent.length=0;
-        for(const i of [0,1,3])ctx.control(i,ctx.toLive(i,i === 3 ? 0.9 : 0.15));
+        // HG-2 slot 3 is a toggle, already switched on by the simulated vendor edit.
+        const nextSlot3 = device === 'hg2' ? 0 : .9;
+        for(const i of [0,1,3])ctx.control(i,ctx.toLive(i,i === 3 ? nextSlot3 : .15));
         assert.deepEqual(sent,[0,1,3]);
         assert.deepEqual(turns,device==='decapitator' ? ['liveTurnEnded'] : []); endTurns();
         assert.equal(writes.length,before);
     }
-    const patch=JSON.parse(fs.readFileSync(path.join(dir,'device.maxpat'))).patcher;
     for(const [id,target] of [['hostTurn','maxHostControl'],['bankTurn','ox-ctrl']]){
         if(id==='bankTurn' && device!=='decapitator'){
             assert(!patch.boxes.some(b=>b.box.id===id));

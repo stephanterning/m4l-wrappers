@@ -1,22 +1,4 @@
-const pointerControls = ["preDrive", "postOutput", "driveLink", "deltaListen"];
 const pluginName = "Wavesfactory Spectre";
-inlets = 1;
-outlets = 2;
-const patch = this.patcher;
-let phase = "cold", queue = null, key = "";
-function toLive(index, raw) {
-    const p = parameters[index];
-    const n = Math.max(0, Math.min(1, Number(raw)));
-    if (p.log) return p.low * Math.pow(p.high / p.low, n);
-    const scaled = p.low + n * (p.high - p.low);
-    return p.choices ? Math.round(scaled) : scaled;
-}
-function toPlugin(index, value) {
-    const p = parameters[index];
-    const v = Math.max(p.low, Math.min(p.high, Number(value)));
-    return p.log ? Math.log(v / p.low) / Math.log(p.high / p.low) : (v - p.low) / (p.high - p.low);
-}
-function panel() { return patch.getnamed("face"); }
 // Each page exposes its own Live parameters, even where controls share a rectangle.
 const bandOffsets = [0, 1, 2, 3, 4, 5];
 const globalOffsets = [0, 1, 2, 4, 5, 6];
@@ -35,8 +17,6 @@ function mappingTargets(base) {
     showInspector(base, true);
     visibleMappingBase = base;
 }
-function editorParameterName(i) { return parameters[i].name; }
-function controlName(i) { return "param" + i; }
 function control(index, value) {
     if (!parameters[index]) return;
     const normalized = toPlugin(index, value);
@@ -45,7 +25,7 @@ function control(index, value) {
     panel().message("param", index, normalized);
     if (phase === "ready") {
         noteParameter(index,normalized);
-        if (pluginTakes(index, normalized)) outlet(0, "param", index, normalized);
+        sendToPlugin(index, normalized);
     }
 }
 // Panel and editor share the same 39 Live parameters.
@@ -63,57 +43,9 @@ function edited(index, normalized) {
     editReachesLive(index, normalized);
 }
 function syncPlugin() {
-    const values = parameters.map((p, i) => toPlugin(i, patch.getnamed("param"+i).getvalueof()));
+    const values = liveValues();
     panel().message("params", ...values);
     if (phase !== "ready") return;
     forgetPluginValues();
-    values.forEach((v, i) => { if (pluginTakes(i, v)) outlet(0, "param", i, v); });
+    values.forEach((v, i) => sendToPlugin(i, v));
 }
-const warningTask = new Task(flush, this);
-function initialized() {
-    applyView(Number(patch.getnamed("spectreView").getvalueof()) === 1);
-    panel().message("driveLinkChanged",patch.getnamed("driveLink").getvalueof());
-    panel().message("pretrim",patch.getnamed("preDrive").getvalueof());
-    panel().message("posttrim",patch.getnamed("postOutput").getvalueof());
-    syncGains();
-    watchTransport();
-    if (phase === "cold") { syncPlugin(); load(); }
-    else if (phase === "ready") syncPlugin();
-}
-function ready() {
-    status("ready");
-    syncPlugin();
-    audition(patch.getnamed("deltaListen").getvalueof());
-}
-function cleanup() {
-    if (transportObserver) { transportObserver.property = ""; transportObserver = null; }
-    resetEditorCapture();
-    clear();
-}
-
-// Presentation only. The existing face and DSP stay alive across width changes.
-let compactView = false;
-const expandedObjects = ["inputMeter","outputMeter","preDrive","postOutput","driveLink",
-    "compensateOutputLabel","compensationLabel","compensationReadout","deltaListen",
-    "match0","match1","match2","collapseButton"];
-function applyView(compact) {
-    compactView = compact;
-    const width = compact ? 224 : 948;
-    expandedObjects.forEach(name => { patch.getnamed(name).hidden = compact; });
-    panel().setboxattr("presentation_rect", compact ? [0,0,width,169] : [136,0,610,169]);
-    const overlay = patch.getnamed("warningOverlay");
-    overlay.setboxattr("presentation_rect",[0,0,width,169]);
-    overlay.message("compactview",Number(compact));
-    panel().message("layoutmode",Number(compact));
-    if (!compact) patch.bringtofront(patch.getnamed("collapseButton"));
-    patch.getnamed("init").message("setwidth",width);
-    if (!overlay.hidden) patch.bringtofront(overlay);
-}
-function changeView(compact) {
-    if (compactView === compact) return;
-    patch.getnamed("spectreView").message("int",Number(compact));
-    applyView(compact);
-}
-function spectreLayout(value) { changeView(Number(value) === 1); }
-function expand() { changeView(false); }
-

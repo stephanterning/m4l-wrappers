@@ -1,5 +1,7 @@
 # Plan för piloten i Oxford Inflator
 
+> Historik från tidigare V2-arbete. [Aktuella beslut](atgardsplan-v2.md) gäller för nya wrappers. Vid laddningsfel öppnas setet igen efter åtgärd. Retry är borttagen.
+
 10 december 2026 · Utgår från [genomlysningen](genomlysning-v2.md#målarkitektur-raka-rör) och 2.0-b5
 
 ## Syfte

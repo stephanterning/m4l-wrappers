@@ -1,11 +1,8 @@
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const vm = require('node:vm');
-const root = path.join(__dirname, '..');
 const parameters = require('../devices/decapitator/parameters.json');
-const source = ['devices/decapitator/controller.js','shared/device-latency.js','shared/editor-state.js','shared/missing-plugin.js','shared/meter-controls.js']
-    .map(f => fs.readFileSync(path.join(root,f),'utf8')).join('\n');
+const frozen = require('./frozen.cjs')('decapitator');
+const source = frozen.boxes.ctrl.code;
 const close = (a,b) => Math.abs(a-b) < 1e-6;
 
 function instance(trimSource, auto, drive, trim, audioRunning=true) {
@@ -286,12 +283,12 @@ console.log('Decapitator restore ordering, direct editor and panel paths, manual
         get:(o,k)=>k in o?o[k]:(()=>{})
     });
     const panel=vm.createContext({mgraphics:graphics,outlet:(...args)=>events.push(args)});
-    vm.runInContext(fs.readFileSync(path.join(root,'devices/decapitator/decapitator-panel.js'),'utf8'),panel);
+    vm.runInContext(frozen.entries.get(frozen.boxes.face.filename).toString(),panel);
     panel.status('ready');panel.layoutmode(1);panel.pretrim(2);panel.posttrim(-1);
     panel.paint();
     for(const s of ['Expand','Pre Gain +2.0 dB   Post Gain ','-1.0 dB','MIX','LOW CUT','TONE','HIGH CUT']) assert.ok(labels.includes(s),s);
     panel.onclick(112,12,1);panel.onclick(37,54,1);panel.ondrag(37,61,1);panel.ondblclick(37,54);
     panel.onclick(12,154,1);panel.onclick(150,154,1);
-    assert.deepEqual(events,[[0,'action'],[0,'decapLayout',0],[0,'decapLayout',0]]);
+    assert.deepEqual(events,[[0,'action'],[0,'wrapperLayout',0],[0,'wrapperLayout',0]]);
     console.log('Compact Decapitator readouts, editor, Expand and read-only gestures passed.');
 }

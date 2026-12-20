@@ -12,11 +12,6 @@
     ]
   },
   "panel": "spectre-bands-v1.js",
-  "resources": {
-    "spectre-bands-v1.js": "devices/spectre/spectre-bands-v1.js",
-    "spectre-meter-v1.js": "shared/meter-ui.js",
-    "spectre-transparent.js": "shared/transparent.js",
-    "wrapper-warning-overlay.js": "shared/warning-overlay.js"
-  },
-  "version": "2.0-b7"
+  "version": "2.0-b7",
+  "label": "Spectre"
 }
