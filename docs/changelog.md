@@ -2,12 +2,21 @@
 
 ## 2.0-b7
 
-- Spectre checks its latency again after loading and when playback starts. This fixed a timing error when opening Sets with several instances in Good mode. [Parallel comparison with direct VST3](../tests/portable/b7-live-qa.md#uppföljning-av-spectre-vid-projektöppning)
-- **Compensate output** now follows the exact Pre Gain ramp through the plug-in’s reported latency. Post Gain stays independently adjustable and automatable.
-- The input meter now follows the same delay. Changing latency clears previous readings and disables LUFS, RMS and Peak Gain Match until a fresh window is available. The three buttons remain MIDI mappable.
-- When a plug-in is missing, the device passes unmodified dry stereo and lists the affected tracks. Restore the installation and reopen the Set. Retry has been removed.
-- The wrappers restore mapped values from Live. The VST3 editor and two-way parameter updates remain available. Legacy v2 beta preset import has been removed. There is no compatibility guarantee for Sets saved with previous betas.
-- Keep the audio engine running when editing the panel. The separate write for edits with the engine off has been removed. Decapitator’s existing AutoGain behavior is unchanged.
+These changes apply to Oxford Inflator, Spectre and Decapitator unless noted otherwise.
+
+### Gain, metering and latency
+
+- **Compensate output** follows the same 5 ms ramp as Pre Gain, delayed to match the plug-in. You can still adjust and automate Post Gain independently.
+- **Gain Match** compares the same passage before and after processing. A latency change clears old readings and pauses LUFS, RMS and Peak matching until the meter has three seconds of fresh audio. All three buttons remain MIDI mappable.
+- **Compensate, Delta Listen and the input meter** now use at most 4095 samples of delay in their existing 4096-sample buffers. This prevents the +48 dB spike seen in testing at 4096 samples. At that latency the references arrive one sample early, so rapid Pre Gain changes can still cause a brief level change. Live receives the full reported latency. [Boundary tests](../tests/portable/gain.md#boundary-tests)
+- **Spectre** checks its latency again after loading and when playback starts. This fixed a timing error observed when opening Sets with several instances in Good mode. [Comparison with direct VST3](../tests/portable/b7-live-qa.md#uppföljning-av-spectre-vid-projektöppning)
+
+### Saving and reopening Sets
+
+- Live restores mapped parameters and active automation. The VST3 editor still works in both directions. Settings the plug-in never reports through a mapped parameter may be lost when reopening a Set.
+- The wrappers no longer import preset banks from earlier v2 betas. Keep a copy of the previous beta and its Sets if you need them.
+- Keep the audio engine on when editing the panel. Playback can be stopped. The extra save step for edits with the engine off has been removed.
+- If a plug-in is missing, the wrapper passes the original stereo signal at unity gain and lists the affected tracks. The Retry button has been removed. Restore the plug-in and **reopen the Set**.
 
 ## 2.0-b6
 

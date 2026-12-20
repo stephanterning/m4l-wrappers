@@ -287,6 +287,13 @@ def verify(candidate, expected):
     assert output_control == 7
     assert (("driveRamp", 2), ("wrapperOutput", 6)) in edges
     post = boxes["wrapperOutput"]["patcher"]
+    gen = next(r["box"]["patcher"] for r in post["boxes"] if r["box"]["id"] == "trim")
+    taps = {r["box"]["id"]: r["box"].get("text") for r in gen["boxes"]}
+    assert taps["latency"] == "param dryDelay 0 @min 0 @max 4095"
+    for i in (0, 1, 4, 5, 6):
+        assert taps[f"aligned{i}"] == "delay 4096 @feedback 0 @interp none"
+        assert any(l["patchline"]["source"] == ["latency", 0] and
+                   l["patchline"]["destination"] == [f"aligned{i}", 1] for l in gen["lines"])
     for ch in range(2):
         assert any(l["patchline"]["source"] == ["trim", ch+2] and
                    l["patchline"]["destination"] == ["portableMeter", ch] for l in post["lines"])

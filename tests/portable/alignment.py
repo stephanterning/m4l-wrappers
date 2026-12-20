@@ -9,6 +9,9 @@ sys.path.insert(0, str(ROOT))
 from build import freeze
 from host.portable_audio import _box, _wire, gain_stage
 
+# (actual delay, reported latency). Isolate the clamp before testing a real one-sample mismatch.
+CASES = [(0, 0), (1, 1), (64, 64), (110, 110), (4095, 4095), (4095, 4096), (4096, 4096)]
+
 
 def build(folder):
     folder.mkdir(exist_ok=True, parents=True)
@@ -17,7 +20,8 @@ def build(folder):
     patch = json.loads((ROOT / 'devices/oxford-inflator/device.maxpat').read_text())['patcher']
     patch.update(boxes=[], lines=[], parameters={}, dependency_cache=[], devicewidth=190,
                  rect=[0, 0, 190, 169], openrect=[0, 0, 190, 169], digest='Silent alignment probe')
-    code = 'const fileName = ' + json.dumps(str(log)) + ';\n' + Path(__file__).with_suffix('.js').read_text()
+    code = f'const fileName = {json.dumps(str(log))};\nconst cases = {json.dumps(CASES)};\n'
+    code += Path(__file__).with_suffix('.js').read_text()
     _box(patch, 'ctrl', 'v8.codebox', 10, 450, numinlets=1, numoutlets=3, code=code)
     _box(patch, 'start', 'button', 10, 10, presentation=1, presentation_rect=[8, 52, 34, 34])
     _wire(patch, 'start', 0, 'ctrl', 0)
@@ -47,7 +51,7 @@ def build(folder):
         _wire(patch, 'pre', ch, 'post', 4+ch)
         for label, src, index in [('wet', 'pre', ch), ('ref', raw, 0)]:
             obj = label+str(ch)
-            _box(patch, obj, 'newobj', 300*ch + (label=='ref')*150, 210, text='delay~ 4096 0')
+            _box(patch, obj, 'newobj', 300*ch + (label=='ref')*150, 210, text='delay~ 8192 0')
             _wire(patch, src, index, obj, 0)
             _wire(patch, 'ctrl', 2, obj, 1)
         _wire(patch, 'wet'+str(ch), 0, 'post', ch+2)
@@ -70,11 +74,18 @@ def verify(folder):
     lines = (folder / 'alignment.jsonl').read_text().splitlines()
     start = max(i for i, line in enumerate(lines) if line == '"start"')
     runs = [json.loads(line) for line in lines[start+1:]]
-    assert [r['delay'] for r in runs] == [0, 64, 110, 'dry'], 'Incomplete run'
+    assert [(r['delay'], r.get('reported')) for r in runs] == CASES + [('dry', None)], 'Incomplete run'
     for result in runs:
-        assert result['count'] > 0 and max(result['error']) < 1e-10, result
-        assert all(abs(v - 0.05) < 1e-5 for v in result['peak']), result
+        assert result['count'] > 0, result
         assert all(abs(v - 0.05 * 10**1.2) < 1e-4 for v in result['input']), result
+        if result['delay'] == 4096:
+            # One ramp step at worst, assuming at least 44.1 kHz (221 samples in 5 ms).
+            limit = 0.05 * (10**(48/20) - 1) / 221
+            assert all(0 < v <= limit + 1e-10 for v in result['error']), result
+            assert all(0.05 - 1e-5 <= v <= 0.05 + limit + 1e-10 for v in result['peak']), result
+            continue
+        assert max(result['error']) < 1e-10, result
+        assert all(abs(v - 0.05) < 1e-5 for v in result['peak']), result
         if result['delay'] != 'dry':
             assert max(map(abs, result['meter'])) < 1e-9, result
     print('Stereo compensation, meter alignment and unity dry passed')

@@ -7,7 +7,7 @@ Detta avsnitt gäller Oxford Inflator, Spectre och Decapitator. Äldre mål och 
 | Punkt | Beslut och implementation |
 |---|---|
 | 1A. Compensate output | [Pre-steget](../host/portable_audio.py) skickar ut exakt den faktor som multiplicerade ljudet under 5 ms-rampen. Post delar med den faktorn när motsvarande ljud når pluginutgången. Post har fortfarande en egen ramp och automation. Kompensationen skriver aldrig över Post. |
-| 1B. Mätning | Samma latens i samplar styr mätarens råa stereoreferens, Delta och Pre-faktorn. Internt område 0–4096 samplar. [Vid ändrad latens](../shared/device-latency.js) töms mätfönstret. Äldre svar avvisas även om de kommer efter ändringen. LUFS, RMS och Peak Gain Match är kvar. |
+| 1B. Mätning | Samma latens i samplar styr mätarens råa stereoreferens, Delta och Pre-faktorn. De fem Gen-buffertarna rymmer 4096 samplar vardera. Intern fördröjning begränsas till 4095 för att undvika nivåspiken vid full buffert. Live får hela latensen. [Vid ändrad latens](../shared/device-latency.js) töms mätfönstret. Äldre svar avvisas även om de kommer efter ändringen. LUFS, RMS och Peak Gain Match är kvar. |
 | 1C. Torrsignal | Felvägen släpper omedelbart igenom rå stereo utan gain eller extra fördröjning. Ett klick vid omkoppling accepteras. |
 | 2. Decapitator | [AutoGain behandlas senare](pilot-decapitator.md#autogain-i-b6-och-vad-som-återstår-att-besluta). Befintlig trimOrigin och dess återställning är kvar. |
 | 3. Laddning | Retry är borttagen. [Värden](../host/adapter.js) kontrollerar VST3-klass och entydiga parameternamn innan ljudvägen aktiveras. Vid fel visas [en samlad engelsk varning](../shared/missing-plugin.js) med spårnamn. Åtgärda installationen och öppna setet igen. |

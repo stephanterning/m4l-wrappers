@@ -79,7 +79,8 @@ out1 = wet ? (in3 - referenceL * amount) * postFactor : in1;
 out2 = wet ? (in4 - referenceR * amount) * postFactor : in2;
 """
         # All three references follow the same integer latency. Never delay the dry output.
-        _box(gen, "latency", "newobj", 760, 56, text="param dryDelay 0 @min 0 @max 4096")
+        # A full 4096-sample read wraps to the current sample with feedback disabled.
+        _box(gen, "latency", "newobj", 760, 56, text="param dryDelay 0 @min 0 @max 4095")
         for i in (0, 1, 4, 5, 6):
             delay = f"aligned{i}"
             _box(gen, delay, "newobj", 150*i + 15, 100, text="delay 4096 @feedback 0 @interp none")

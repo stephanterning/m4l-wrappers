@@ -49,7 +49,8 @@ A Max for Live license supports playback of devices with embedded Gen. Editing a
 ## Known limitations in 2.0-b7
 
 - **Audio engine off.** Leave Live’s audio engine on for panel edits to be saved. Playback can be stopped.
-- **Switching.** Switching compensation or switching between dry and processed audio may click. The internal alignment range is 0–4096 samples.
+- **Switching.** Switching compensation or switching between dry and processed audio may click.
+- **Latency.** Compensate, Delta and the input meter align up to 4095 samples. Above that limit, their references arrive early and changing Pre Gain may cause a brief level change. Live still receives the full reported latency.
 - **Gain match.** Use a momentary MIDI button. Automating these actions can repeatedly change Post Gain. With a Rack Macro, redoing the press can run the match again and clear the remaining Redo steps.
 - **Rack Macros.** Edit a mapped control with its Macro or unmap it first. Moving it in the plug-in window can change the sound without creating an Undo step. Reopening the Set restores the Macro value. In Spectre, this can affect just one axis of a two-axis drag.
 - **Spectre latency.** When changing Quality via the Live API, keep the device active. In testing, changing it with the device off could leave the previous latency in effect.
