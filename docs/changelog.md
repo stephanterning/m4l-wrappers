@@ -52,4 +52,4 @@ All three wrappers now need Live 12.4 or later. Oxford Inflator and Spectre prev
 
 ### Known limitations
 
-See [current known limitations](../README.md#known-limitations).
+See the [technical notes](technical-notes.md) for current behavior and test results.

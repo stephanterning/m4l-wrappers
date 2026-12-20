@@ -4,7 +4,7 @@ Control VST3 plug-ins from Ableton Live’s Device View. Adjust the plug-in, mat
 
 The published V2 wrappers cover Wavesfactory Spectre, Sonnox Oxford Inflator and Soundtoys Decapitator. A fourth wrapper, [Black Box HG-2 Wrapper V2](docs/hg2.md), is in local development.
 
-**Current beta · v2.0-b7** · [What changed](docs/changelog.md#20-b7) · [Installation](#installation) · [Known limitations](#known-limitations)
+**Current beta · v2.0-b7** · [What changed](docs/changelog.md#20-b7) · [Installation](#installation) · [Tips for best results](#tips-for-best-results) · [Technical notes](docs/technical-notes.md)
 
 Requires **Ableton Live 12.4 or later with Max for Live** (Max 9.1.4 or later) and a separately installed, licensed copy of the corresponding **VST3** plug-in. The three published wrappers were tested on macOS with Live 12.4.17. Windows verification is pending for this beta.
 
@@ -58,21 +58,22 @@ For example, set Pre Gain to +6 dB and Post Gain to +2 dB. With Compensate on, t
 
 ## Mapping, automation and recall
 
-Expand the wrapper and use Live’s MIDI Map Mode or **Map** on an Audio Effect Rack. The three Gain match buttons and Delta Listen are mappable. Use a momentary MIDI button for Gain match.
+Expand the wrapper and use Live’s MIDI Map Mode or **Map** on an Audio Effect Rack. The three Gain match buttons and Delta Listen are mappable.
 
 - **Spectre** · Select a band before mapping its dials, On switch, Saturation (**Band N Color**) or Channel (**Band N Processing**). The mapping stays with that band when you select another one.
 - **Decapitator** · The five Style buttons share one parameter (A, E, N, T, P). Steep appears as **High Cut Slope** in Live.
 - **Black Box HG-2** · The panel’s In/Out switch appears as **Saturation In** in Live. **HG-2 Power** controls processing in the plug-in. The wrapper monitors both Bypass parameters without exposing them for automation.
 
-Live saves the plug-in parameters exposed by the wrapper, whether or not you assign them to a MIDI controller or Macro. Active automation takes precedence. Settings the plug-in never reports through an exposed parameter may be lost when you reopen the Set. **Keep the audio engine on while editing the panel.** Playback can be stopped.
+Live saves the plug-in parameters exposed by the wrapper, whether or not you assign them to a MIDI controller or Macro. Active automation takes precedence.
 
-## Known limitations
+## Tips for best results
 
-- **Gain match.** Automating a match button can repeatedly change Post Gain. With a Rack Macro, redoing a press can run the match again and clear the remaining Redo steps.
-- **Switching.** Toggling compensation or switching between dry and processed audio may click.
-- **Latency.** Compensate, Delta Listen and the input meter align up to 4095 samples. Above that limit, their references arrive early and changing Pre Gain may cause a brief level change. Live still receives the full reported latency. [Boundary tests](tests/portable/gain.md#boundary-tests)
-- **Spectre Quality.** Keep the device active when changing Quality via the Live API. In testing, changing it with the device off could leave the previous latency in effect.
-- **Decapitator AutoGain.** When Drive or Punish changes from Live, Soundtoys can adjust Output Trim without reporting the new value. Undoing a subsequent trim edit can restore an older, louder setting. This also occurs with Decapitator loaded directly in Live. The wrapper can briefly pass dry audio while [reconstructing a previously automatic trim](docs/pilot-decapitator.md#2a-varför-wrappern-återskapar-tidigare-inställningar).
+- **Saving your Set.** Keep Live’s audio engine on while editing the panel. Playback can be stopped. Settings outside the wrapper’s exposed parameters may not return when you reopen the Set.
+- **Gain match.** Use a momentary MIDI button for a one-time match. For repeatable level changes, automate **Post Gain** directly.
+- **Switching.** Toggling Compensate or switching between dry and processed audio can cause a click. Switch during a quiet passage when possible.
+- **Decapitator AutoGain.** Check the output level after undoing an Output Trim edit. With AutoGain on, Undo can restore a louder setting. This also happens with the original Decapitator VST3 loaded directly in Live.
+
+See the [technical notes](docs/technical-notes.md) for details on recall, Rack Macros, gain matching, latency and comparisons with the original VST3 plug-ins.
 
 ## Build from source
 
