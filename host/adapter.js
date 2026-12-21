@@ -1,22 +1,25 @@
 // The builder supplies the documented plug-in name, VST3 class ID and parameter names.
-inlets = 3;
+inlets = product.processorReadback ? 4 : 3;
 outlets = 4; // vst~, wrapper events, stereo Drive, output stage
 const patch = this.patcher;
 function loadedName() {
     const id = patch.getnamed("maxPlugin").getattr("currentplug");
     return Array.isArray(id) ? id[0] : id;
 }
-// Only the VST3 class identifier is needed from the temporary export.
-function matchesClass() {
-    const path = "Tempfolder:/m4l-host-" + Date.now() + "-" + Math.random().toString(16).slice(2) + ".vstpreset";
-    outlet(0, "write", path);
-    const file = new File(path, "readwrite");
+// Reuse a private scratch path. Never interpret vendor data or retain it for recall.
+const hostId = "m4l-host-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+function statePath(id) { return "Tempfolder:/" + id + ".vstpreset"; }
+const scratch = statePath(hostId);
+function exportState(source, keep = false) {
+    if (source) source.message("write", scratch);
+    else outlet(0, "write", scratch);
+    const file = new File(scratch, "readwrite");
     try {
         if (!file.isopen || file.eof < 48) return false;
         const header = String.fromCharCode(...file.readbytes(40));
         return header.slice(0, 8) === "VST3\x01\0\0\0" && header.slice(8).toUpperCase() === product.cid;
     } finally {
-        if (file.isopen) file.eof = 0;
+        if (file.isopen && !keep) file.eof = 0;
         file.close();
     }
 }
@@ -27,7 +30,8 @@ let attempts, reportedLatency = -1;
 // Some plug-ins expose multiple identically named bypass switches. Observe
 // every matching index without making any of them a writable mapping.
 const bypassStates = new Map();
-let powerOff = false, bypassActive = false;
+let powerOff = false, bypassActive = false, powerIndex = 0;
+const disabledPaths = new Set();
 let autoGainEnabled = false, lastDrive, trimDisplay;
 let wetHeld = false;
 const inspectTask = new Task(inspect, this);
@@ -81,7 +85,7 @@ function inspect() {
     // Max can resolve another format with the same display name. Confirm the
     // portable VST3 class ID from the vendor preset before enabling audio.
     try {
-        if (!matchesClass()) throw Error("Unexpected VST3 class");
+        if (!exportState()) throw Error("Unexpected VST3 class");
     } catch (error) { fail("The expected VST3 plug-in could not be loaded."); return; }
     phase = "parameters";
     names = [];
@@ -102,6 +106,12 @@ function inspect() {
     if (product.observeBypass) names.forEach((name, i) => {
         if (name === product.observeBypass) bypassStates.set(i + 1, false);
     });
+    if (product.observePower) {
+        powerIndex = names.indexOf(product.observePower) + 1;
+        if (!powerIndex || names.lastIndexOf(product.observePower) !== powerIndex-1 || !bypassStates.size) {
+            fail("Missing or ambiguous power or bypass parameter."); return;
+        }
+    }
     phase = "mapped";
     patch.getnamed("hostTurn").message("hostTurnReady");
 }
@@ -112,6 +122,7 @@ function commitReady() {
     if (product.initialLatencyCheckMs) scheduleLatencyCheck(product.initialLatencyCheckMs);
     outlet(1, "ready");
     if (phase !== "ready") return;
+    if (powerIndex) outlet(0, "get", powerIndex);
     for (const index of bypassStates.keys()) outlet(0, "get", index);
     outlet(0, "get", -10);
     outlet(3, "wet", wetHeld ? 0 : 1);
@@ -140,7 +151,11 @@ function observeAutoGain(slot, value) {
     }
 }
 function updateDeltaBypass(slot, value) {
-    if (product.deltaBypassParameter && product.parameters[slot] === product.deltaBypassParameter)
+    if (product.offParameters?.includes(product.parameters[slot])) {
+        if (value === 0) disabledPaths.add(slot);
+        else disabledPaths.delete(slot);
+        outlet(3, "deltaBypass", Number(disabledPaths.size > 0 || bypassActive || powerOff));
+    } else if (product.deltaBypassParameter && product.parameters[slot] === product.deltaBypassParameter)
         outlet(3, "deltaBypass", Number(value >= 0.5));
     else if (product.deltaPowerParameter && product.parameters[slot] === product.deltaPowerParameter) {
         powerOff = value < 0.5;
@@ -150,12 +165,12 @@ function updateDeltaBypass(slot, value) {
 function parameterChanged(index, value) {
     if (index === -10) { if (phase === "ready") setLatency(value); return; }
     if (phase !== "ready" || !Number.isFinite(value) || value < 0 || value > 1) return;
-    if (bypassStates.has(index)) {
-        bypassStates.set(index, value >= 0.5);
+    if (bypassStates.has(index) || (powerIndex && index === powerIndex)) {
+        bypassStates.set(index, index === powerIndex ? value < 0.5 : value >= 0.5);
         const active = Array.from(bypassStates.values()).some(Boolean);
         if (active !== bypassActive) {
             bypassActive = active;
-            outlet(3, "deltaBypass", Number(powerOff || active));
+            outlet(3, "deltaBypass", Number(powerOff || active || disabledPaths.size > 0));
             outlet(1, "pluginBypass", Number(active));
             scheduleLatencyCheck();
         }
@@ -173,6 +188,7 @@ function anything() {
 }
 function list(index, value) {
     if (inlet === 2) parameterChanged(index, value);
+    if (inlet === 3 && product.processorReadback) readerValue(index, value);
 }
 function param(slot, value) {
     if (phase !== "ready" || !mapping[slot]) return;
@@ -230,4 +246,8 @@ function scheduleLatencyCheck(delayMs = 50) {
     latencyCheckPending = true;
     latencyTask.schedule(delayMs);
 }
-function notifydeleted() { inspectTask.cancel(); latencyTask.cancel(); }
+function notifydeleted() {
+    inspectTask.cancel();
+    latencyTask.cancel();
+    if (product.processorReadback) closeReader();
+}

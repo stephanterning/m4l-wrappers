@@ -7,7 +7,7 @@ import struct
 import tempfile
 import time
 
-from host.portable_audio import install_audio
+from host.portable_audio import install_audio, install_state_reader
 from shared.wrapper import assemble
 
 ROOT = Path(__file__).resolve().parent
@@ -71,6 +71,8 @@ def build_device(device, output):
     boxes = {row["box"].get("varname"): row["box"] for row in patch["boxes"]}
     product = config["product"]
     controller = (device / "controller.js").read_text(encoding="utf-8")
+    if config.get("directControls"):
+        controller += "\n" + (ROOT / "shared/direct-controls.js").read_text(encoding="utf-8")
     definitions = device / "parameters.json"
     if definitions.exists():
         parameters = json.loads(definitions.read_text(encoding="utf-8"))
@@ -85,7 +87,10 @@ def build_device(device, output):
     boxes["maxHostControl"]["code"] = ("const product = " + json.dumps(product) + ";\n"
                                         + (ROOT / "host/adapter.js").read_text(encoding="utf-8"))
     path = output / (config["name"] + ".amxd")
-    install_audio(patch)
+    install_audio(patch, detect_audio=bool(product.get("autoGain")))
+    if product.get("processorReadback"):
+        install_state_reader(patch, boxes["maxHostControl"], boxes["maxPlugin"])
+        boxes["maxHostControl"]["code"] += "\n" + (ROOT / "host/processor-readback.js").read_text(encoding="utf-8")
     resources = list(resources_for(device, config))
     freeze(patch, path, resources)
     print(path)

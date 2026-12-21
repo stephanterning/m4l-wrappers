@@ -17,6 +17,11 @@ function status(value, reason) {
     mgraphics.redraw();
 }
 
+function panelbounds(start, width) {
+    panelStart = start;
+    panelWidth = width;
+    mgraphics.redraw();
+}
 function compactview(value) {
     panelStart = value ? 0 : Number(jsarguments[1]);
     panelWidth = value ? 1 : Number(jsarguments[2]);

@@ -34,6 +34,12 @@ python3 tests/portable/alignment.py --verify build/probes
 
 Lab Ramp runs the same seven transitions and sample checks as the standalone test. Lab Alignment uses independent MSP delays for the simulated processor and the expected signal. Two tones at 997 and 1231 Hz feed the production Pre and Post stages. The test switches Pre between +24 and −24 dB before returning to zero. It checks that the signal reached the high gain, compares the compensated output with the delayed input on both channels and checks LUFS, RMS and Peak for matching delays. A final dry test uses +24 dB Pre and +12 dB Post against an undelayed reference while the internal delay remains at its limit.
 
+### Shared delay buffers after b7
+
+The current Post stage reconstructs the plug-in input by multiplying the two delayed raw channels by the delayed Pre factor. With a common integer delay this gives the same value as delaying each product separately. Delta and the meters now share three delay buffers.
+
+Lab Alignment also switches on Delta Listen with Compensate active, then moves Pre to −18 dB and back. On macOS at 96 kHz, Live 12.4.17 and 13.0b30 both returned zero Delta peak on both channels for matching delays of 0, 1, 64, 110 and 4095 samples. The 4095-sample simulation with 4096 reported also nulled. An actual 4096-sample delay produced the expected residual from the one-sample clamp. Stereo compensation, meter alignment and the dry path passed in both hosts.
+
 ### 2.0-b7 in Live 12.4.17 on macOS at 96 kHz
 
 All seven transitions passed, including 480-sample ramps. The bundled Max executable produced no active signal when run separately with either b6 or b7, so the measurements below used Live’s audio engine.

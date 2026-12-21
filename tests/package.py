@@ -219,27 +219,35 @@ def verify(candidate, expected):
     verify_shared(candidate, files, after)
 
 
-def verify_hg2(candidate):
+def verify_direct(candidate, device, view, count, hidden=()):
     files = directory(candidate.read_bytes())
     patch = json.loads(files[candidate.name][1].rstrip(b"\0"))["patcher"]
     controls = {r["box"].get("varname"): r["box"] for r in patch["boxes"]}
     order = [r["box"].get("varname") for r in patch["boxes"]]
-    definitions = json.loads((ROOT / "devices/hg2/parameters.json").read_text())
-    assert len(definitions) == 14 and definitions[0]["vst"] == "Power"
-    assert not controls["hg2View"]["saved_attribute_attributes"]["valueof"]["parameter_visible_undoable"]
+    definitions = json.loads((ROOT / "devices" / device / "parameters.json").read_text())
+    assert len(definitions) == count
+    if device == "hg2":
+        assert definitions[0]["vst"] == "Power"
+    assert not controls[view]["saved_attribute_attributes"]["valueof"]["parameter_visible_undoable"]
     for i, p in enumerate(definitions):
         key = f"param{i}"
         b = controls[key]
-        assert bool(b.get("presentation")) == (i != 0)
+        assert bool(b.get("presentation")) == (i not in hidden)
         assert order.index(key) < order.index("face")
         assert controls[key + "ctl"]["text"] == f"prepend control {i}"
         attr = b["saved_attribute_attributes"]["valueof"]
         assert attr["parameter_longname"] == attr["parameter_shortname"] == p["name"]
         assert attr["parameter_initial"] == [p["initial"]]
+        if device == "studer" and 7 <= i <= 12:
+            assert attr["parameter_invisible"] == 4  # Visible (Not Stored)
+            assert attr["parameter_visible_undoable"] == 0 and b["parameter_mappable"] == 0
+        else:
+            assert attr.get("parameter_invisible", 0) == 0
+            assert b.get("parameter_mappable", 1)
         if "choices" in p:
             assert attr["parameter_enum"] == p["choices"]
         else:
-            assert attr["parameter_unitstyle"] == p["unit"]
+            assert attr["parameter_unitstyle"] == p.get("unit", 0)
         assert (attr["parameter_mmin"], attr["parameter_mmax"]) == (p["low"], p["high"])
     verify_shared(candidate, files, patch)
 
@@ -267,11 +275,18 @@ def verify_shared(candidate, files, after):
         ((names["in"], 0), ("audioStatus", 0)),
         (("audioStatus", 1), ("latencyRefresh", 0)),
         (("latencyRefresh", 0), ("maxHostControl", 0)),
-        (("audioSignal", 0), ("audioEdge", 0)),
-        (("audioEdge", 0), ("audioFlowing", 0)),
-        (("audioFlowing", 0), ("maxHostControl", 0)),
     } <= edges
-    assert (boxes["audioSignal"]["text"], boxes["audioEdge"]["text"], boxes["audioFlowing"]["text"]) == ("sig~ 1", "edge~", "audioFlowing")
+    configs = (json.loads(path.read_text()) for path in (ROOT / "devices").glob("*/device.json"))
+    product = next(c["product"] for c in configs if c["name"] + ".amxd" == candidate.name)
+    if product.get("autoGain"):
+        assert {
+            (("audioSignal", 0), ("audioEdge", 0)),
+            (("audioEdge", 0), ("audioFlowing", 0)),
+            (("audioFlowing", 0), ("maxHostControl", 0)),
+        } <= edges
+        assert (boxes["audioSignal"]["text"], boxes["audioEdge"]["text"], boxes["audioFlowing"]["text"]) == ("sig~ 1", "edge~", "audioFlowing")
+    else:
+        assert not {"audioSignal", "audioEdge", "audioFlowing"}.intersection(boxes)
     pre_rect = boxes[names["preDrive"]]["presentation_rect"]
     post_rect = boxes[names["postOutput"]]["presentation_rect"]
     toggle = boxes[names["driveLink"]]
@@ -327,11 +342,14 @@ def verify_shared(candidate, files, after):
     gen = next(r["box"]["patcher"] for r in post["boxes"] if r["box"]["id"] == "trim")
     taps = {r["box"]["id"]: r["box"].get("text") for r in gen["boxes"]}
     assert taps["latency"] == "param dryDelay 0 @min 0 @max 4095"
-    for i in (0, 1, 4, 5, 6):
+    assert {k for k in taps if k.startswith("aligned")} == {"aligned0", "aligned1", "aligned6"}
+    for i in (0, 1, 6):
         assert taps[f"aligned{i}"] == "delay 4096 @feedback 0 @interp none"
         assert any(l["patchline"]["source"] == ["latency", 0] and
                    l["patchline"]["destination"] == [f"aligned{i}", 1] for l in gen["lines"])
     for ch in range(2):
+        assert any(l["patchline"]["source"] == [f"aligned{ch}", 0] and
+                   l["patchline"]["destination"] == ["gain", ch+4] for l in gen["lines"])
         assert any(l["patchline"]["source"] == ["trim", ch+2] and
                    l["patchline"]["destination"] == ["portableMeter", ch] for l in post["lines"])
     assert (("deltaListen", 0), ("deltaListenCtl", 0)) in edges
@@ -360,4 +378,5 @@ if __name__ == "__main__":
     signatures = json.loads(Path(__file__).with_name("v2-parameters.json").read_text())
     for name, signature in signatures.items():
         verify(args.devices / name.replace(" Wrapper.", " Wrapper V2."), signature)
-    verify_hg2(args.devices / "Black Box HG-2 Wrapper V2.amxd")
+    verify_direct(args.devices / "Black Box HG-2 Wrapper V2.amxd", "hg2", "hg2View", 14, (0,))
+    verify_direct(args.devices / "Studer A800 Wrapper V2.amxd", "studer", "wrapperView", 17)

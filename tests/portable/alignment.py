@@ -78,6 +78,13 @@ def verify(folder):
     for result in runs:
         assert result['count'] > 0, result
         assert all(abs(v - 0.05 * 10**1.2) < 1e-4 for v in result['input']), result
+        if result['delay'] != 'dry':
+            assert min(result['deltaCount']) >= 2, result
+            if result['delay'] == 4096:
+                # The one-sample mismatch is intentional with the 4095 clamp.
+                assert min(result['delta']) > 0, result
+            else:
+                assert max(result['delta']) < 1e-10, result
         if result['delay'] == 4096:
             # One ramp step at worst, assuming at least 44.1 kHz (221 samples in 5 ms).
             limit = 0.05 * (10**(48/20) - 1) / 221
@@ -88,7 +95,7 @@ def verify(folder):
         assert all(abs(v - 0.05) < 1e-5 for v in result['peak']), result
         if result['delay'] != 'dry':
             assert max(map(abs, result['meter'])) < 1e-9, result
-    print('Stereo compensation, meter alignment and unity dry passed')
+    print('Stereo compensation, Delta Listen, meter alignment and unity dry passed')
 
 
 if __name__ == '__main__':

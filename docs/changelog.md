@@ -2,10 +2,16 @@
 
 ## Unreleased
 
-- All four wrappers now share the same side panels and compact gain readouts in the source tree.
+- All five wrappers now share the same side panels and compact gain readouts in the source tree.
 - Expanded the drag areas on Decapitator and the click areas on Spectre’s inspector dials and menus.
 
 ## 2.0-b7
+
+### Studer A800 Wrapper V2
+
+- Released the fifth V2 beta on [Gumroad](https://stephanterning.gumroad.com/l/m4l-studer-a800-wrapper) and [maxforlive.com](https://maxforlive.com/library/device.php?id=18047) for the native [UADx Studer A800 Tape Recorder VST3](https://www.uaudio.com/products/studer-a800-tape-recorder).
+- Choose tape, speed and calibration in Primary. Open Secondary for the six calibration trims, EQ, noise and Auto Cal. Collapse shows a read-only overview.
+- Live saves manual trims and supports automation and Rack Macros for 11 plug-in controls. See the [panel guide](studer.md) and [final Live 12 tests](../tests/portable/studer-final-live12.md).
 
 ### Black Box HG-2 Wrapper V2
 

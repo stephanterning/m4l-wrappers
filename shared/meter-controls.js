@@ -52,6 +52,7 @@ function setPlaying(active){
     playing=active;
     if(playing)meter_reset();
     else outlet(0,"metering",2*epoch);
+    if(typeof panelTransportChanged==="function")panelTransportChanged(playing);
 }
 function gainChanged(){
     outlet(0,"matchrevision",++matchRevision);
@@ -94,7 +95,10 @@ function showCompensation(){
 function setMatchAvailability(ready){
     if(ready.every((value,i)=>value===canMatch[i]))return;
     canMatch=ready;
-    patch.getnamed("outputMeter").message("available",...ready.map(Number));
+    if(!compactView)showMatchAvailability();
+}
+function showMatchAvailability(){
+    patch.getnamed("outputMeter").message("available",...canMatch.map(Number));
 }
 function meter_reset(){
     epoch++;
@@ -116,6 +120,11 @@ function renderLevels(input,output){
     }));
     if(!first&&++displayTicks<3)return;
     displayTicks=0;
+    // A mapped Gain Match still needs current measurements while the sides are hidden.
+    if(!compactView)showMeterLevels();
+}
+function showMeterLevels(){
+    if(!displayLevels)return;
     patch.getnamed("inputMeter").message("levels",...displayLevels[0]);
     patch.getnamed("outputMeter").message("levels",...displayLevels[1]);
 }

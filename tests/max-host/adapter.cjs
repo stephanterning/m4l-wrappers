@@ -265,3 +265,126 @@ reset();
 context.audioFlowing();
 assert.ok(!was(1, "audioStarted"));
 console.log("Max host adapter, discovery and Live parameter checks passed");
+
+// Studer has two editor-only switches and two mapped paths that bypass independently.
+const studer = require("../../devices/studer/device.json").product;
+const slots = require("../../devices/studer/parameters.json").map(p=>p.vst);
+const allNames = [...slots,"Power","Master Bypass"];
+const readerEvents = [], deferred = [];
+const inboxes = new Map(), pool = {};
+const readerSource = fs.readFileSync(path.join(__dirname, "../../host/processor-readback.js"), "utf8");
+const processor = slots.map((_,i)=>i/20);
+let missingIndex = 0, wrongReader = false, writeError = false;
+function flushReader() {
+    while (deferred.length) deferred.shift()();
+}
+function studerHost(values) {
+    let host, state;
+    const reader = {message(op,arg) {
+        readerEvents.push([op,arg]);
+        if (op==="write") files.set(arg,wrongReader ? [] : exportHeader());
+        if (op==="read") {
+            // Max restores the preset on a later UI turn.
+            const saved=files.get(arg).slice(48);
+            deferred.push(()=>{state=saved;});
+        }
+        if (op==="get" && arg!==missingIndex) {
+            host.inlet=3;
+            host.list(arg,state[arg-1]);
+            host.inlet=0;
+        }
+    }};
+    const inbox = {message(op,id) { assert.equal(op,"set"); inboxes.set(id,host); }};
+    const ui = {message(method) { deferred.push(()=>host[method]()); }};
+    host = instantiate({
+        product: {...studer,cid:product.cid,parameters:slots},
+        Global: function(){return pool;},
+        messnamed: (id,...args)=>inboxes.get(id)?.readerMessage(...args),
+        patcher:{getnamed(name) {
+            return {stateReader:reader,readerInbox:inbox,hostTurn:ui}[name] || globals.patcher.getnamed(name);
+        }},
+        outlet(port,op,...args) {
+            if (port===0 && op==="write") {
+                if (writeError) throw Error("Scratch volume unavailable");
+                return files.set(args[0],exportHeader().concat(values));
+            }
+            if (port!==0 || op!=="params") return globals.outlet(port,op,...args);
+            host.inlet=1;
+            for (const name of allNames){host.messagename=name;host.anything();}
+            host.inlet=0;
+        }
+    });
+    vm.runInContext(readerSource,host);
+    host.load();
+    flushReader();
+    return host;
+}
+reset();
+context=studerHost(processor);
+assert(was(1,"ready") && was(0,"get",18) && was(0,"get",19));
+reset();
+context.parameterChanged(18,0);
+context.parameterChanged(19,1);
+context.param(2,0);
+context.parameterChanged(18,1);
+context.parameterChanged(19,0);
+context.param(3,0);
+context.param(2,1);
+assert(was(1,"pluginBypass",1) && was(1,"pluginBypass",0));
+assert(was(3,"deltaBypass",1) && !was(3,"deltaBypass",0));
+context.param(3,2/3);
+assert(was(3,"deltaBypass",0));
+reset();
+const otherState=processor.map(x=>1-x);
+const peer=studerHost(otherState);
+assert.deepEqual(readerEvents,[],"Set load must not instantiate a second plug-in");
+reset();
+context.readProcessor(1);
+peer.readProcessor(2);
+assert.deepEqual(readerEvents.slice(0,2),[["plug_vst3",studer.name],["disable",1]]);
+assert(!was(1,"processorValues",1,...processor));
+flushReader();
+assert(was(1,"processorValues",1,...processor));
+assert(was(1,"processorValues",2,...otherState));
+assert.equal(readerEvents.filter(([op])=>op==="plug_vst3").length,1,"Share one reader");
+assert.equal(new Set(readerEvents.filter(([op])=>op==="read").map(e=>e[1])).size,2,"Independent scratch files");
+assert.ok(!events.some(e=>e[1]==="read"||e[1]==="edited"||(e[1]==="get" && e[2]>0)),
+    "Never reload the audible instance or query its stale controller");
+assert([...files.values()].every(f=>!f.length));
+missingIndex=9;
+peer.readProcessor(3);
+flushReader();
+assert(was(1,"processorValues",3),"Reject incomplete state");
+missingIndex=0;
+peer.readProcessor(4);
+peer.readProcessor(5);
+flushReader();
+assert(!events.some(e=>e[1]==="processorValues" && e[2]===4));
+assert(was(1,"processorValues",5,...otherState));
+drain();
+assert.equal(readerEvents.at(-1)[0],"unplug","Unload after inactivity");
+assert(!pool.owner);
+wrongReader=true;
+peer.readProcessor(6);
+assert(was(1,"processorValues",6),"Reject an invalid VST3 class");
+assert(!pool.owner);
+wrongReader=false;
+context.readProcessor(7);
+peer.readProcessor(8);
+context.notifydeleted();
+flushReader();
+drain();
+assert(!events.some(e=>e[1]==="processorValues" && e[2]===7));
+assert(was(1,"processorValues",8),"Notify the surviving track to retry");
+peer.readProcessor(9);
+flushReader();
+assert(was(1,"processorValues",9,...otherState),"Survivor becomes the reader");
+writeError=true;
+peer.readProcessor(10);
+assert(was(1,"processorValues",10),"An export failure returns no calibration");
+writeError=false;
+drain();
+peer.notifydeleted();
+assert(!jobs.length && !pool.owner);
+assert([...files.values()].every(f=>!f.length));
+console.log("Studer combined bypass, shared reader, cleanup and recovery passed.");

@@ -129,4 +129,24 @@ def assemble(device, config):
         raise ValueError(f"{device.name}: duplicate wrapper object")
     layout = dict(width=total, face=face["presentation_rect"], view=view_name,
                   sides=side_controls, controls=visible, ignoreClick=bool(face.get("ignoreclick")))
+    if "primaryWidth" in config:
+        primary = config["primaryWidth"]
+        if not 0 < primary < width:
+            raise ValueError("Invalid primary width")
+        secondary, right = [], {}
+        for row in rows:
+            box = row["box"]
+            name = box.get("varname")
+            if name in visible:
+                x, _, w, _ = box["presentation_rect"]
+                if x >= left + primary:
+                    secondary.append(name)
+                elif x + w > left + primary:
+                    raise ValueError(f"{name} crosses secondary panel boundary")
+            elif name in side_controls and box["presentation_rect"][0] >= left + width:
+                right[name] = box["presentation_rect"]
+            elif name == view_name:
+                # Bit 0 collapses the wrapper, bit 1 remembers the drawer.
+                box["saved_attribute_attributes"]["valueof"]["parameter_mmax"] = 3
+        layout.update(drawer=dict(width=width-primary, controls=secondary, right=right))
     return patch, layout

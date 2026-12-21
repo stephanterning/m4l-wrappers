@@ -1,10 +1,20 @@
 # Åtgärdsplan för M4L Wrappers v2
 
+## Studer A800 Wrapper V2 · publicerad beta 2.0-b7
+
+Den femte V2-betan är publicerad på [Gumroad](https://stephanterning.gumroad.com/l/m4l-studer-a800-wrapper) och [maxforlive.com](https://maxforlive.com/library/device.php?id=18047). Den kräver [UADx Studer A800 Tape Recorder från Universal Audio](https://www.uaudio.com/products/studer-a800-tape-recorder). [Slutprovet i Live 12](../tests/portable/studer-final-live12.md) bekräftade ett ångrasteg per trimdrag och rätt kalibrering på åtta spår efter omstart och snabbsparning.
+
+[Studer A800](studer.md) har primärvy, utfällbar Secondary och kompaktvy. Rullen följer Lives transport. Vid Auto Cal delar spåren en tillfällig läsare som låter UADx läsa sin egen export. Läsaren är dold i Live. De fyra tidigare publicerade paketen är oförändrade.
+
+Studer sparar nu manuella avvikelser från UADx-kalibreringen. Ett `mousefilter` per instans samlar lagringen vid mussläpp. De sex trimreglagen finns kvar i Secondary utan egen automation eller makromappning. I [provet av det byggda paketet i Live 12](../tests/portable/studer-trim-release-live12.md) gav varken band- eller nivåautomation nya ångrasteg. Ångra efter bandbyte med Auto Cal ger föregående band med ny kalibrering, samma beteende som för direkt VST3 i jämförelsen.
+
+I den aktuella V2-koden återanvänder Delta mätarnas två fördröjda ingångar och den fördröjda Pre-faktorn. Det räcker med tre Gen-buffertar. Den särskilda startsignalen för AutoGain byggs bara in där den används. Dolda sidomätare får inga löpande uppdateringar av visningen. Mätvärden och Gain Match fortsätter att fungera. Se [ljudprovet](../tests/portable/gain.md) och [CPU-jämförelsen](studer.md#stereo-audio-and-processing-time).
+
 ## Publicerad beta 2.0-b7
 
 [Black Box HG-2 Wrapper V2 är publicerad på Gumroad](https://stephanterning.gumroad.com/l/m4l-black-box-hg-2-wrapper) som den fjärde V2-betan tillsammans med Oxford Inflator, Spectre och Decapitator. Se [HG-2-dokumentationen](hg2.md) och [slutprovet i Live 12](../tests/portable/hg2-live12-qa.md).
 
-Alla fyra använder samma [sidopaneler](../shared/wrapper.maxpat) med in- och utmätare och Gain Match samt samma [gainvisning i kompaktvyn](../shared/compact.js). HG-2:s mittpanel utelämnar VU/PPM-mätarna och separata Power- och Bypass-knappar. När Power är av eller någon av de två Bypass-parametrarna är aktiv släcks rören och panelen visar **BYPASSED**. In/Out styr enbart den parallella saturationskretsen.
+Alla fem använder samma [sidopaneler](../shared/wrapper.maxpat) med in- och utmätare och Gain Match samt samma [gainvisning i kompaktvyn](../shared/compact.js). HG-2:s mittpanel utelämnar VU/PPM-mätarna och separata Power- och Bypass-knappar. När Power är av eller någon av de två Bypass-parametrarna är aktiv släcks rören och panelen visar **BYPASSED**. In/Out styr enbart den parallella saturationskretsen.
 
 ## Genomfört i 2.0-b7 efter granskningen av b6
 

@@ -1,0 +1,5 @@
+device	mode	pair	direct_us	wrapper_us	direct_latency_samples	wrapper_latency_samples	direct_rms	wrapper_rms	lag_L	lag_R	max_abs_after_shift
+Studer	0	1	70.958	98.833	118	118	0.050890481	0.050890389	0	0	4.3511391e-06
+Studer	0	2	70.292	96.875	118	118	0.05089048	0.050890387	0	0	4.3734908e-06
+Studer	0	3	68.791	98.083	118	118	0.050890482	0.050890385	0	0	4.3213367e-06
+Studer	0	4	69.75	98.125	118	118	0.05089048	0.050890386	0	0	4.298985e-06

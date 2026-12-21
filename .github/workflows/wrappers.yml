@@ -27,6 +27,7 @@ jobs:
           node tests/oxford.cjs
           node tests/editor-state.cjs
           node tests/hg2.cjs
+          node tests/studer.cjs
           node tests/spectre.cjs
       - uses: actions/upload-artifact@v4
         with:

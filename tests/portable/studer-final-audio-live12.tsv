@@ -1,0 +1,7 @@
+device	pair	direct_latency_samples	wrapper_latency_samples	lag_l	lag_r	max_absolute_difference	rms_difference_db	direct_us	wrapper_us
+Decapitator	1	110	62	-1	-1	0.1061700881	-0.112548	185.875	275.875
+HG2	1	32	32	0	0	5.289912224e-06	-0.000000	131.166	154.25
+Oxford	1	0	0	0	0	0	0.000000	28.542	120.041
+Spectre	1	60	60	0	0	2.980232239e-08	-0.000000	138.959	162.416
+Studer	1	118	118	0	0	6.407499313e-07	0.000000	100.334	166.209
+Studer	2	118	118	0	0	7.897615433e-07	-0.000001	99.209	178.25

@@ -1,0 +1,7 @@
+run	variant	idle_footprint_MiB	idle_RSS_MiB	playing_footprint_MiB	playing_RSS_MiB
+1	Blank	1168.58	901.91	1168.44	901.95
+2	Direct	1467.71	1218.19	1467.5	1218.12
+3	Wrapper	1866.22	1673.18	1858.36	1666.7
+4	Wrapper	1884.21	1691.42	1876.32	1684.48
+5	Direct	1469.08	1222.02	1468.92	1221.97
+6	Blank	1179.16	914.08	1178.85	913.97

@@ -1,4 +1,6 @@
 """Embed the shared stereo gain stages and output meter into each Max device."""
+from copy import deepcopy
+
 from .meter import meter_box
 
 
@@ -71,8 +73,8 @@ deltaStep = 1 / max(1, floor(samplerate * 0.005 + 0.5));
 amount = wet ? deltaMix + clamp(audition - deltaMix, -deltaStep, deltaStep) : 0;
 deltaMix = amount;
 // Some plug-ins keep reporting latency while their own Bypass passes dry.
-referenceL = deltaBypass ? in3 : in5;
-referenceR = deltaBypass ? in4 : in6;
+referenceL = deltaBypass ? in3 : in5 * in7;
+referenceR = deltaBypass ? in4 : in6 * in7;
 // The delay line contains zero before its first valid gain sample.
 postFactor = compensate && in7 > 0 ? value / in7 : value;
 out1 = wet ? (in3 - referenceL * amount) * postFactor : in1;
@@ -81,13 +83,16 @@ out2 = wet ? (in4 - referenceR * amount) * postFactor : in2;
         # All three references follow the same integer latency. Never delay the dry output.
         # A full 4096-sample read wraps to the current sample with feedback disabled.
         _box(gen, "latency", "newobj", 760, 56, text="param dryDelay 0 @min 0 @max 4095")
-        for i in (0, 1, 4, 5, 6):
+        for i in (0, 1, 6):
             delay = f"aligned{i}"
             _box(gen, delay, "newobj", 150*i + 15, 100, text="delay 4096 @feedback 0 @interp none")
             _wire(gen, f"input{i}", 0, delay, 0)
             _wire(gen, "latency", 0, delay, 1)
             if i < 2:
+                # Delta reuses the meter inputs. With the same integer latency,
+                # delaying (raw * Pre) equals multiplying delayed raw by delayed Pre.
                 _wire(gen, delay, 0, f"output{i+2}", 0)
+                _wire(gen, delay, 0, "gain", i+4)
             else:
                 _wire(gen, delay, 0, "gain", i)
     else:
@@ -142,7 +147,23 @@ def gain_stage(post=False):
     return patch
 
 
-def install_audio(patch):
+def install_state_reader(patch, controller, audio_host):
+    """Keep the disconnected reader's plug-in changes out of Live's Undo history."""
+    controller["numinlets"] = 4
+    # Use the same Hidden blob as the audio host, with its own parameter identity.
+    reader = deepcopy(audio_host)
+    reader.update(id="stateReader", varname="stateReader", patching_rect=[710, 1300, 195, 22])
+    reader["saved_attribute_attributes"]["valueof"].update(
+        parameter_longname="Private plug-in reader", parameter_shortname="Reader")
+    patch["boxes"].append({"box": reader})
+    _wire(patch, reader["id"], 3, controller["id"], 3)
+    _box(patch, "readerInbox", "newobj", 710, 1340, text="receive", varname="readerInbox")
+    _box(patch, "readerMessage", "newobj", 710, 1380, text="prepend readerMessage")
+    _wire(patch, "readerInbox", 0, "readerMessage", 0)
+    _wire(patch, "readerMessage", 0, controller["id"], 0)
+
+
+def install_audio(patch, *, detect_audio=False):
     boxes = {entry["box"]["id"]: entry["box"] for entry in patch["boxes"]}
     if "audioStatus" not in boxes:
         source = next(key for key, box in boxes.items() if box.get("text") == "plugin~")
@@ -151,13 +172,14 @@ def install_audio(patch):
         _wire(patch, source, 0, "audioStatus", 0)
         _wire(patch, "audioStatus", 1, "latencyRefresh", 0)
         _wire(patch, "latencyRefresh", 0, "maxHostControl", 0)
-    # dspstate~ reports when the audio chain starts, which can precede the first processed
-    # vector while a Set opens. edge~ fires on the first vector that actually runs.
-    _box(patch, "audioSignal", "newobj", 900, 1180, text="sig~ 1", numinlets=1, numoutlets=1, outlettype=["signal"])
-    _box(patch, "audioEdge", "newobj", 900, 1220, text="edge~", numinlets=1, numoutlets=2, outlettype=["bang", "bang"])
-    _box(patch, "audioFlowing", "message", 900, 1260, text="audioFlowing", numinlets=2, numoutlets=1, outlettype=[""])
-    _wire(patch, "audioSignal", 0, "audioEdge", 0)
-    _wire(patch, "audioEdge", 0, "audioFlowing", 0)
-    _wire(patch, "audioFlowing", 0, "maxHostControl", 0)
+    if detect_audio:
+        # dspstate~ reports when the audio chain starts, which can precede the first processed
+        # vector while a Set opens. edge~ fires on the first vector that actually runs.
+        _box(patch, "audioSignal", "newobj", 900, 1180, text="sig~ 1", numinlets=1, numoutlets=1, outlettype=["signal"])
+        _box(patch, "audioEdge", "newobj", 900, 1220, text="edge~", numinlets=1, numoutlets=2, outlettype=["bang", "bang"])
+        _box(patch, "audioFlowing", "message", 900, 1260, text="audioFlowing", numinlets=2, numoutlets=1, outlettype=[""])
+        _wire(patch, "audioSignal", 0, "audioEdge", 0)
+        _wire(patch, "audioEdge", 0, "audioFlowing", 0)
+        _wire(patch, "audioFlowing", 0, "maxHostControl", 0)
     for name, post in (("driveRamp", False), ("wrapperOutput", True)):
         boxes[name]["patcher"] = gain_stage(post)

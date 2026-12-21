@@ -13,7 +13,16 @@ from package import ROOT, directory
 def control_pages(device):
     # Local panel coordinates. Include the dial scales, the complete top-row
     # fields on HG-2 and the full travel of each Oxford fader.
-    if device == "hg2":
+    if device == "studer":
+        primary = {2: (10,55,66,108), 0: (102,95,74,68), 1: (313,95,74,68),
+                   3: (201,95,86,68), 4: (96,21,86,67), 5: (307,21,86,67)}
+        yield primary
+        secondary = {6: (657,23,54,42), 13: (733,23,54,42), 16: (657,97,54,42)}
+        for j, index in enumerate((7, 9, 11, 14)):
+            for row in range(2):
+                secondary[index+row] = (411+58*j, 26+66*row, 43, 58)
+        yield {**primary, **secondary}
+    elif device == "hg2":
         yield {1: (150, 48, 56, 56), 2: (314, 48, 56, 56), 12: (427, 48, 56, 56),
                4: (67, 90, 40, 40), 8: (380, 102, 36, 36),
                3: (17, 122, 32, 30), 6: (119, 122, 44, 30), 7: (334, 128, 16, 27),

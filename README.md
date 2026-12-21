@@ -2,11 +2,11 @@
 
 Control VST3 plug-ins from Ableton Live’s Device View. Adjust the plug-in, match the output level to the input, or use **Δ** to hear what the processing changes.
 
-Four V2 wrappers are available in beta on Gumroad for Wavesfactory Spectre, Sonnox Oxford Inflator, Soundtoys Decapitator and Black Box Analog Design HG-2.
+Five V2 wrappers are available in beta on Gumroad and listed on maxforlive.com. They support Wavesfactory Spectre, Sonnox Oxford Inflator, Soundtoys Decapitator, Black Box Analog Design HG-2 and UADx Studer A800 Tape Recorder.
 
 **Current beta · v2.0-b7** · [What changed](docs/changelog.md#20-b7) · [Installation](#installation) · [Tips for best results](#tips-for-best-results) · [Technical notes](docs/technical-notes.md)
 
-Requires **Ableton Live 12.4 or later with Max for Live** (Max 9.1.4 or later) and a separately installed, licensed copy of the corresponding **VST3** plug-in. All four wrappers were tested on macOS with Live 12.4.17. Windows verification is pending for this beta.
+Requires **Ableton Live 12.4 or later with Max for Live** (Max 9.1.4 or later) and a separately installed, licensed copy of the corresponding **VST3** plug-in. All five wrappers were tested on macOS with Live 12.4.17. Windows verification is pending for this beta.
 
 ## Spectre Wrapper
 
@@ -40,6 +40,14 @@ Drive the Pentode and Triode stages, add Air and blend in the processed signal w
 
 ![Black Box HG-2 Wrapper V2 v2.0-b7 with Pentode at 74%, Triode at 69%, Mix at 85% and matched input and output at −14.7 LUFS](docs/images/hg2.png)
 
+## Studer A800 Wrapper V2
+
+Choose a tape formula, set the speed and calibration, then drive the input. The reel follows Live’s transport. Open **Secondary** for bias, EQ, noise and Auto Cal, or use **Collapse** for a compact overview. This wrapper requires the native **UADx** plug-in. The UAD-2 DSP edition is incompatible.
+
+[Download the v2.0-b7 beta on Gumroad](https://stephanterning.gumroad.com/l/m4l-studer-a800-wrapper) · [Community listing on maxforlive.com](https://maxforlive.com/library/device.php?id=18047) · [Buy Studer A800 VST3 at Universal Audio](https://www.uaudio.com/products/studer-a800-tape-recorder) · [Panel guide and tests](docs/studer.md)
+
+![Studer A800 Wrapper V2 v2.0-b7 in Repro mode with the red GP9 reel, 15 IPS and matched input and output at −20.7 LUFS](docs/images/studer.png)
+
 ## Installation
 
 1. Install the licensed VST3 in the standard plug-in folder. On macOS, one such folder is `/Library/Audio/Plug-Ins/VST3`. A custom folder added only to Live can make a plug-in visible in Live’s browser while Max’s `vst~` cannot find it.
@@ -65,6 +73,7 @@ Expand the wrapper and use Live’s MIDI Map Mode or **Map** on an Audio Effect 
 - **Spectre** · Select a band before mapping its dials, On switch, Saturation (**Band N Color**) or Channel (**Band N Processing**). The mapping stays with that band when you select another one.
 - **Decapitator** · The five Style buttons share one parameter (A, E, N, T, P). Steep appears as **High Cut Slope** in Live.
 - **Black Box HG-2** · The panel’s In/Out switch appears as **Saturation In** in Live. **HG-2 Power** controls processing in the plug-in. The wrapper monitors both Bypass parameters without exposing them for automation.
+- **Studer A800** · Automate 11 plug-in controls or map them to Rack Macros. The six calibration trims are editable in Secondary and UADx. Live saves manual trim edits together, without individual automation lanes or Macro mappings.
 
 Live saves the plug-in parameters exposed by the wrapper, whether or not you assign them to a MIDI controller or Macro. Active automation takes precedence.
 
@@ -79,17 +88,21 @@ See the [technical notes](docs/technical-notes.md) for details on recall, Rack M
 
 ## Build from source
 
-Run this command from the repository root with Python 3.9 or later. It builds all four beta devices in `dist/v2/`. The `V2` in each filename identifies the shared wrapper framework generation and stays the same across releases.
+Run this command from the repository root with Python 3.9 or later. It builds all five V2 wrappers in `dist/v2/`. The `V2` in each filename identifies the shared wrapper framework generation and stays the same across releases.
 
 ```sh
 python3 build.py
 ```
 
-On Windows, use `py -3 build.py`. To build one device, pass `decapitator`, `spectre`, `oxford-inflator` or `hg2`. Use `--output DIR` to select a different output directory.
+On Windows, use `py -3 build.py`. To build one device, pass `decapitator`, `spectre`, `oxford-inflator`, `hg2` or `studer`. Use `--output DIR` to select a different output directory.
 
 ## Development and verification
 
 All wrappers use one [Max patch](shared/wrapper.maxpat) for both side panels and their connections. [The builder](shared/wrapper.py) inserts each plug-in’s center panel and shifts the right side to fit. Keep `devices/<name>/device.maxpat` limited to the center panel, its controls and their connections. Use local presentation coordinates starting at (0, 0) and set the width on the `face` object. The builder packages the result as a standalone device.
+
+[Studer A800](docs/studer.md) uses the optional secondary panel. Set `primaryWidth` in the device configuration to the width of the primary controls and use the combined width for `face`. The shared wrapper moves the output panel and restores the last view. Each Studer track loads one audio instance. For Auto Cal changes from Live, all tracks share a temporary, audio-disabled VST3 reader. It unloads after ten seconds of inactivity.
+
+Studer has 11 plug-in controls with Live automation and Rack Macro mapping. The six calibration trims remain editable in Secondary and in UADx. Live saves manual trim edits together, and UADx recalculates the automatic values. See the [Live 12 calibration and Undo checks](tests/portable/studer-trim-release-live12.md).
 
 Implement shared behavior once for every wrapper. Change view handling in [wrapper.js](shared/wrapper.js) and the compact gain readouts and Expand button in [compact.js](shared/compact.js). Metering, gain matching, editor updates and missing-plug-in warnings also live in `shared/`. The Max host adapter and audio code live in `host/`. Keep only plug-in-specific controls, mappings and behavior in `devices/`. The side-panel tests discover each device automatically and check its packaged layout, wiring and view changes.
 
@@ -106,6 +119,7 @@ node tests/decapitator.cjs
 node tests/oxford.cjs
 node tests/editor-state.cjs
 node tests/hg2.cjs
+node tests/studer.cjs
 node tests/spectre.cjs "dist/v2/Spectre Wrapper V2.amxd"
 ```
 
@@ -113,6 +127,7 @@ When editing a panel, update the painted bounds in `tests/hit_areas.py`. Max can
 
 Preserve Live parameter identifiers when updating a wrapper. Check recall with two differently configured instances, including automation, Macro mappings and edits in the VST3 window. For supported upgrades, reopen Sets saved with the previous version after replacing the device at the same path. Test missing-plug-in recovery and compare CPU time and sample alignment against the VST3 loaded directly in Live, including modes that change latency.
 
+- [Studer A800 panel guide](docs/studer.md) and [final Live 12 QA report](tests/portable/studer-final-live12.md) cover the three views, Auto Cal, manual trims and recall across eight tracks.
 - [HG-2 panel and test notes](docs/hg2.md) and the [Live 12 QA report](tests/portable/hg2-live12-qa.md) cover recall, editor sync, CPU time, latency and audio comparisons.
 - [b7 Live tests and measurements](tests/portable/b7-live-qa.md) cover recall, automation, Undo, Rack Macros and Spectre’s latency at startup for Oxford Inflator, Spectre and Decapitator.
 - [Silent gain and alignment tests](tests/portable/gain.md) exercise the shared audio stages in Live. The gain test can also run in standalone Max.

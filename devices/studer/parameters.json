@@ -1,0 +1,163 @@
+[
+  {
+    "vst": "Input Level",
+    "name": "Input Level",
+    "low": -12,
+    "high": 24,
+    "initial": 0,
+    "unit": 4,
+    "midpoint": 0
+  },
+  {
+    "vst": "Output Level",
+    "name": "Output Level",
+    "low": -24,
+    "high": 12,
+    "initial": 0,
+    "unit": 4,
+    "midpoint": 0
+  },
+  {
+    "vst": "Path Select",
+    "name": "Path Select",
+    "low": 0,
+    "high": 3,
+    "initial": 3,
+    "choices": [
+      "Thru",
+      "Input",
+      "Sync",
+      "Repro"
+    ]
+  },
+  {
+    "vst": "IPS",
+    "name": "IPS",
+    "low": 0,
+    "high": 3,
+    "initial": 2,
+    "choices": [
+      "Off",
+      "7.5 IPS",
+      "15 IPS",
+      "30 IPS"
+    ]
+  },
+  {
+    "vst": "Tape Type",
+    "name": "Tape Type",
+    "low": 0,
+    "high": 3,
+    "initial": 1,
+    "choices": [
+      "250",
+      "456",
+      "900",
+      "GP9"
+    ]
+  },
+  {
+    "vst": "Cal Level",
+    "name": "Cal Level",
+    "low": 0,
+    "high": 3,
+    "initial": 1,
+    "choices": [
+      "+3 dB",
+      "+6 dB",
+      "+7.5 dB",
+      "+9 dB"
+    ]
+  },
+  {
+    "vst": "Emphasis EQ",
+    "name": "Emphasis EQ",
+    "low": 0,
+    "high": 1,
+    "initial": 0,
+    "choices": [
+      "NAB",
+      "CCIR"
+    ]
+  },
+  {
+    "vst": "HF Record EQ",
+    "name": "HF Record EQ",
+    "low": 0,
+    "high": 10,
+    "initial": 1.7999267578125
+  },
+  {
+    "vst": "Bias",
+    "name": "Bias",
+    "low": 0,
+    "high": 15.5,
+    "initial": 10.1756591796875
+  },
+  {
+    "vst": "Sync HF EQ",
+    "name": "Sync HF EQ",
+    "low": 0,
+    "high": 10,
+    "initial": 3.499755859375
+  },
+  {
+    "vst": "Sync LF EQ",
+    "name": "Sync LF EQ",
+    "low": 0,
+    "high": 10,
+    "initial": 8.79974365234375
+  },
+  {
+    "vst": "Repro HF EQ",
+    "name": "Repro HF EQ",
+    "low": 0,
+    "high": 10,
+    "initial": 3.499755859375
+  },
+  {
+    "vst": "Repro LF EQ",
+    "name": "Repro LF EQ",
+    "low": 0,
+    "high": 10,
+    "initial": 8.79974365234375
+  },
+  {
+    "vst": "Noise",
+    "name": "Noise",
+    "low": 0,
+    "high": 1,
+    "initial": 0,
+    "choices": [
+      "Off",
+      "On"
+    ]
+  },
+  {
+    "vst": "Hum Noise",
+    "name": "Hum Noise",
+    "low": -25,
+    "high": 25,
+    "initial": 0,
+    "unit": 4
+  },
+  {
+    "vst": "Hiss Noise",
+    "name": "Hiss Noise",
+    "low": -25,
+    "high": 25,
+    "initial": 0,
+    "unit": 4
+  },
+  {
+    "vst": "Auto Cal",
+    "name": "Auto Cal",
+    "low": 0,
+    "high": 1,
+    "initial": 1,
+    "choices": [
+      "Off",
+      "On"
+    ]
+  }
+]

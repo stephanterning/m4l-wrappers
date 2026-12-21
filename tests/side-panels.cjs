@@ -68,6 +68,28 @@ for (const device of fs.readdirSync(devices)) {
         patcher:{getnamed:name=>boxes[name], bringtofront(){}},
         outlet:()=>assert.fail('View change sent a host command')});
     vm.runInContext(boxes.ctrl.code, ctx);
+    const config = JSON.parse(fs.readFileSync(path.join(devices, device, 'device.json')));
+    const primary = config.primaryWidth ?? width;
+    if (config.primaryWidth) {
+        const view = boxes.wrapperView;
+        assert.equal(view.saved_attribute_attributes.valueof.parameter_mmax,3);
+        for (const saved of [0,1,2,3,0]) {
+            view.getvalueof = () => saved;
+            ctx.restoreLayout();
+            assert.equal(boxes.face.presentation_rect[2], saved & 1 ? 224 : saved & 2 ? width : primary);
+            if (saved & 1) {
+                ctx.wrapperLayout(0);
+                assert.equal(boxes.face.presentation_rect[2],saved & 2 ? width : primary);
+            }
+        }
+        assert.equal(boxes.outputMeter.presentation_rect[0], 217+primary);
+        assert.deepEqual(boxes.face.presentation_rect,[136,0,primary,169]);
+        for (const box of Object.values(boxes).filter(b=>/^param\d+$/.test(b.varname)))
+            assert.equal(box.hidden,box.presentation_rect[0]>=136+primary);
+        ctx.toggleSecondary();
+        assert.equal(boxes.outputMeter.presentation_rect[0],217+width);
+        assert(messages.some(m=>String(m)==='wrapperView,int,2'));
+    }
     for (const compact of [true,false]) {
         messages.length = 0;
         ctx.wrapperLayout(Number(compact));
@@ -78,6 +100,22 @@ for (const device of fs.readdirSync(devices)) {
         for (const expected of [['init','setwidth',w], ['face','layoutmode',Number(compact)],
             ['warningOverlay','compactview',Number(compact)]]) assert(messages.some(m => String(m) === String(expected)));
     }
+    if (config.primaryWidth) {
+        assert(messages.some(m=>String(m)==='wrapperView,int,2'));
+        ctx.toggleSecondary();
+        assert.equal(boxes.outputMeter.presentation_rect[0],217+primary);
+    }
+    // Keep measuring for mapped Gain Match without updating hidden meter displays.
+    ctx.wrapperLayout(1);
+    messages.length=0;
+    vm.runInContext('phase="ready";playing=true',ctx);
+    for(let i=0;i<30;i++)ctx.levels(0,1,1,-18,-21,-3,-12,-15,-2,0);
+    assert.deepEqual(Array.from(vm.runInContext('canMatch',ctx)),[true,true,true]);
+    assert(!messages.some(m=>m[0]==='inputMeter'||m[0]==='outputMeter'));
+    ctx.wrapperLayout(0);
+    assert(messages.some(m=>String(m)==='inputMeter,levels,-18,-19.6,-3'));
+    assert(messages.some(m=>String(m)==='outputMeter,levels,-12,-13.6,-2'));
+    assert(messages.some(m=>String(m)==='outputMeter,available,1,1,1'));
     const events = [], labels = [];
     const graphics = new Proxy({size:[224,169], text_measure:s=>[s.length*5], show_text:s=>labels.push(s),
         pattern_create_linear:()=>({add_color_stop_rgba(){}})},

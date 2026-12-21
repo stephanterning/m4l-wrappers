@@ -8,6 +8,7 @@
     "deltaPowerParameter": "Power",
     "observeBypass": "Bypass"
   },
+  "directControls": true,
   "panel": "hg2-panel.js",
   "label": "HG-2"
 }

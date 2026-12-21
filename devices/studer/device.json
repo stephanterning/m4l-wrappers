@@ -1,0 +1,20 @@
+{
+  "name": "Studer A800 Wrapper V2",
+  "product": {
+    "name": "UADx Studer A800 Tape Recorder",
+    "cid": "ABCDEF019182FAEB5541447855333942",
+    "refreshLatencyOnPlay": true,
+    "initialLatencyCheckMs": 250,
+    "observeBypass": "Master Bypass",
+    "observePower": "Power",
+    "processorReadback": true,
+    "offParameters": [
+      "IPS",
+      "Path Select"
+    ]
+  },
+  "directControls": true,
+  "panel": "studer-panel.js",
+  "label": "Studer A800",
+  "primaryWidth": 400
+}

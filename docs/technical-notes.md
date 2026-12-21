@@ -2,11 +2,13 @@
 
 [Installation](../README.md#installation) · [Tips for best results](../README.md#tips-for-best-results) · [Changelog](changelog.md)
 
-These notes cover all four published 2.0-b7 wrappers, including [Black Box HG-2 Wrapper V2](https://stephanterning.gumroad.com/l/m4l-black-box-hg-2-wrapper). The Live comparisons were made on macOS. Windows verification is pending.
+These notes cover all five published 2.0-b7 wrappers, including [Studer A800 Wrapper V2](studer.md) and [Black Box HG-2 Wrapper V2](https://stephanterning.gumroad.com/l/m4l-black-box-hg-2-wrapper). The Live comparisons were made on macOS. Windows verification is pending.
 
 ## Saving and reopening Sets
 
 V2 restores the plug-in parameters exposed to Live. Active automation takes precedence. If the plug-in changes a setting without reporting it through an exposed parameter, the wrapper may have no value to restore. For example, HG-2 exposes the sound controls through the wrapper, while the A–D bank selection and meter mode remain in the original editor.
+
+Studer A800 saves manual adjustments to its six calibration trims together. UADx calculates the automatic values. With Auto Cal off, the wrapper recalls the calibration in use when you switched it off, even if you have since changed tape. Eleven other plug-in controls support automation and Rack Macros. See [Studer recall and calibration](studer.md#controls-and-recall).
 
 Keep Live’s audio engine on while editing the panel. With the engine off, an edit can reach the plug-in without updating the value Live saves. Stopping playback is fine. See the [V2 recall changes](changelog.md#20-b7).
 

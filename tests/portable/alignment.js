@@ -3,6 +3,7 @@ inlets = 1;
 outlets = 3;
 let active = false, measuring = false, stats, token = 0;
 const jobs = [];
+let checkingDelta = false;
 function later(ms, fn) {
     const job = new Task(fn, this);
     jobs.push(job);
@@ -15,11 +16,15 @@ function log(data) {
     f.close();
 }
 function sample(name, ch, v) {
+    if (checkingDelta && name === 'peak') {
+        stats.delta[ch] = Math.max(stats.delta[ch], v);
+        stats.deltaCount[ch]++;
+    }
     if (!measuring) return;
     stats[name][ch] = Math.max(stats[name][ch], v);
     stats.count++;
 }
-function gainChanged() { measuring = false; } // DSP restart invalidates the run.
+function gainChanged() { measuring = checkingDelta = false; } // DSP restart invalidates the run.
 function levels(epoch, valid, settled, il, ir, ip, ol, orms, op) {
     if (measuring && valid && epoch === token) stats.meter = [il-ol, ir-orms, ip-op];
 }
@@ -41,7 +46,22 @@ function bang() {
         });
         later(t+300, () => { measuring = true; });
         [24,-24,24,-24,0].forEach((db,k) => later(t+500+250*k, () => outlet(0,'output',db)));
-        later(t+4350, () => { measuring = false; log(stats); });
+        // The simulated plug-in only delays Pre. Audition must null both channels
+        // during a fresh trim ramp, including when Compensate is active.
+        later(t+4350, () => {
+            measuring = false;
+            stats.delta = [0,0];
+            stats.deltaCount = [0,0];
+            outlet(1,'audition',1);
+        });
+        later(t+4500, () => { checkingDelta = true; });
+        later(t+4520, () => outlet(0,'output',-18));
+        later(t+4620, () => outlet(0,'output',0));
+        later(t+4750, () => {
+            checkingDelta = false;
+            outlet(1,'audition',0);
+            log(stats);
+        });
     });
     // The comparison delay goes to zero while the production stage remains at its limit.
     const dryStart = 500 + cases.length*4800;
