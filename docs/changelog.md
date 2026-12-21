@@ -1,9 +1,16 @@
 # Changelog
 
-## Unreleased
+## 2.0-b8
 
-- All five wrappers now share the same side panels and compact gain readouts in the source tree.
+21 December 2026 · Spectre, Oxford Inflator, Decapitator, Black Box HG-2 and Studer A800
+
+- **Delta Listen** now subtracts the input before Pre Gain from the output after Post Gain and compensation in all five wrappers. A gain change remains audible in Delta when the plug-in passes audio through.
+- **Latency compensation** now grows the three reference delays together as needed. This removes the old 4,095-sample limit.
+- **Spectre** uses zero latency in its internal Bypass and restores the current Quality delay on exit. All wrappers refresh latency when re-enabled in Live. See the [Live 12 Delta tests](../tests/portable/delta-live12.md).
+- All five wrappers now share the same side panels and compact gain readouts.
 - Expanded the drag areas on Decapitator and the click areas on Spectre’s inspector dials and menus.
+
+The device filenames and Live parameter identities are unchanged. Keep a backup of your previous beta and Sets. If Δ is saved on, check your monitoring level when reopening the Set.
 
 ## 2.0-b7
 

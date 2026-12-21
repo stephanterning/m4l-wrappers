@@ -25,20 +25,24 @@ python3 tests/portable/gain.py --live build/probes
 python3 tests/portable/alignment.py build/probes
 ```
 
-Insert **Lab Ramp.amxd**, press the button and wait for Done. Insert **Lab Alignment.amxd**, press the button and wait about 35 seconds for Finished. Use a sample rate of at least 44.1 kHz for the boundary test. Then run the checks.
+Insert **Lab Ramp.amxd**, press the button and wait for Done. Insert **Lab Alignment.amxd**, press the button and wait about 100 seconds for Finished. Use a sample rate of at least 44.1 kHz for the boundary test. Then run the checks.
 
 ```sh
 python3 tests/portable/gain.py --verify build/probes/samples.jsonl
 python3 tests/portable/alignment.py --verify build/probes
 ```
 
-Lab Ramp runs the same seven transitions and sample checks as the standalone test. Lab Alignment uses independent MSP delays for the simulated processor and the expected signal. Two tones at 997 and 1231 Hz feed the production Pre and Post stages. The test switches Pre between +24 and −24 dB before returning to zero. It checks that the signal reached the high gain, compares the compensated output with the delayed input on both channels and checks LUFS, RMS and Peak for matching delays. A final dry test uses +24 dB Pre and +12 dB Post against an undelayed reference while the internal delay remains at its limit.
+Lab Ramp runs the same 13 stages as the standalone test. For Delta it holds Pre Gain at −6 dB, starts Post Gain at −12 dB, enables compensation, moves Post Gain to −3 dB and checks the 5 ms fades in both directions. The expected signal subtracts the unscaled input in every case. The last stage simulates a missing plug-in during audition and checks unity dry output.
 
-### Shared delay buffers after b7
+Lab Alignment uses separate fixed-size Gen delays for the simulated processor and the expected signal. Two tones at 997 and 1231 Hz feed the production Pre and Post stages. The test switches Pre between +24 and −24 dB before returning to zero. It checks that the signal reached the high gain, compares the compensated output with the delayed input on both channels and checks LUFS, RMS and Peak for matching delays. A final dry test uses +24 dB Pre and +12 dB Post against an undelayed reference while the internal delay stays at 63 samples.
 
-The current Post stage reconstructs the plug-in input by multiplying the two delayed raw channels by the delayed Pre factor. With a common integer delay this gives the same value as delaying each product separately. Delta and the meters now share three delay buffers.
+### Shared delay buffers in 2.0-b8
 
-Lab Alignment also switches on Delta Listen with Compensate active, then moves Pre to −18 dB and back. On macOS at 96 kHz, Live 12.4.17 and 13.0b30 both returned zero Delta peak on both channels for matching delays of 0, 1, 64, 110 and 4095 samples. The 4095-sample simulation with 4096 reported also nulled. An actual 4096-sample delay produced the expected residual from the one-sample clamp. Stereo compensation, meter alignment and the dry path passed in both hosts.
+Delta uses the two delayed raw channels that feed the input meter. The third delay carries the Pre Gain factor for output compensation. See the [five-wrapper comparison in Live 12](delta-live12.md).
+
+The production stage uses three MSP `delay~` objects. The host sets each tap with an integer message. When more memory is needed, `maxsize` reaches all three objects before the new tap position. The [Max reference](https://docs.cycling74.com/reference/delay~/) describes the one-sample delay in signal-controlled mode. The test drives the simulated processor and the independent reference through Gen instead.
+
+The probe covers 0, 1, 64, 110, 4,095, 4,096, 4,097, 16,384, 65,536 and 262,144 samples, then returns to 118 and 0. Delta must cancel during a compensated Pre Gain ramp. To prove that the test detects a single sample of error, it deliberately reports 63 samples for an actual delay of 64. Both channels must fail to cancel in that case.
 
 ### 2.0-b7 in Live 12.4.17 on macOS at 96 kHz
 
@@ -55,7 +59,7 @@ These tests isolate the shared DSP. They do not measure a vendor plug-in’s act
 
 ### Boundary tests
 
-The follow-up in Live 12 at 96 kHz ran both limits in the same Set. Both versions used five 4096-sample Gen buffers. Only the independent MSP test delays used a capacity of 8192. The new probe's Pre and Post patchers matched the three rebuilt devices. The reference peak was 0.05. Each row gives the highest output peak across both channels.
+These historical tests document the b7 limit. Version 2.0-b8 uses the growing delays described above. The follow-up in Live 12 at 96 kHz ran both limits in the same Set. Both versions used five 4096-sample Gen buffers. Only the independent MSP test delays used a capacity of 8192. The new probe's Pre and Post patchers matched the three rebuilt devices. The reference peak was 0.05. Each row gives the highest output peak across both channels.
 
 | Simulated delay | Reported latency | Old limit 4096 | New limit 4095 | New peak relative to reference |
 |---:|---:|---:|---:|---:|
@@ -66,4 +70,4 @@ The follow-up in Live 12 at 96 kHz ran both limits in the same Set. Both version
 
 Reporting 4096 with 4095 samples of audio delay confirms the clamp. The maximum absolute error was 6.94e-18 and all three meter differences were below 1e-9. Dry passed unchanged.
 
-At 4096 samples of actual delay the inverse gain arrives one sample early. During the extreme 48 dB transition the peak depends on the tone phase. With a linear amplitude ramp of N samples, the maximum absolute error is bounded by `0.05 × (10^(48/20) − 1) / N`. At 96 kHz the measured error was 0.02550, below the 480-sample bound of approximately 0.02606. The portable check uses the 221-sample bound for 44.1 kHz and above. Larger latencies exceed the supported alignment range by more than one sample.
+At 4096 samples of actual delay the inverse gain arrives one sample early. During the extreme 48 dB transition the peak depends on the tone phase. With a linear amplitude ramp of N samples, the maximum absolute error is bounded by `0.05 × (10^(48/20) − 1) / N`. At 96 kHz the measured error was 0.02550, below the 480-sample bound of approximately 0.02606. The b7 check used the 221-sample bound for 44.1 kHz and above.

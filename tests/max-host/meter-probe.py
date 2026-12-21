@@ -93,7 +93,9 @@ def write_patches(folder, events, upsample, vector, delay_ms=0):
         add(pulse, "click~", 580, 120 + 35*i)
         wire("test", 3+i, pulse, 0)
         wire(pulse, 0, "portableMeter", channel)
-    wire("test", 0, "portableMeter", 4)
+    add("valid", "sig~ 1.", 400, 270)
+    wire("valid", 0, "portableMeter", 4)
+    wire("test", 0, "portableMeter", 5)
     wire("portableMeter", 0, "test", 0)
     write("MeterSignals.maxpat")
 

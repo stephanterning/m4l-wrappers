@@ -55,7 +55,8 @@ function was(out,op,...args) {return events.some(e=>JSON.stringify(e)===JSON.str
 context.load();
 drainUI();
 assert.ok(was(1,"ready") && was(3,"wet",1) && was(1,"latency",60) && was(3,"latency",60));
-assert.equal(jobs.length,0,"Successful lookup must cancel the timeout");
+assert.deepEqual(jobs.map(j=>j.ms), [250], "Only the shared startup latency check remains");
+drain();
 assert.ok(!events.some(e=>e[1]==="read"||e[1]==="plug_vst3"),"Do not reload a matching instance");
 assert.ok([...files.values()].every(f=>!f.length),"No vendor payload left in the scratch file");
 reset();context.compensate(1);context.output(-3);
@@ -89,11 +90,20 @@ context.refreshLatency(); // DSP rate change.
 assert.ok(was(1, "latency", 60));
 drain();
 
-// Restore may precede the first audio blocks. Check that the ordinary edit
-// callback shares Spectre's one startup read, then returns to its normal delay.
-const spectre = JSON.parse(fs.readFileSync(path.join(__dirname, "../../devices/spectre/device.json"))).product;
-context = instantiate({product: {...product, initialLatencyCheckMs:spectre.initialLatencyCheckMs,
-    refreshLatencyOnPlay:spectre.refreshLatencyOnPlay}});
+// Every device uses the same refresh points, including a late latency change
+// first visible when audition starts. The DSP and Live must agree before the fade.
+reset();
+pluginLatency = 65536;
+context.audition(1);
+assert.deepEqual(events.filter(e=>e[0]!==0), [[3,"latency",65536],[1,"latency",65536],[3,"audition",1]]);
+drain();
+reset();
+context.audition(0);
+assert.deepEqual(events, [[3,"audition",0]]);
+reset();
+for (const value of [-1, 0.125, NaN, Infinity, 65536]) context.parameterChanged(-10,value);
+assert.deepEqual(events, []);
+context = instantiate();
 pluginLatency = 0;
 context.load();drainUI();
 context.param(1, .5);
@@ -137,7 +147,7 @@ reset();context.openPlugin();context.openPlugin();
 assert.deepEqual(events, [[0,"wclose"],[0,"open"],[0,"wclose"],[0,"open"]]);
 assert.equal(jobs.length,0);
 
-// HG-2 has two parameters called Bypass. Both are read-only and combine with Power.
+// HG-2's two Bypass parameters control the display. They preserve the audio delay.
 const hg2 = require("../../devices/hg2/device.json").product;
 const mapped = require("../../devices/hg2/parameters.json").map(p=>p.vst);
 const hg2Names = [...mapped, "Meter Mode", "Bank", "Bypass", "Bypass"];
@@ -156,29 +166,28 @@ assert(was(1,"ready"));
 const bypass1 = hg2Names.indexOf("Bypass")+1, bypass2 = hg2Names.lastIndexOf("Bypass")+1;
 assert(was(0,"get",bypass1) && was(0,"get",bypass2));
 reset();context.parameterChanged(bypass1,1);
-assert(was(1,"pluginBypass",1) && was(3,"deltaBypass",1));
+assert(was(1,"pluginBypass",1) && !events.some(e=>e[0]===3));
 reset();context.parameterChanged(bypass2,1);context.parameterChanged(bypass1,0);
 assert.deepEqual(events,[], "One bypass is still active");
 context.param(mapped.indexOf("Power"),1);
-assert(was(3,"deltaBypass",1));
+assert(!events.some(e=>e[0]===3));
 reset();context.parameterChanged(bypass2,0);
-assert(was(1,"pluginBypass",0) && was(3,"deltaBypass",0));
+assert(was(1,"pluginBypass",0) && !events.some(e=>e[0]===3));
 reset();context.param(mapped.indexOf("Power"),0);
-assert(was(3,"deltaBypass",1));
+assert(!events.some(e=>e[0]===3));
 reset();context.parameterChanged(bypass2,1);context.parameterChanged(bypass2,0);
-assert(!was(3,"deltaBypass",0), "Power remains off");
+assert(!events.some(e=>e[0]===3));
 assert(!events.some(e=>e[1]==="edited" || Array.isArray(e[1])));
 reset();context.parameterChanged(hg2Names.indexOf("Power")+1,1);
-assert(was(3,"deltaBypass",0));
+assert(was(1,"edited",mapped.indexOf("Power"),1));
 reset();context.param(mapped.indexOf("Saturation In"),0);
-assert(!events.some(e=>e[1]==="deltaBypass"));
+assert(!events.some(e=>e[0]===3));
 drain();reset();
 
 const decapitator = {
     ...product,
     name: "Decapitator",
     parameters: ["Style","Drive","Punish","LowCut","Tone","HighCut","Mix","AutoGain","LowThump","HighSlope","OutputTrim"],
-    refreshLatencyOnPlay: true,
     autoGain: {drive: 1, punish: 2, enabled: 7, trim: 10}
 };
 const pluginNames = ["Bypass", ...decapitator.parameters];
@@ -331,9 +340,8 @@ context.parameterChanged(19,0);
 context.param(3,0);
 context.param(2,1);
 assert(was(1,"pluginBypass",1) && was(1,"pluginBypass",0));
-assert(was(3,"deltaBypass",1) && !was(3,"deltaBypass",0));
 context.param(3,2/3);
-assert(was(3,"deltaBypass",0));
+assert(!events.some(e=>e[0]===3), "Thru, IPS Off and Power retain the same delayed raw reference");
 reset();
 const otherState=processor.map(x=>1-x);
 const peer=studerHost(otherState);

@@ -270,10 +270,14 @@ def verify_shared(candidate, files, after):
     edges = {(tuple(l["patchline"]["source"]),tuple(l["patchline"]["destination"])) for l in after["lines"]}
     assert all(a in boxes and b in boxes for (a,_),(b,_) in edges)
     assert boxes["audioStatus"]["text"] == "dspstate~"
+    assert boxes["enabled"]["text"] == "sel 1"
+    assert boxes[names["init"]]["text"] == "live.thisdevice"
     assert boxes["latencyRefresh"]["text"] == "refreshLatency"
     assert {
         ((names["in"], 0), ("audioStatus", 0)),
         (("audioStatus", 1), ("latencyRefresh", 0)),
+        ((names["init"], 1), ("enabled", 0)),
+        (("enabled", 0), ("latencyRefresh", 0)),
         (("latencyRefresh", 0), ("maxHostControl", 0)),
     } <= edges
     configs = (json.loads(path.read_text()) for path in (ROOT / "devices").glob("*/device.json"))
@@ -336,26 +340,34 @@ def verify_shared(candidate, files, after):
     assert (("maxHostControl", 2), ("driveRamp", 2)) in edges
     output_control = boxes["wrapperOutput"]["numinlets"] - 1
     assert (("maxHostControl", 3), ("wrapperOutput", output_control)) in edges
-    assert output_control == 7
-    assert (("driveRamp", 2), ("wrapperOutput", 6)) in edges
+    assert output_control == 5
+    assert (("driveRamp", 2), ("wrapperOutput", 4)) in edges
     post = boxes["wrapperOutput"]["patcher"]
-    gen = next(r["box"]["patcher"] for r in post["boxes"] if r["box"]["id"] == "trim")
-    taps = {r["box"]["id"]: r["box"].get("text") for r in gen["boxes"]}
-    assert taps["latency"] == "param dryDelay 0 @min 0 @max 4095"
-    assert {k for k in taps if k.startswith("aligned")} == {"aligned0", "aligned1", "aligned6"}
-    for i in (0, 1, 6):
-        assert taps[f"aligned{i}"] == "delay 4096 @feedback 0 @interp none"
-        assert any(l["patchline"]["source"] == ["latency", 0] and
-                   l["patchline"]["destination"] == [f"aligned{i}", 1] for l in gen["lines"])
+    stages = {r["box"]["id"]: r["box"] for r in post["boxes"]}
+    wires = {(tuple(l["patchline"]["source"]), tuple(l["patchline"]["destination"])) for l in post["lines"]}
+    # Only the two raw inputs, the VST output and the gain factor cross this boundary.
+    assert not any(src[0] == "driveRamp" and src[1] < 2 and dst[0] == "wrapperOutput" for src, dst in edges)
+    assert stages["samples"]["text"] == "t i i"
+    assert stages["reserve"]["text"] == "prepend maxsize"
+    assert {
+        (("deltaCommands", 1), ("samples", 0)), (("samples", 1), ("largest", 0)),
+        (("largest", 0), ("grow", 0)), (("grow", 0), ("reserve", 0)),
+        (("aligned2", 0), ("portableMeter", 4)),
+    } <= wires
+    for ch, source in enumerate((0, 1, 4)):
+        tap = f"aligned{ch}"
+        assert stages[tap]["text"].startswith("delay~ ")
+        assert {
+            ((f"input{source}", 0), (tap, 0)), (("samples", 0), (tap, 1)),
+            (("reserve", 0), (tap, 0)), ((tap, 0), ("trim", 4+ch)),
+        } <= wires
     for ch in range(2):
-        assert any(l["patchline"]["source"] == [f"aligned{ch}", 0] and
-                   l["patchline"]["destination"] == ["gain", ch+4] for l in gen["lines"])
-        assert any(l["patchline"]["source"] == ["trim", ch+2] and
-                   l["patchline"]["destination"] == ["portableMeter", ch] for l in post["lines"])
+        assert ((f"aligned{ch}", 0), ("portableMeter", ch)) in wires
+        assert (("trim", ch), ("portableMeter", ch+2)) in wires
+        assert ((f"input{ch}", 0), ("trim", ch)) in wires
+        assert ((f"input{ch+2}", 0), ("trim", ch+2)) in wires
     assert (("deltaListen", 0), ("deltaListenCtl", 0)) in edges
     assert (("deltaListenCtl", 0), (names["ctrl"], 0)) in edges
-    for ch in (0, 1):
-        assert (("driveRamp", ch), ("wrapperOutput", 4 + ch)) in edges
     assert (("wrapperOutput", 2), (names["ctrl"], 0)) in edges
     for ch in (0,1):
         for edge in [((names["in"],ch),("wrapperOutput",ch)), ((names["in"],ch),("driveRamp",ch)),

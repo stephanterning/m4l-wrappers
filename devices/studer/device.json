@@ -3,15 +3,9 @@
   "product": {
     "name": "UADx Studer A800 Tape Recorder",
     "cid": "ABCDEF019182FAEB5541447855333942",
-    "refreshLatencyOnPlay": true,
-    "initialLatencyCheckMs": 250,
     "observeBypass": "Master Bypass",
     "observePower": "Power",
-    "processorReadback": true,
-    "offParameters": [
-      "IPS",
-      "Path Select"
-    ]
+    "processorReadback": true
   },
   "directControls": true,
   "panel": "studer-panel.js",

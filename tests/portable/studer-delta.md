@@ -2,6 +2,8 @@
 
 21 december 2026 · Live 13.0b30 · UADx Studer A800 1.5.21 · macOS · 96 kHz
 
+> Historiskt prov av b7. Jämförelsen använde pluginens in- och utgång. När Pre och kompensationen tar ut varandra och Post är 0 dB ger det samma resultat som i den [nya jämförelsen av hela kedjan](delta-live12.md). Provet med separat Post Gain utgick från b7:s definition.
+
 **Godkänt mot direkt VST3.** Med en syntetisk kick i Sync var Delta bara 0,24 dB svagare än den processade signalen. Samma differens uppstod när vi körde UADx direkt i Live och subtraherade den torra signalen i efterhand. Det går alltså att få nästan samma nivå på båda signalerna även när subtraktionen är korrekt.
 
 ## Nivå och fas

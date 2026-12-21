@@ -22,9 +22,13 @@ function wiring(patch, faceId) {
         .sort();
 }
 
+let sharedAudio;
 for (const device of fs.readdirSync(devices)) {
     if (!fs.existsSync(path.join(devices, device, 'device.json'))) continue;
     const {patch, boxes, entries} = frozen(device);
+    const audio = [boxes.driveRamp.patcher, boxes.wrapperOutput.patcher];
+    if (!sharedAudio) sharedAudio = audio;
+    assert.deepEqual(audio, sharedAudio, device+' must share Pre, Post, Delta and metering');
     assert.match([...entries.keys()][0], / Wrapper V2\.amxd$/, device+' framework name');
     const width = boxes.face.presentation_rect[2];
     assert.deepEqual(boxes.face.presentation_rect, [136, 0, width, 169]);

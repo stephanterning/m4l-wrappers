@@ -62,7 +62,9 @@ length = 10 * max(1, floor(samplerate * 0.01 + 0.5));
 epoch = floor(metering / 2);
 dspStarted = previousRun != dsprun;
 previousRun = dsprun;
-clear = dspStarted || epoch != previousEpoch;
+// The delayed Pre multiplier is positive only once the dry history is valid.
+validReference = in5 > 0;
+clear = dspStarted || epoch != previousEpoch || !validReference;
 previousEpoch = epoch;
 active = metering - 2*epoch;
 required = 30*length + floor(0.005*samplerate + 0.5);
@@ -76,7 +78,7 @@ if (clear) {
     inPower = 0; postPower = 0; inWeight = 0; postWeight = 0;
     inPeak = 0; postPeak = 0;
 }
-if (active) {
+if (active && validReference) {
     // Begin K-weighting
     a, inputL_s1, inputL_s2, inputL_h1, inputL_h2 = kweight(in1, inputL_s1, inputL_s2, inputL_h1, inputL_h2, clearFilters);
     b, inputR_s1, inputR_s2, inputR_h1, inputR_h2 = kweight(in2, inputR_s1, inputR_s2, inputR_h1, inputR_h2, clearFilters);

@@ -3,7 +3,6 @@
   "product": {
     "name": "Decapitator",
     "cid": "56535453744463646563617069746174",
-    "refreshLatencyOnPlay": true,
     "autoGain": {
       "drive": 1,
       "punish": 2,
@@ -12,6 +11,5 @@
     }
   },
   "panel": "decapitator-panel.js",
-  "version": "2.0-b7",
   "label": "Decapitator"
 }

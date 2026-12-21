@@ -29,9 +29,8 @@ def make_probe(folder, live=False):
     for stage, post in (("pre", False), ("post", True)):
         _box(patch, stage, "newobj", 25 if not post else 200, 105,
              text="p " + stage, patcher=gain_stage(post))
-        _wire(patch, "control", int(post), stage, 7 if post else 2)
-    for i in range(3):
-        _wire(patch, "pre", i, "post", 4 + i)
+        _wire(patch, "control", int(post), stage, 5 if post else 2)
+    _wire(patch, "pre", 2, "post", 4)
     for i, value in enumerate(INPUT + PROCESSED):
         source = f"input{i}"
         _box(patch, source, "newobj", 10 + i * 100, 55, text=f"sig~ {value}")
@@ -114,7 +113,8 @@ def check_channel(values, start, end, duration):
 
 def verify(rows):
     expected_stages = ["unity-dry", "trim-while-dry", "wet", "wet-retarget",
-                       "missing", "new-trim-while-missing", "recovered"]
+                       "missing", "new-trim-while-missing", "recovered", "delta",
+                       "delta-compensated", "delta-post", "delta-off", "delta-on", "missing-in-delta"]
     if [row[0] for row in rows] != expected_stages:
         raise ValueError("Incomplete sequence of gain measurements")
     for name, rate, channels in rows:
@@ -131,12 +131,14 @@ def verify(rows):
                 # Pre Gain always processes input, including when Post Gain passes dry audio.
                 start, end = {
                     "unity-dry": (0, 0), "trim-while-dry": (0, 12), "wet": (12, 12),
-                    "wet-retarget": (12, -6), "missing": (-6, -6),
-                    "new-trim-while-missing": (-6, -6), "recovered": (-6, -6),
-                }[name]
+                    "wet-retarget": (12, -6),
+                }.get(name, (-6, -6))
                 expected = dry * gain(start), dry * gain(end), ramp
             else:
-                # Manual trim continues to follow automation while dry.
+                # The reference stays at unity. Pre is -6 dB for the Delta sequence.
+                post = processed * gain(-12)
+                linked = processed * gain(-12 + 6)
+                adjusted = processed * gain(-3 + 6)
                 expected = {
                     "unity-dry": (dry, dry, 0),
                     "trim-while-dry": (dry, dry, 0),
@@ -144,7 +146,13 @@ def verify(rows):
                     "wet-retarget": (processed * gain(-18), processed * gain(18), ramp),
                     "missing": (processed * gain(18), dry, 0),
                     "new-trim-while-missing": (dry, dry, 0),
-                    "recovered": (dry, processed * gain(-12), 0),
+                    "recovered": (dry, post, 0),
+                    "delta": (post, post - dry, ramp),
+                    "delta-compensated": (post - dry, linked - dry, 0),
+                    "delta-post": (linked - dry, adjusted - dry, ramp),
+                    "delta-off": (adjusted - dry, adjusted, ramp),
+                    "delta-on": (adjusted, adjusted - dry, ramp),
+                    "missing-in-delta": (adjusted - dry, dry, 0),
                 }[name]
             try:
                 check_channel(values, *expected)

@@ -3,7 +3,6 @@
   "product": {
     "name": "Oxford Inflator",
     "cid": "5653544F494E546F78666F726420696E",
-    "deltaBypassParameter": "Bypass",
     "latencyParameters": [
       "Band Split",
       "Bypass"
@@ -26,6 +25,5 @@
     }
   },
   "panel": "oxford-panel-v1.js",
-  "version": "2.0-b7",
   "label": "Oxford Inflator"
 }

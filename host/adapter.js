@@ -30,8 +30,8 @@ let attempts, reportedLatency = -1;
 // Some plug-ins expose multiple identically named bypass switches. Observe
 // every matching index without making any of them a writable mapping.
 const bypassStates = new Map();
-let powerOff = false, bypassActive = false, powerIndex = 0;
-const disabledPaths = new Set();
+let bypassActive = false, powerIndex = 0;
+let zeroLatencyBypass = false;
 let autoGainEnabled = false, lastDrive, trimDisplay;
 let wetHeld = false;
 const inspectTask = new Task(inspect, this);
@@ -42,6 +42,9 @@ const latencyTask = new Task(function () {
 }, this);
 
 function setLatency(value) {
+    // Spectre passes samples immediately in Bypass even while reporting its
+    // Quality delay. Keep Live, the meters, compensation and Delta in sync.
+    if (zeroLatencyBypass) value = 0;
     if (!Number.isInteger(value) || value < 0 || value === reportedLatency) return;
     reportedLatency = value;
     outlet(3, "latency", value);
@@ -119,7 +122,7 @@ function commitReady() {
     phase = "ready";
     // Spectre can still report zero 50 ms after recall in a multi-instance Set.
     // Share one delayed read with the parameter writes below. Audio starts normally.
-    if (product.initialLatencyCheckMs) scheduleLatencyCheck(product.initialLatencyCheckMs);
+    scheduleLatencyCheck(250);
     outlet(1, "ready");
     if (phase !== "ready") return;
     if (powerIndex) outlet(0, "get", powerIndex);
@@ -150,18 +153,6 @@ function observeAutoGain(slot, value) {
         showTrim(knownTrim);
     }
 }
-function updateDeltaBypass(slot, value) {
-    if (product.offParameters?.includes(product.parameters[slot])) {
-        if (value === 0) disabledPaths.add(slot);
-        else disabledPaths.delete(slot);
-        outlet(3, "deltaBypass", Number(disabledPaths.size > 0 || bypassActive || powerOff));
-    } else if (product.deltaBypassParameter && product.parameters[slot] === product.deltaBypassParameter)
-        outlet(3, "deltaBypass", Number(value >= 0.5));
-    else if (product.deltaPowerParameter && product.parameters[slot] === product.deltaPowerParameter) {
-        powerOff = value < 0.5;
-        outlet(3, "deltaBypass", Number(powerOff || bypassActive));
-    }
-}
 function parameterChanged(index, value) {
     if (index === -10) { if (phase === "ready") setLatency(value); return; }
     if (phase !== "ready" || !Number.isFinite(value) || value < 0 || value > 1) return;
@@ -170,7 +161,6 @@ function parameterChanged(index, value) {
         const active = Array.from(bypassStates.values()).some(Boolean);
         if (active !== bypassActive) {
             bypassActive = active;
-            outlet(3, "deltaBypass", Number(powerOff || active || disabledPaths.size > 0));
             outlet(1, "pluginBypass", Number(active));
             scheduleLatencyCheck();
         }
@@ -179,9 +169,8 @@ function parameterChanged(index, value) {
     const slot = inverse[index];
     if (slot === undefined) return;
     observeAutoGain(slot, value);
-    updateDeltaBypass(slot, value);
     outlet(1, "edited", slot, value);
-    latencyAfterEdit(slot);
+    latencyAfterEdit(slot, value);
 }
 function anything() {
     if (inlet === 1 && phase === "parameters") names.push(messagename);
@@ -203,8 +192,7 @@ function param(slot, value) {
         observeAutoGain(slot, value);
     }
     outlet(0, [mapping[slot], value]);
-    updateDeltaBypass(slot, value);
-    latencyAfterEdit(slot);
+    latencyAfterEdit(slot, value);
 }
 // v8.codebox handles "open" itself. Translate only at the vst~ outlet.
 // Every edit in this window reaches Live as a parameter change, so the wrapper has no
@@ -219,10 +207,13 @@ function drive(db) { outlet(2, "output", db); }
 function matchrevision(revision) { outlet(3, "revision", revision); }
 function compensate(active) { outlet(3, "compensate", active); }
 function output(db) { outlet(3, "output", db); }
-function audition(active) { outlet(3, "audition", active); }
+function audition(active) {
+    if (active) refreshLatency();
+    outlet(3, "audition", active);
+}
 function metering(token) {
     outlet(3, "metering", token);
-    if (product.refreshLatencyOnPlay && token % 2 === 1) refreshLatency();
+    if (token % 2 === 1) refreshLatency();
 }
 // edge~ calls this on the first audio vector this device processes.
 // AutoGain recall needs to know when the plug-in processes audio.
@@ -235,8 +226,13 @@ function refreshLatency() {
     outlet(0, "get", -10);
     scheduleLatencyCheck();
 }
-function latencyAfterEdit(slot) {
-    if (product.latencyParameters?.includes(product.parameters[slot])) refreshLatency();
+function latencyAfterEdit(slot, value) {
+    const name = product.parameters[slot];
+    if (product.zeroLatencyBypass && name === product.zeroLatencyBypass) {
+        zeroLatencyBypass = value >= 0.5;
+        if (zeroLatencyBypass) setLatency(0);
+        else refreshLatency();
+    } else if (product.latencyParameters?.includes(name)) refreshLatency();
     else scheduleLatencyCheck();
 }
 function scheduleLatencyCheck(delayMs = 50) {

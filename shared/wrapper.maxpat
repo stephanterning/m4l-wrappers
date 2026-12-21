@@ -101,7 +101,7 @@
               "parameter_modmode": 0
             }
           },
-          "annotation": "Auditions the difference between the plug-in’s input and output. Post Gain controls audition level.",
+          "annotation": "Hear the output after Post Gain and compensation minus the time-aligned input before Pre Gain.",
           "annotation_name": "Delta Listen",
           "automation": "Off",
           "automationon": "On"
@@ -1055,7 +1055,7 @@
             22
           ],
           "text": "p postGainAndMeter",
-          "numinlets": 8,
+          "numinlets": 6,
           "numoutlets": 3,
           "outlettype": [
             "signal",
@@ -1266,30 +1266,6 @@
           "destination": [
             "ox-ctrl",
             0
-          ]
-        }
-      },
-      {
-        "patchline": {
-          "source": [
-            "driveRamp",
-            0
-          ],
-          "destination": [
-            "wrapperOutput",
-            4
-          ]
-        }
-      },
-      {
-        "patchline": {
-          "source": [
-            "driveRamp",
-            1
-          ],
-          "destination": [
-            "wrapperOutput",
-            5
           ]
         }
       },
@@ -1759,7 +1735,7 @@
           ],
           "destination": [
             "wrapperOutput",
-            7
+            5
           ]
         }
       },
@@ -1903,7 +1879,7 @@
           ],
           "destination": [
             "wrapperOutput",
-            6
+            4
           ]
         }
       }

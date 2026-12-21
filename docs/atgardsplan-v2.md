@@ -1,5 +1,13 @@
 # Åtgärdsplan för M4L Wrappers v2
 
+## Beta 2.0-b8 · Delta Listen och latens
+
+Alla fem enheter delar versionsnumret i `build.py`. Filnamn och parameteridentiteter är oförändrade. [Ändringsloggen](changelog.md#20-b8) beskriver skillnaderna mot b7.
+
+Alla wrappers använder samma differens i [ljudvägen](../host/portable_audio.py). Från utgången efter Post Gain och Compensate dras den tidsjusterade ingången före Pre Gain. Tre fördröjningar växer tillsammans när det behövs. Delta och ingångsmätaren delar rå stereo. Den tredje fördröjningen håller Pre-faktorn i fas med pluginutgången. När en giltig referens saknas väntar mätningen och Delta.
+
+[Värden](../host/adapter.js) skickar samma effektiva latens till ljudvägen och Live. Den kontrollerar latensen vid laddning, omstart av ljudet, återaktivering, uppspelningsstart, parameterändringar och när Delta aktiveras. Spectres interna Bypass har uppmätt nollfördröjning. Det anges i enhetens konfiguration. Alla produkter använder samma subtraktion i alla lägen. Se [Live 12-provet](../tests/portable/delta-live12.md).
+
 ## Studer A800 Wrapper V2 · publicerad beta 2.0-b7
 
 Den femte V2-betan är publicerad på [Gumroad](https://stephanterning.gumroad.com/l/m4l-studer-a800-wrapper) och [maxforlive.com](https://maxforlive.com/library/device.php?id=18047). Den kräver [UADx Studer A800 Tape Recorder från Universal Audio](https://www.uaudio.com/products/studer-a800-tape-recorder). [Slutprovet i Live 12](../tests/portable/studer-final-live12.md) bekräftade ett ångrasteg per trimdrag och rätt kalibrering på åtta spår efter omstart och snabbsparning.
@@ -8,7 +16,7 @@ Den femte V2-betan är publicerad på [Gumroad](https://stephanterning.gumroad.c
 
 Studer sparar nu manuella avvikelser från UADx-kalibreringen. Ett `mousefilter` per instans samlar lagringen vid mussläpp. De sex trimreglagen finns kvar i Secondary utan egen automation eller makromappning. I [provet av det byggda paketet i Live 12](../tests/portable/studer-trim-release-live12.md) gav varken band- eller nivåautomation nya ångrasteg. Ångra efter bandbyte med Auto Cal ger föregående band med ny kalibrering, samma beteende som för direkt VST3 i jämförelsen.
 
-I den aktuella V2-koden återanvänder Delta mätarnas två fördröjda ingångar och den fördröjda Pre-faktorn. Det räcker med tre Gen-buffertar. Den särskilda startsignalen för AutoGain byggs bara in där den används. Dolda sidomätare får inga löpande uppdateringar av visningen. Mätvärden och Gain Match fortsätter att fungera. Se [ljudprovet](../tests/portable/gain.md) och [CPU-jämförelsen](studer.md#stereo-audio-and-processing-time).
+Vid Studers betasläpp återanvände Delta mätarnas två fördröjda ingångar och den fördröjda Pre-faktorn i tre Gen-buffertar. Den särskilda startsignalen för AutoGain byggs bara in där den används. Dolda sidomätare får inga löpande uppdateringar av visningen. Mätvärden och Gain Match fortsätter att fungera. Se [ljudprovet](../tests/portable/gain.md) och [CPU-jämförelsen](studer.md#stereo-audio-and-processing-time).
 
 ## Publicerad beta 2.0-b7
 

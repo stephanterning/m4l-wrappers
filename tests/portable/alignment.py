@@ -7,10 +7,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from build import freeze
-from host.portable_audio import _box, _wire, gain_stage
+from host.portable_audio import _box, _patch, _wire, gain_stage
 
-# (actual delay, reported latency). Isolate the clamp before testing a real one-sample mismatch.
-CASES = [(0, 0), (1, 1), (64, 64), (110, 110), (4095, 4095), (4095, 4096), (4096, 4096)]
+# Include increases, decreases and a deliberately wrong report as a positive control.
+CASES = [(n, n) for n in (0, 1, 64, 110, 4095, 4096, 4097, 16384, 65536, 262144, 118, 0)] + [(64, 63)]
 
 
 def build(folder):
@@ -40,25 +40,36 @@ def build(folder):
     _wire(patch, 'ctrl', 0, 'pre', 2)
     for ch in range(2):
         _wire(patch, f'tone{ch}amp', 0, 'pre', ch)
-    # Use an independent MSP delay on the two audio channels as the plug-in.
+    # Simulate both the processor and expected raw reference independently of
+    # the production MSP delays. Leave headroom for Gen's full-buffer wrap.
+    sim = _patch("dsp.gen")
+    _box(sim, 'samples', 'newobj', 15, 15, text='param samples 0')
+    for i in range(4):
+        _box(sim, f'in{i}', 'newobj', 15+i*150, 60, text=f'in {i+1}')
+        _box(sim, f'delay{i}', 'newobj', 15+i*150, 105, text='delay 524288 @feedback 0 @interp none')
+        _box(sim, f'out{i}', 'newobj', 15+i*150, 150, text=f'out {i+1}')
+        _wire(sim, f'in{i}', 0, f'delay{i}', 0)
+        _wire(sim, 'samples', 0, f'delay{i}', 1)
+        _wire(sim, f'delay{i}', 0, f'out{i}', 0)
+    _box(patch, 'sim', 'newobj', 150, 220, text='gen~', patcher=sim,
+         numinlets=4, numoutlets=4, outlettype=['signal']*4)
+    _box(patch, 'length', 'newobj', 380, 185, text='prepend samples')
+    _wire(patch, 'ctrl', 2, 'length', 0)
+    _wire(patch, 'length', 0, 'sim', 0)
     _box(patch, 'post', 'newobj', 10, 300, text='p postGainAndMeter', patcher=gain_stage(True))
-    _wire(patch, 'ctrl', 1, 'post', 7)
-    _wire(patch, 'pre', 2, 'post', 6)
+    _wire(patch, 'ctrl', 1, 'post', 5)
+    _wire(patch, 'pre', 2, 'post', 4)
     _wire(patch, 'post', 2, 'ctrl', 0)
     for ch in range(2):
         raw = f'tone{ch}amp'
         _wire(patch, raw, 0, 'post', ch)
-        _wire(patch, 'pre', ch, 'post', 4+ch)
-        for label, src, index in [('wet', 'pre', ch), ('ref', raw, 0)]:
-            obj = label+str(ch)
-            _box(patch, obj, 'newobj', 300*ch + (label=='ref')*150, 210, text='delay~ 8192 0')
-            _wire(patch, src, index, obj, 0)
-            _wire(patch, 'ctrl', 2, obj, 1)
-        _wire(patch, 'wet'+str(ch), 0, 'post', ch+2)
+        _wire(patch, 'pre', ch, 'sim', ch)
+        _wire(patch, raw, 0, 'sim', ch+2)
+        _wire(patch, 'sim', ch, 'post', ch+2)
         err = 'error'+str(ch)
         _box(patch, err, 'newobj', 300*ch, 350, text='-~')
         _wire(patch, 'post', ch, err, 0)
-        _wire(patch, 'ref'+str(ch), 0, err, 1)
+        _wire(patch, 'sim', ch+2, err, 1)
         _wire(patch, err, 0, 'mute', 0)
         for kind, src, port in [('error', err, 0), ('peak', 'post', ch), ('input', 'pre', ch)]:
             ident = kind+'Peak'+str(ch)
@@ -80,17 +91,10 @@ def verify(folder):
         assert all(abs(v - 0.05 * 10**1.2) < 1e-4 for v in result['input']), result
         if result['delay'] != 'dry':
             assert min(result['deltaCount']) >= 2, result
-            if result['delay'] == 4096:
-                # The one-sample mismatch is intentional with the 4095 clamp.
-                assert min(result['delta']) > 0, result
-            else:
-                assert max(result['delta']) < 1e-10, result
-        if result['delay'] == 4096:
-            # One ramp step at worst, assuming at least 44.1 kHz (221 samples in 5 ms).
-            limit = 0.05 * (10**(48/20) - 1) / 221
-            assert all(0 < v <= limit + 1e-10 for v in result['error']), result
-            assert all(0.05 - 1e-5 <= v <= 0.05 + limit + 1e-10 for v in result['peak']), result
-            continue
+            if result['delay'] != result['reported']:
+                assert min(result['delta']) > 1e-5 and min(result['error']) > 1e-5, result
+                continue
+            assert max(result['delta']) < 1e-10, result
         assert max(result['error']) < 1e-10, result
         assert all(abs(v - 0.05) < 1e-5 for v in result['peak']), result
         if result['delay'] != 'dry':

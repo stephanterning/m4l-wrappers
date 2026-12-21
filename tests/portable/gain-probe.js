@@ -12,7 +12,14 @@ const stages = [
     ["wet-retarget", () => { outlet(0, "output", -6); outlet(1, "output", 18); }],
     ["missing", () => outlet(1, "wet", 0)],
     ["new-trim-while-missing", () => outlet(1, "output", -12)],
-    ["recovered", () => outlet(1, "wet", 1)]
+    ["recovered", () => outlet(1, "wet", 1)],
+    // Keep Pre and Post different so the old plug-in-only subtraction fails.
+    ["delta", () => outlet(1, "audition", 1)],
+    ["delta-compensated", () => outlet(1, "compensate", 1)],
+    ["delta-post", () => outlet(1, "output", -3)],
+    ["delta-off", () => outlet(1, "audition", 0)],
+    ["delta-on", () => outlet(1, "audition", 1)],
+    ["missing-in-delta", () => outlet(1, "wet", 0)]
 ];
 
 function log(value) {

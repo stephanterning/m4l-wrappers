@@ -22,15 +22,13 @@ def _wire(patch, src, out, dst, inlet):
 def _stereo_gain(post):
     gen = _patch("dsp.gen")
     gen["rect"][2] = 1100
-    inputs, outputs = (7, 4) if post else (2, 3)
+    inputs, outputs = (7, 2) if post else (2, 3)
     for i in range(inputs):
         _box(gen, f"input{i}", "newobj", 15 + 150*i, 20, text=f"in {i+1}")
-        if i < 4:
-            _wire(gen, f"input{i}", 0, "gain", i)
+        _wire(gen, f"input{i}", 0, "gain", i)
     for i in range(outputs):
         _box(gen, f"output{i}", "newobj", 15 + 150*i, 340, text=f"out {i+1}")
-        if not post or i < 2:
-            _wire(gen, "gain", i, f"output{i}", 0)
+        _wire(gen, "gain", i, f"output{i}", 0)
 
     code = """Param targetDb(0);
 History previousDb(0);
@@ -43,7 +41,6 @@ History remaining(0);
         code += """Param wet(0);
 Param compensate(0);
 Param audition(0);
-Param deltaBypass(0);
 History deltaMix(0);
 """
     code += """
@@ -68,67 +65,74 @@ current = value;
 """
     if post:
         code += """
-// Subtract the time-aligned VST3 input. Post Gain controls audition level.
+// Fade in subtraction of the aligned raw input after both output gains.
 deltaStep = 1 / max(1, floor(samplerate * 0.005 + 0.5));
 amount = wet ? deltaMix + clamp(audition - deltaMix, -deltaStep, deltaStep) : 0;
 deltaMix = amount;
-// Some plug-ins keep reporting latency while their own Bypass passes dry.
-referenceL = deltaBypass ? in3 : in5 * in7;
-referenceR = deltaBypass ? in4 : in6 * in7;
-// The delay line contains zero before its first valid gain sample.
+// A positive delayed Pre factor also means the history contains a real sample.
+// During warm-up keep unlinked playback, but never audition an unmatched signal.
 postFactor = compensate && in7 > 0 ? value / in7 : value;
-out1 = wet ? (in3 - referenceL * amount) * postFactor : in1;
-out2 = wet ? (in4 - referenceR * amount) * postFactor : in2;
+if (in7 <= 0) postFactor = compensate ? 0 : value * (1 - amount);
+out1 = wet ? in3 * postFactor - in5 * amount : in1;
+out2 = wet ? in4 * postFactor - in6 * amount : in2;
 """
-        # All three references follow the same integer latency. Never delay the dry output.
-        # A full 4096-sample read wraps to the current sample with feedback disabled.
-        _box(gen, "latency", "newobj", 760, 56, text="param dryDelay 0 @min 0 @max 4095")
-        for i in (0, 1, 6):
-            delay = f"aligned{i}"
-            _box(gen, delay, "newobj", 150*i + 15, 100, text="delay 4096 @feedback 0 @interp none")
-            _wire(gen, f"input{i}", 0, delay, 0)
-            _wire(gen, "latency", 0, delay, 1)
-            if i < 2:
-                # Delta reuses the meter inputs. With the same integer latency,
-                # delaying (raw * Pre) equals multiplying delayed raw by delayed Pre.
-                _wire(gen, delay, 0, f"output{i+2}", 0)
-                _wire(gen, delay, 0, "gain", i+4)
-            else:
-                _wire(gen, delay, 0, "gain", i)
     else:
         code += "out1 = in1 * value;\nout2 = in2 * value;\nout3 = value;"
-    count = 2 if post else 3
     codebox = _box(gen, "gain", "codebox", 15, 155, code=code, numinlets=inputs,
-                   numoutlets=count, outlettype=[""]*count)
+                   numoutlets=outputs, outlettype=[""]*outputs)
     codebox["patching_rect"] = [15, 155, 595, 135]
     return gen
+
+
+def _align_references(patch):
+    """Delay raw stereo and the Pre factor by the same integer number of samples."""
+    # Send capacity first, then the tap. Grow only on a new high-water mark.
+    # An integer in the right inlet avoids delay~'s interpolating signal mode.
+    initial = 4096
+    _box(patch, "samples", "newobj", 705, 65, text="t i i")
+    _box(patch, "largest", "newobj", 850, 65, text="peak")
+    _box(patch, "grow", "newobj", 850, 95, text=f"if $i1 >= {initial} then $i1 + 1")
+    _box(patch, "reserve", "newobj", 850, 125, text="prepend maxsize")
+    _wire(patch, "deltaCommands", 1, "samples", 0)
+    _wire(patch, "samples", 1, "largest", 0)
+    _wire(patch, "largest", 0, "grow", 0)
+    _wire(patch, "grow", 0, "reserve", 0)
+    for i, source in enumerate((0, 1, 4)):
+        name = f"aligned{i}"
+        _box(patch, name, "newobj", 520 + 150*i, 165, text=f"delay~ {initial} 0 0")
+        _wire(patch, f"input{source}", 0, name, 0)
+        _wire(patch, "reserve", 0, name, 0)
+        _wire(patch, "samples", 0, name, 1)
+        _wire(patch, name, 0, "trim", 4+i)
 
 
 def gain_stage(post=False):
     patch = _patch()
     patch["rect"][2] = 1120
-    inputs, outputs = (7, 4) if post else (2, 3)
+    inputs, outputs = (5, 2) if post else (2, 3)
     for i in range(inputs):
         _box(patch, f"input{i}", "inlet", 15 + 130*i, 15, index=i+1)
-        _wire(patch, f"input{i}", 0, "trim", i)
+        if i < 4:
+            _wire(patch, f"input{i}", 0, "trim", i)
     _box(patch, "control", "inlet", 15 + 130*inputs, 15, index=inputs+1)
     _box(patch, "commands", "newobj", 500, 65, text="route output wet")
     _box(patch, "target", "newobj", 420, 110, text="prepend targetDb")
     command_source, command_outlet = "control", 0
     if post:
-        _box(patch, "deltaCommands", "newobj", 310, 38, text="route audition latency deltaBypass compensate")
+        _box(patch, "deltaCommands", "newobj", 310, 38, text="route audition latency compensate")
         _wire(patch, "control", 0, "deltaCommands", 0)
-        for i, parameter in enumerate(("audition", "dryDelay", "deltaBypass", "compensate")):
+        _align_references(patch)
+        for i, parameter in ((0, "audition"), (2, "compensate")):
             _box(patch, parameter, "newobj", 245 + i * 145, 85, text=f"prepend {parameter}")
             _wire(patch, "deltaCommands", i, parameter, 0)
             _wire(patch, parameter, 0, "trim", 0)
-        command_source, command_outlet = "deltaCommands", 4
+        command_source, command_outlet = "deltaCommands", 3
     _wire(patch, command_source, command_outlet, "commands", 0)
     _wire(patch, "commands", 0, "target", 0)
     _wire(patch, "target", 0, "trim", 0)
     _box(patch, "trim", "newobj", 10, 165, text="gen~", patcher=_stereo_gain(post),
-         numinlets=inputs, numoutlets=outputs, outlettype=["signal"]*outputs)
-    for i in range(2 if post else 3):
+         numinlets=7 if post else 2, numoutlets=outputs, outlettype=["signal"]*outputs)
+    for i in range(outputs):
         _box(patch, f"out{i}", "outlet", 15 + 130*i, 315, index=i+1)
         _wire(patch, "trim", i, f"out{i}", 0)
     if post:
@@ -139,9 +143,10 @@ def gain_stage(post=False):
         meter["patching_rect"] = [295, 240, 125, 22]
         patch["boxes"].append({"box": meter})
         for i in range(2):
-            _wire(patch, "trim", i+2, meter["id"], i)
+            _wire(patch, f"aligned{i}", 0, meter["id"], i)
             _wire(patch, "trim", i, meter["id"], i+2)
-        _wire(patch, command_source, command_outlet, meter["id"], 4)
+        _wire(patch, "aligned2", 0, meter["id"], 4)
+        _wire(patch, command_source, command_outlet, meter["id"], 5)
         _box(patch, "levels", "outlet", 275, 315, index=3)
         _wire(patch, meter["id"], 0, "levels", 0)
     return patch
@@ -167,9 +172,14 @@ def install_audio(patch, *, detect_audio=False):
     boxes = {entry["box"]["id"]: entry["box"] for entry in patch["boxes"]}
     if "audioStatus" not in boxes:
         source = next(key for key, box in boxes.items() if box.get("text") == "plugin~")
+        device = next(key for key, box in boxes.items() if box.get("text") == "live.thisdevice")
         _box(patch, "audioStatus", "newobj", 710, 1180, text="dspstate~")
+        # A disabled device may apply a Quality change only once audio runs again.
+        _box(patch, "enabled", "newobj", 900, 1140, text="sel 1")
         _box(patch, "latencyRefresh", "message", 710, 1220, text="refreshLatency")
         _wire(patch, source, 0, "audioStatus", 0)
+        _wire(patch, device, 1, "enabled", 0)
+        _wire(patch, "enabled", 0, "latencyRefresh", 0)
         _wire(patch, "audioStatus", 1, "latencyRefresh", 0)
         _wire(patch, "latencyRefresh", 0, "maxHostControl", 0)
     if detect_audio:

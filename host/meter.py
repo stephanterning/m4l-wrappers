@@ -15,19 +15,19 @@ def meter_box():
     def connect(p, src, so, dest, di):
         p["lines"].append({"patchline": {"source": [src, so], "destination": [dest, di]}})
 
-    for i in range(4):
+    for i in range(5):
         key = f"in{i+1}"
         add(patch, key, 20 + i*90, 20, maxclass="inlet", index=i+1, outlettype=["signal"])
         add(gen, key, 20 + i*90, 20, maxclass="newobj", text=f"in {i+1}")
         connect(gen, key, 0, "dsp", i)
         connect(patch, key, 0, "gen", i)
-    add(gen, "dsp", 20, 90, maxclass="codebox", code=code, numinlets=4, numoutlets=11)
+    add(gen, "dsp", 20, 90, maxclass="codebox", code=code, numinlets=5, numoutlets=11)
     for i in range(11):
         add(gen, f"out{i+1}", 10 + i*80, 170, maxclass="newobj", text=f"out {i+1}")
         connect(gen, "dsp", i, f"out{i+1}", 0)
     add(patch, "gen", 30, 110, maxclass="newobj", text="gen~", patcher=gen,
-        numinlets=4, numoutlets=11, outlettype=["signal"]*11)
-    add(patch, "commands", 425, 20, maxclass="inlet", index=5)
+        numinlets=5, numoutlets=11, outlettype=["signal"]*11)
+    add(patch, "commands", 465, 20, maxclass="inlet", index=6)
     connect(patch, "commands", 0, "gen", 0)
     add(patch, "dspState", 540, 20, maxclass="newobj", text="dspstate~")
     add(patch, "started", 540, 55, maxclass="newobj", text="sel 1")
@@ -57,5 +57,5 @@ def meter_box():
     connect(patch, "dspState", 0, "invalidate", 0)
     connect(patch, "invalidate", 0, "out", 0)
     return dict(id="portableMeter", varname="portableMeter", maxclass="newobj",
-                text="p wrapperMeter", numinlets=5, numoutlets=1, outlettype=[""],
+                text="p wrapperMeter", numinlets=6, numoutlets=1, outlettype=[""],
                 patching_rect=[420, 1310, 115, 22], patcher=patch)

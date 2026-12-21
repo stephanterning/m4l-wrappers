@@ -2,16 +2,12 @@
   "name": "Spectre Wrapper V2",
   "product": {
     "name": "Spectre",
-    "refreshLatencyOnPlay": true,
-    "initialLatencyCheckMs": 250,
     "cid": "56535453705472737065637472650000",
-    "deltaBypassParameter": "Bypass",
+    "zeroLatencyBypass": "Bypass",
     "latencyParameters": [
-      "Quality",
-      "Bypass"
+      "Quality"
     ]
   },
   "panel": "spectre-bands-v1.js",
-  "version": "2.0-b7",
   "label": "Spectre"
 }

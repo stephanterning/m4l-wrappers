@@ -2,7 +2,7 @@
 
 [Installation](../README.md#installation) · [Tips for best results](../README.md#tips-for-best-results) · [Changelog](changelog.md)
 
-These notes cover all five published 2.0-b7 wrappers, including [Studer A800 Wrapper V2](studer.md) and [Black Box HG-2 Wrapper V2](https://stephanterning.gumroad.com/l/m4l-black-box-hg-2-wrapper). The Live comparisons were made on macOS. Windows verification is pending.
+These notes cover all five 2.0-b8 wrappers, including [Studer A800 Wrapper V2](studer.md) and [Black Box HG-2 Wrapper V2](https://stephanterning.gumroad.com/l/m4l-black-box-hg-2-wrapper). The Live comparisons were made on macOS. Windows verification is pending.
 
 ## Saving and reopening Sets
 
@@ -26,11 +26,17 @@ Switching Compensate or changing between dry and processed audio can produce a c
 
 ## Latency and alignment
 
-The wrapper reports the full plug-in latency to Live. Its internal delay for Compensate, Delta Listen and the input meter is limited to 4,095 samples. At 4,096 samples those references arrive one sample early. Above the limit, rapid Pre Gain changes can briefly affect output level. The [boundary tests](../tests/portable/gain.md#boundary-tests) use simulated delays. All four plug-ins were well below this limit in the [96 kHz comparisons](../tests/portable/hg2-live12.tsv).
+### Delta Listen in 2.0-b8
 
-### Spectre Quality
+Delta Listen subtracts the delayed input before Pre Gain from the normal output after Post Gain and compensation. With a transparent processor, Pre +6 dB, Post −4 dB and Compensate off, the output is 2 dB louder. Delta includes that change. With compensation on and Post at 0 dB, a transparent processor cancels. A plug-in can change phase even when the input and output levels match. The [Studer comparison](../tests/portable/studer-delta.md) shows how a kick can be almost as loud in Delta as in normal playback.
 
-Keep the wrapper active when changing Quality via the Live API. In a 96 kHz test, changing Quality while the wrapper was disabled left the previous latency in effect when it was enabled again. Compared with direct Spectre, the wrapper was 60 samples early in Normal and 64 samples late in Best. With both devices active, the reported latencies matched across the same changes. See the [parallel test and its measurement limits](../tests/portable/hg2-live12-qa.md).
+The host sends the same delay in samples to Live, Delta, the input meter and the Pre Gain multiplier used for compensation. The three [MSP delay lines](https://docs.cycling74.com/reference/delay~/) grow together when needed. The meters discard old readings on a latency change and wait for valid input history before starting a fresh window. Gain Match is unavailable during audition. The output meter follows what you hear.
+
+Live device activation triggers a fresh latency query via [live.thisdevice](https://docs.cycling74.com/reference/live.thisdevice/). Spectre passes audio through immediately in its own Bypass while reporting the active Quality delay. Its host configuration specifies this exception. Turning Bypass off queries the current delay again. See the [five-wrapper Live 12 tests](../tests/portable/delta-live12.md).
+
+### Earlier behavior in 2.0-b7
+
+The b7 downloads compare the plug-in input and output, then apply output gain to the difference. Their internal references are limited to 4,095 samples. See the [original boundary tests](../tests/portable/gain.md#boundary-tests). Keep Spectre active when changing Quality via the Live API in b7. The [parallel test](../tests/portable/hg2-live12-qa.md) found an outdated delay after changing Quality while the device was off.
 
 ## Decapitator AutoGain
 

@@ -155,10 +155,20 @@ const auditionMessages = [];
 const host = vm.createContext({Task, outlet:(index,...message)=>auditionMessages.push([index,...message])});
 vm.runInContext(boxes.maxHostControl.code, host);
 vm.runInContext('phase = "ready"; mapping[38] = 39; inverse[39] = 38;', host);
+const delays = () => auditionMessages.filter(e => e[1] === 'latency');
+host.parameterChanged(-10, 60);
 host.param(38, 1);
-assert.ok(auditionMessages.some(e => e[0] === 3 && e[1] === 'deltaBypass' && e[2] === 1));
+host.parameterChanged(-10, 64); // Quality changed while bypassed.
+assert.deepEqual(delays(), [[3,'latency',60],[1,'latency',60],[3,'latency',0],[1,'latency',0]]);
+auditionMessages.length = 0;
 host.parameterChanged(39, 0);
-assert.ok(auditionMessages.some(e => e[0] === 3 && e[1] === 'deltaBypass' && e[2] === 0));
+assert.ok(auditionMessages.some(e => e[0] === 0 && e[1] === 'get' && e[2] === -10));
+host.parameterChanged(-10, 64);
+host.parameterChanged(39, 1);
+host.param(38, 0);
+host.parameterChanged(-10, 60);
+assert.deepEqual(delays(), [[3,'latency',64],[1,'latency',64],[3,'latency',0],[1,'latency',0],
+                            [3,'latency',60],[1,'latency',60]]);
 const clickAudition = value => {
     const beforeClick = commands.length;
     values.deltaListen = value;

@@ -11,7 +11,7 @@ from host.portable_audio import install_audio, install_state_reader
 from shared.wrapper import assemble
 
 ROOT = Path(__file__).resolve().parent
-WRAPPER_VERSION = "2.0-b7"
+WRAPPER_VERSION = "2.0-b8"
 AMXD_HEADER = bytes.fromhex("616d706604000000616161616d657461040000000700000070746368")
 
 
@@ -58,7 +58,7 @@ def resources_for(device, config):
             continue
         text = path.read_text(encoding="utf-8")
         if name == config["panel"]:
-            text, count = re.subn(r'"v\d+\.\d+(?:-[\w.]+)?"', f'"v{config.get("version", WRAPPER_VERSION)}"', text)
+            text, count = re.subn(r'"v\d+\.\d+(?:-[\w.]+)?"', f'"v{WRAPPER_VERSION}"', text)
             if count != 1:
                 raise ValueError(f"Expected one visible version label in {name}")
             text = (ROOT / "shared/compact.js").read_text(encoding="utf-8") + "\n" + text
