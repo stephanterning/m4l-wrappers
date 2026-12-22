@@ -2,7 +2,7 @@
 
 [Installation](../README.md#installation) · [Tips for best results](../README.md#tips-for-best-results) · [Changelog](changelog.md)
 
-These notes cover all five 2.0-b8 wrappers, including [Studer A800 Wrapper V2](studer.md) and [Black Box HG-2 Wrapper V2](https://stephanterning.gumroad.com/l/m4l-black-box-hg-2-wrapper). The Live comparisons were made on macOS. Windows verification is pending.
+These notes cover Spectre and Oxford Inflator 2.0, Decapitator 2.0-b9 (beta), and the 2.0 releases of [Studer A800 Wrapper V2](studer.md) and [Black Box HG-2 Wrapper V2](https://stephanterning.gumroad.com/l/m4l-black-box-hg-2-wrapper). The Live comparisons were made on macOS. Windows verification is pending.
 
 ## Saving and reopening Sets
 
@@ -26,7 +26,13 @@ Switching Compensate or changing between dry and processed audio can produce a c
 
 ## Latency and alignment
 
-### Delta Listen in 2.0-b8
+### Sample rate and export
+
+For consistent results, use the same sample rate for production, mixing and export. If you need a different delivery rate, convert the finished file separately.
+
+**Studer A800 2.0.** When exporting a 48 kHz Set at 96 kHz, the Studer path can start 32 samples (0.33 ms) late relative to the direct VST3. This can affect phase when mixing parallel paths. In one of eight Main exports, the offset lasted about 0.70 seconds. All four Main exports at 48 kHz aligned. We also reproduced the effect with a minimal Max host in a Set without V2 devices. The cause is still open. See the [Live 12 measurements](../tests/portable/v2-rate-export-live12.md).
+
+### Delta Listen
 
 Delta Listen subtracts the delayed input before Pre Gain from the normal output after Post Gain and compensation. With a transparent processor, Pre +6 dB, Post −4 dB and Compensate off, the output is 2 dB louder. Delta includes that change. With compensation on and Post at 0 dB, a transparent processor cancels. A plug-in can change phase even when the input and output levels match. The [Studer comparison](../tests/portable/studer-delta.md) shows how a kick can be almost as loud in Delta as in normal playback.
 
@@ -50,8 +56,8 @@ With Soundtoys 5.5.5.19885 on this Mac, Decapitator hosted by Max’s `vst~` pro
 
 **Editing Output in b8.** When the panel shows A or a dash, Live’s OutputTrim value can differ from the audible trim even after reopening a Set. A small adjustment can cause a large level change. Use Post Gain to adjust the final level, or set Output in the Soundtoys editor.
 
-**After b8, in source builds.** A dimmed **A** means AutoGain calculated the trim. Turning AutoGain off leaves a **—** until a value is confirmed. Both states block dragging and double-click reset. Set Output in the Soundtoys editor to obtain a numeric value. The dial then accepts manual input again, even with AutoGain on. A new automatic adjustment can lock it again. The wrapper's Post Gain and the AutoGain switch are always available during normal operation.
+**Editing Output in 2.0-b9.** A dimmed **A** means AutoGain calculated the trim. Turning AutoGain off leaves a **—** until a value is confirmed. Both states block dragging and double-click reset. Set Output in the Soundtoys editor to obtain a numeric value. The dial then accepts manual input again, even with AutoGain on. A new automatic adjustment can lock it again. The wrapper's Post Gain and the AutoGain switch are always available during normal operation.
 
 **Control from Live.** Active automation and existing Rack Macros can set OutputTrim while the dial is locked. To create a mapping from the dial, first obtain a numeric readout. Live can retain a previous accessibility control until you switch tracks. An edit through it can change Live’s number and add an Undo step. The wrapper keeps the audible trim unchanged. Direct MIDI and Live API changes without active automation or external ownership are subject to the same guard. See the [Live 12 test report](../tests/portable/decapitator-output-lock-live12.md).
 
-**Simultaneous automation.** With AutoGain on, [b8 can ignore an OutputTrim envelope](../tests/portable/decapitator-b8-live12.md#två-samtidiga-automationskurvor) when Drive changes at the same time. Source builds after b8 pass active OutputTrim automation through. Direct VST3 also gave two different output levels with the same final values. Moving both curves together by 20 ms or changing the Live buffer changed the result by 3.70 dB in the [48 kHz test](soundtoys-decapitator-bug-report.md#8-simultaneous-drive-and-output-trim-automation). For predictable manual trim automation, turn AutoGain off before automating both controls.
+**Simultaneous automation.** With AutoGain on, [b8 can ignore an OutputTrim envelope](../tests/portable/decapitator-b8-live12.md#två-samtidiga-automationskurvor) when Drive changes at the same time. Version 2.0-b9 passes active OutputTrim automation through. Direct VST3 also gave two different output levels with the same final values. Moving both curves together by 20 ms or changing the Live buffer changed the result by 3.70 dB in the [48 kHz test](soundtoys-decapitator-bug-report.md#8-simultaneous-drive-and-output-trim-automation). For predictable manual trim automation, turn AutoGain off before automating both controls.

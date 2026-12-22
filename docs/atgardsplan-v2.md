@@ -1,6 +1,10 @@
 # Åtgärdsplan för M4L Wrappers v2
 
-## Inför 2.0 · Jämförelse med direkt VST3 efter b8
+## 22 december 2026 · Version 2.0 och Decapitator 2.0-b9
+
+Spectre, Oxford Inflator, Black Box HG-2 och Studer A800 släpps som 2.0. Decapitator ligger kvar i beta på 2.0-b9 via `VERSION_OVERRIDES`. Behåll gemensam ljudväg och samma filnamn. [Slutprovet](../tests/portable/v2-rc-live12.md) omfattar uppgradering från b8. För Studer accepterar vi den [dokumenterade exportbegränsningen](technical-notes.md#sample-rate-and-export). Upprepa [frekvensprovet](../tests/portable/v2-rate-export-live12.md) efter uppdateringar av Live eller Max.
+
+## Underlag för 2.0 · Jämförelse med direkt VST3 efter b8
 
 [Jämförelsen i Live 12](../tests/portable/v2-parity-live12.md) visar överensstämmelse för de aktiva lägena i HG-2, Oxford, Spectre och Studer vid 44,1, 48 och 96 kHz. Behåll den gemensamma värden och låt den läsa latens i sampel. [Kontrollen av varje byggd adapter](../tests/max-host/adapter.cjs) ska verifiera både oförändrad och ändrad latens utan omladdning eller parameterskrivningar.
 
@@ -8,7 +12,7 @@
 - Även direkt Decapitator i Live ger olika trim vid samma slutvärden beroende på kurvornas tidsposition och ljudbufferten. [SDK-provet till Soundtoys](soundtoys-decapitator-bug-report.md#8-simultaneous-drive-and-output-trim-automation) visar att ordningen mellan parameterköer räcker för att ändra ljudet. Behåll V2:s hantering av aktiva kurvor. Inför ingen frekvensstyrd prioritering.
 - [Spectres interna Bypass](spectre-bypass-report.md) har noll faktisk latens. Behåll dess befintliga inställning för att hålla Delta i fas. Prova på nytt om leverantören ändrar beteendet.
 
-I källkoden efter b8 gäller [skrivskydd för Output](../tests/portable/decapitator-output-lock-live12.md) när AutoGain har beräknat trimmet (A) eller senaste värdet är obekräftat efter avstängning (—). En bekräftad trimändring från Soundtoys gör ratten redigerbar igen. AutoGain och Post Gain är fortsatt tillgängliga. Befintliga Rack Macros och aktiv OutputTrim-automation kan styra även vid samtidig ändring av Drive eller Punish. Behåll de elva parameteridentiteterna och `trimOrigin`. Studers läsare gav ibland fel trim efter växling av AutoGain och används inte här.
+I Decapitator 2.0-b9 gäller [skrivskydd för Output](../tests/portable/decapitator-output-lock-live12.md) när AutoGain har beräknat trimmet (A) eller senaste värdet är obekräftat efter avstängning (—). En bekräftad trimändring från Soundtoys gör ratten redigerbar igen. AutoGain och Post Gain är fortsatt tillgängliga. Befintliga Rack Macros och aktiv OutputTrim-automation kan styra även vid samtidig ändring av Drive eller Punish. Behåll de elva parameteridentiteterna och `trimOrigin`. Studers läsare gav ibland fel trim efter växling av AutoGain och används inte här.
 
 ## Beta 2.0-b8 · Delta Listen och latens
 

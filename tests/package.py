@@ -4,9 +4,25 @@ from copy import deepcopy
 import hashlib
 import json
 from pathlib import Path
+import re
 import struct
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def verify_versions(folder):
+    sys.path.insert(0, str(ROOT))
+    from build import VERSION_OVERRIDES, WRAPPER_VERSION
+    for path in sorted((ROOT / "devices").glob("*/device.json")):
+        config = json.loads(path.read_text(encoding="utf-8"))
+        name = config["name"]
+        expected = VERSION_OVERRIDES.get(path.parent.name, WRAPPER_VERSION)
+        files = directory((folder / (name + ".amxd")).read_bytes())
+        panel = files[config["panel"]][1].decode("utf-8")
+        labels = re.findall(r'"v(\d+\.\d+(?:-[\w.]+)?)"', panel)
+        assert labels == [expected], (name, labels, expected)
+        print(name, "verified panel version", expected)
 
 
 def chunks(data):
@@ -387,6 +403,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("devices", type=Path)
     args = parser.parse_args()
+    verify_versions(args.devices)
     signatures = json.loads(Path(__file__).with_name("v2-parameters.json").read_text())
     for name, signature in signatures.items():
         verify(args.devices / name.replace(" Wrapper.", " Wrapper V2."), signature)

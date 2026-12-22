@@ -1,6 +1,18 @@
 # Changelog
 
-## Unreleased
+## 2.0
+
+22 December 2026 · Spectre, Oxford Inflator, Black Box HG-2 and Studer A800
+
+These four wrappers leave beta with the shared V2 controls, full-chain Delta Listen and gain matching. Keep the existing device names and paths when upgrading from b8. The [Live 12 release checks](../tests/portable/v2-rc-live12.md) covered reopening Sets with automation and Rack Macros.
+
+For Studer, export at the project sample rate to avoid a possible timing offset at the beginning of a 48 to 96 kHz export. See [Technical notes](technical-notes.md#sample-rate-and-export).
+
+## 2.0-b9
+
+22 December 2026 · Decapitator only · Beta
+
+See [processing at 48 and 96 kHz](technical-notes.md#decapitator-at-48-and-96-khz) before comparing the wrapper with the direct VST3.
 
 - **Decapitator** dims and locks Output when it shows **A** or **—**. A confirmed Output value from Soundtoys restores the dial. AutoGain, Post Gain, active automation and Rack Macros remain available. See the [Live 12 checks](../tests/portable/decapitator-output-lock-live12.md).
 - **Decapitator** now applies active OutputTrim automation when Drive or Punish changes in the same update with AutoGain on. The correction also applies when reopening a Set. See the [Live 12 comparison](../tests/portable/decapitator-b8-live12.md).

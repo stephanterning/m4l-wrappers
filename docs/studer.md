@@ -1,8 +1,10 @@
 # Studer A800 Wrapper V2
 
-[Download the v2.0-b8 beta on Gumroad](https://stephanterning.gumroad.com/l/m4l-studer-a800-wrapper) · [Community listing on maxforlive.com](https://maxforlive.com/library/device.php?id=18047) · [Buy Studer A800 VST3 at Universal Audio](https://www.uaudio.com/products/studer-a800-tape-recorder) · [b8 Delta tests](../tests/portable/delta-live12.md) · [b7 Live 12 QA report](../tests/portable/studer-final-live12.md)
+[Download v2.0 on Gumroad](https://stephanterning.gumroad.com/l/m4l-studer-a800-wrapper) · [Community listing on maxforlive.com](https://maxforlive.com/library/device.php?id=18047) · [Buy Studer A800 VST3 at Universal Audio](https://www.uaudio.com/products/studer-a800-tape-recorder) · [b8 Delta tests](../tests/portable/delta-live12.md) · [b7 Live 12 QA report](../tests/portable/studer-final-live12.md)
 
-Install a licensed copy of the native **UADx Studer A800 Tape Recorder** VST3. The UAD-2 DSP edition is incompatible. Unzip the download and drag `Studer A800 Wrapper V2.amxd` onto an audio track in Live 12.4 or later with Max for Live. This beta was tested on macOS. Windows verification is pending.
+Install a licensed copy of the native **UADx Studer A800 Tape Recorder** VST3. The UAD-2 DSP edition is incompatible. Unzip the download and drag `Studer A800 Wrapper V2.amxd` onto an audio track in Live 12.4 or later with Max for Live. Version 2.0 was tested on macOS. Windows verification is pending.
+
+For consistent timing, use the same sample rate for production and export. See [Technical notes](technical-notes.md#sample-rate-and-export).
 
 ![Studer A800 Wrapper V2 v2.0-b7 in Repro mode with the red GP9 reel, 15 IPS and matched input and output at −20.7 LUFS](images/studer.png)
 

@@ -11,7 +11,8 @@ from host.portable_audio import install_audio, install_state_reader
 from shared.wrapper import assemble
 
 ROOT = Path(__file__).resolve().parent
-WRAPPER_VERSION = "2.0-b8"
+WRAPPER_VERSION = "2.0"
+VERSION_OVERRIDES = {"decapitator": "2.0-b9"}
 AMXD_HEADER = bytes.fromhex("616d706604000000616161616d657461040000000700000070746368")
 
 
@@ -58,7 +59,8 @@ def resources_for(device, config):
             continue
         text = path.read_text(encoding="utf-8")
         if name == config["panel"]:
-            text, count = re.subn(r'"v\d+\.\d+(?:-[\w.]+)?"', f'"v{WRAPPER_VERSION}"', text)
+            version = VERSION_OVERRIDES.get(device.name, WRAPPER_VERSION)
+            text, count = re.subn(r'"v\d+\.\d+(?:-[\w.]+)?"', f'"v{version}"', text)
             if count != 1:
                 raise ValueError(f"Expected one visible version label in {name}")
             text = (ROOT / "shared/compact.js").read_text(encoding="utf-8") + "\n" + text
@@ -102,6 +104,9 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, default=ROOT / "dist" / "v2")
     args = parser.parse_args()
     devices = {p.parent.name: p.parent for p in sorted((ROOT / "devices").glob("*/device.json"))}
+    unknown = VERSION_OVERRIDES.keys() - devices.keys()
+    if unknown:
+        parser.error("Unknown device in VERSION_OVERRIDES: " + ", ".join(sorted(unknown)))
     selected = args.devices or list(devices)
     if set(selected) - devices.keys():
         parser.error("Available devices: " + ", ".join(devices))
