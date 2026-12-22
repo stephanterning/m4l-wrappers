@@ -1,5 +1,11 @@
 # Åtgärdsplan för M4L Wrappers v2
 
+## Inför 2.0 · Decapitator efter b8
+
+[Live 12-provet](../tests/portable/decapitator-b8-live12.md) visar att den testade kombinationen av Max och Decapitator ger en bearbetning som motsvarar 44,1 kHz även vid 48 och 96 kHz. Fyra minimala Max-enheter utan V2-kod gav samma resultat vid 96 kHz. Behåll nuvarande fördröjning för torrsignalen. Utred värd och plugin separat inför stabilt stöd vid dessa frekvenser.
+
+I källkoden efter b8 gäller [skrivskydd för Output](../tests/portable/decapitator-output-lock-live12.md) när AutoGain har beräknat trimmet (A) eller senaste värdet är obekräftat efter avstängning (—). En bekräftad trimändring från Soundtoys gör ratten redigerbar igen. AutoGain och Post Gain är fortsatt tillgängliga. Befintliga Rack Macros och aktiv OutputTrim-automation kan styra även vid samtidig ändring av Drive eller Punish. Behåll de elva parameteridentiteterna och `trimOrigin`. Studers läsare gav ibland fel trim efter växling av AutoGain och används inte här.
+
 ## Beta 2.0-b8 · Delta Listen och latens
 
 Alla fem enheter delar versionsnumret i `build.py`. Filnamn och parameteridentiteter är oförändrade. [Ändringsloggen](changelog.md#20-b8) beskriver skillnaderna mot b7.

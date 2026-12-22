@@ -259,6 +259,16 @@ context.param(decapitator.autoGain.enabled, 0);
 reset();
 context.param(decapitator.autoGain.enabled, 1);
 assert.ok(was(0, [enabled, 1]) && was(1, "autoTrim", 1), "Turning AutoGain on can change a known trim");
+reset();
+context.parameterChanged(trim, 0.5);
+context.parameterChanged(punish, 0);
+context.parameterChanged(enabled, 0);
+context.parameterChanged(trim, 0.75);
+context.parameterChanged(enabled, 1);
+context.parameterChanged(trim, 0.25);
+context.parameterChanged(enabled, 1); // duplicate reports must preserve the manual trim
+context.parameterChanged(punish, 0);
+assert.deepEqual(events.filter(e=>e[1]==="autoTrim").map(e=>e[2]),[0,1,2,0,1,0]);
 // The controller can keep audio dry while Soundtoys applies a recreated trim.
 reset();
 context.holdWet(1);

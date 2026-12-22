@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Decapitator** dims and locks Output when it shows **A** or **—**. A confirmed Output value from Soundtoys restores the dial. AutoGain, Post Gain, active automation and Rack Macros remain available. See the [Live 12 checks](../tests/portable/decapitator-output-lock-live12.md).
+- **Decapitator** now applies active OutputTrim automation when Drive or Punish changes in the same update with AutoGain on. The correction also applies when reopening a Set. See the [Live 12 comparison](../tests/portable/decapitator-b8-live12.md).
+
 ## 2.0-b8
 
 21 December 2026 · Spectre, Oxford Inflator, Decapitator, Black Box HG-2 and Studer A800

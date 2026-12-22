@@ -67,11 +67,13 @@ function autoTrim(enabled) {
     const next = Number(enabled);
     if (next === trimMode || ![0, 1, 2].includes(next)) return;
     trimMode = next;
+    if (trimMode && drag && drag.slot === 10) drag = null;
     mgraphics.redraw();
 }
 function edit(slot, normalized) {
+    if (slot === 10 && trimMode) return false;
     const value = Math.max(0, Math.min(1, normalized));
-    if (positions[slot] === value && (slot !== 10 || trimMode === 0)) return false;
+    if (positions[slot] === value) return false;
     positions[slot] = value;
     outlet(0, "param", slot, value);
     mgraphics.redraw();
@@ -141,11 +143,11 @@ function button(control, selected) {
 function drawDial(dial) {
     const {x,y,r,label,slot} = dial;
     const value=positions[slot], mode=slot===10?trimMode:0;
-    text(label,x,y-r-10,slot===1?10:8.5,palette.label,true,true);
+    text(label,x,y-r-10,slot===1?10:8.5,mode?palette.border:palette.label,true,true);
     for (let i=0;i<=10;i++) {
         const a=startAngle+i*sweep/10;
         const rr=r+5;
-        disk(x+Math.cos(a)*rr,y+Math.sin(a)*rr,0.95,palette.label);
+        disk(x+Math.cos(a)*rr,y+Math.sin(a)*rr,0.95,mode?palette.track:palette.label);
     }
     disk(x+1,y+2,r+2,[0.025,0.027,0.027]);
     disk(x,y,r,[0.32,0.34,0.33]);
@@ -159,8 +161,8 @@ function drawDial(dial) {
     if(mode===0) {
         const a=startAngle+value*sweep;
         line(x+Math.cos(a)*(r-10),y+Math.sin(a)*(r-10),x+Math.cos(a)*(r-2),y+Math.sin(a)*(r-2),palette.text,2);
-    } else if(mode===1) text("A",x,y+3,10,palette.accent,true,true);
-    if (slot === 10) text(mode===1?"Auto":mode===2?"—":dial.display(value),x,y+r+12,8.5,mode===1?palette.accent:palette.text,true,false);
+    } else text(mode===1?"A":"—",x,y+3,10,mode===1?palette.accent:palette.label,true,true);
+    if (slot === 10) text(mode===1?"Auto":mode===2?"—":dial.display(value),x,y+r+12,8.5,mode?palette.label:palette.text,true,false);
 }
 function panelLayoutChanged() { drag = null; }
 
@@ -256,7 +258,7 @@ function onclick(px, py, but, cmd, shift, caps, alt, ctrl, pointer) {
     const [x, y] = logical(px, py);
     const dial = dialAt(x, y);
     if (dial) {
-        drag = {slot: dial.slot, y};
+        drag = dial.slot === 10 && trimMode ? null : {slot: dial.slot, y};
         return;
     }
     const style = styles.find(button => insideButton(button, x, y));

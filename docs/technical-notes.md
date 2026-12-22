@@ -38,8 +38,20 @@ Live device activation triggers a fresh latency query via [live.thisdevice](http
 
 The b7 downloads compare the plug-in input and output, then apply output gain to the difference. Their internal references are limited to 4,095 samples. See the [original boundary tests](../tests/portable/gain.md#boundary-tests). Keep Spectre active when changing Quality via the Live API in b7. The [parallel test](../tests/portable/hg2-live12-qa.md) found an outdated delay after changing Quality while the device was off.
 
+## Decapitator at 48 and 96 kHz
+
+With Soundtoys 5.5.5.19885 on this Mac, Decapitator hosted by Max’s `vst~` produced a response matching a separate 44.1 kHz reference at both 48 and 96 kHz. The VST3 loaded directly in Live matched the session rate. Four minimal Max devices reproduced the difference at 96 kHz. The dry path aligned at all three rates. Use the direct VST3 at 48 or 96 kHz if matching its processing is important. See the [rate comparisons](../tests/portable/decapitator-b8-live12.md).
+
 ## Decapitator AutoGain
 
 **Original VST3 in Live.** When Drive or Punish changes from Live, Decapitator can adjust Output Trim without reporting the new value to Live. Undoing a later trim edit can restore an older, louder setting. The [direct VST3 tests](soundtoys-decapitator-bug-report.md) reproduced this behavior without a wrapper.
 
 **Wrapper recall.** If AutoGain set the trim and was then turned off, V2 can briefly pass dry audio while it reconstructs that trim using the earlier Drive and Punish settings. This recovery step is specific to the wrapper. See the [Decapitator implementation notes](pilot-decapitator.md).
+
+**Editing Output in b8.** When the panel shows A or a dash, Live’s OutputTrim value can differ from the audible trim even after reopening a Set. A small adjustment can cause a large level change. Use Post Gain to adjust the final level, or set Output in the Soundtoys editor.
+
+**After b8, in source builds.** A dimmed **A** means AutoGain calculated the trim. Turning AutoGain off leaves a **—** until a value is confirmed. Both states block dragging and double-click reset. Set Output in the Soundtoys editor to obtain a numeric value. The dial then accepts manual input again, even with AutoGain on. A new automatic adjustment can lock it again. The wrapper's Post Gain and the AutoGain switch are always available during normal operation.
+
+**Control from Live.** Active automation and existing Rack Macros can set OutputTrim while the dial is locked. To create a mapping from the dial, first obtain a numeric readout. Live can retain a previous accessibility control until you switch tracks. An edit through it can change Live’s number and add an Undo step. The wrapper keeps the audible trim unchanged. Direct MIDI and Live API changes without active automation or external ownership are subject to the same guard. See the [Live 12 test report](../tests/portable/decapitator-output-lock-live12.md).
+
+**Simultaneous automation.** With AutoGain on, [b8 can ignore an OutputTrim envelope](../tests/portable/decapitator-b8-live12.md#två-samtidiga-automationskurvor) when Drive changes at the same time. Source builds after b8 give active OutputTrim automation priority. In the [Live 12 comparison](../tests/portable/decapitator-output-lock-live12.md#rack-macro-och-automation), adding that envelope at Drive 8 raised the level by 3.70 dB for both the wrapper and direct VST3 at 96 kHz. At 48 kHz the wrapper gave the same increase while the direct VST3 level stayed unchanged. The cause is still open.

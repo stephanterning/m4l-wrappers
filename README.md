@@ -84,7 +84,7 @@ Live saves the plug-in parameters exposed by the wrapper, whether or not you ass
 - **Saving your Set.** Keep Live’s audio engine on while editing the panel. Playback can be stopped. Settings outside the wrapper’s exposed parameters may not return when you reopen the Set.
 - **Gain match.** Use a momentary MIDI button for a one-time match. For repeatable level changes, automate **Post Gain** directly.
 - **Switching.** Toggling Compensate or switching between dry and processed audio can cause a click. Switch during a quiet passage when possible.
-- **Decapitator AutoGain.** Check the output level after undoing an Output Trim edit. With AutoGain on, Undo can restore a louder setting. This also happens with the original Decapitator VST3 loaded directly in Live.
+- **Decapitator AutoGain.** **A** means AutoGain set Output. **—** means its last setting is still unconfirmed after AutoGain was switched off. Use **Open plug-in** to set Output in Soundtoys or **Post Gain** to adjust the final level. [Builds from source after b8](docs/technical-notes.md#decapitator-autogain) make the dial read-only in both states. The b8 download still allows edits from an older value.
 
 See the [technical notes](docs/technical-notes.md) for details on recall, Rack Macros, gain matching, latency and comparisons with the original VST3 plug-ins.
 

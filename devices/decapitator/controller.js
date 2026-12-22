@@ -43,16 +43,31 @@ function show(index, normalized) {
     values[index] = normalized;
     render();
 }
+let trimLocked = false;
+function panelViewChanged() {
+    // Hide the hit area, keeping the Live parameter and painted readout.
+    parameter(trimSlot).hidden = compactView || trimLocked;
+}
 function autoTrim(mode) {
-    // The plug-in no longer holds the trim Live shows, so any trim write must reach it.
-    if (Number(mode) !== 0) pluginValues[trimSlot] = NaN;
+    trimLocked = Number(mode) !== 0;
+    if (trimLocked) pluginValues[trimSlot] = NaN;
+    panelViewChanged();
     panel().message("autoTrim", mode);
 }
 // Live's OutputTrim can be older than the automatic trim Soundtoys applies, for example
 // after Live changed Drive. When Undo or Redo restores a window drag, Live sends that trim
 // together with Drive, and sending it would replace the automatic trim. With AutoGain on,
-// a trim from Live therefore waits for the end of the turn and reaches the plug-in only if
-// Drive and Punish did not change in the same turn.
+// a trim from Live waits for the end of the turn. Active trim automation is intentional
+// even when Drive or Punish changes in that same turn.
+function trimAutomated(trim = editorParameter(trimSlot)) {
+    return trim && Number(trim.get("automation_state")) === 1;
+}
+function trimControlledExternally() {
+    // Live may still offer an accessibility step on a previously visible slider.
+    // A Macro or live.remote~ owns a disabled Live parameter.
+    const trim = editorParameter(trimSlot);
+    return trim && (trimAutomated(trim) || Number(trim.get("is_enabled")) === 0);
+}
 let liveTrim, gainMoved = false, turnPending = false;
 function endLiveTurn() {
     if (!turnPending) { turnPending = true; patch.getnamed("bankTurn").message("liveTurnEnded"); }
@@ -61,7 +76,7 @@ function liveTurnEnded() {
     const trim = liveTrim, moved = gainMoved;
     liveTrim = undefined; gainMoved = false; turnPending = false;
     if (trim === undefined || phase !== "ready" || restoringTrim) return;
-    if (moved && values[autoSlot] >= 0.5) { values[trimSlot] = trim; render(); return; }
+    if ((trimLocked || (moved && values[autoSlot] >= 0.5)) && !trimControlledExternally()) return;
     show(trimSlot, trim);
     noteParameter(trimSlot, trim);
     sendToPlugin(trimSlot, trim);
@@ -71,10 +86,13 @@ function control(index, value) {
     const normalized = toPlugin(index, value);
     // The panel drags relative to the value it shows, so an older returned value must not reach it.
     if (phase === "ready" && takeLiveReturn(index, normalized)) return;
-    if (phase === "ready" && !restoringTrim && index === trimSlot && values[autoSlot] >= 0.5) {
-        liveTrim = normalized;
-        endLiveTurn();
-        return;
+    if (phase === "ready" && !restoringTrim && index === trimSlot) {
+        if (values[autoSlot] >= 0.5) {
+            liveTrim = normalized;
+            endLiveTurn();
+            return;
+        }
+        if (trimLocked && !trimControlledExternally()) return;
     }
     if (phase === "ready" && !restoringTrim && (index === driveSlot || index === punishSlot) &&
         Math.abs(values[index] - normalized) > 1e-6) {
@@ -89,6 +107,7 @@ function control(index, value) {
 // Live stores the 11 plug-in parameters plus trimOrigin for AutoGain recall.
 function param(index, normalized) {
     if (phase !== "ready" || restoringTrim || !parameters[index]) return;
+    if (index === trimSlot && trimLocked) return;
     // Choices snap to Live's steps so that the plug-in and Live hold the same value.
     const v = toPlugin(index, toLive(index, normalized));
     noteParameter(index, v);
@@ -99,7 +118,10 @@ function param(index, normalized) {
 function edited(index, normalized) {
     if (phase !== "ready" || restoringTrim || !parameters[index]) return;
     noteParameter(index, normalized);
-    if (editReachesLive(index, normalized)) show(index, normalized);
+    // A real trim report can match Live's stale number and need no Live write.
+    const confirmed = index === trimSlot && Number.isNaN(pluginValues[index]) &&
+        Math.abs(toPlugin(index, parameter(index).getvalueof()) - normalized) < 1e-6;
+    if (editReachesLive(index, normalized) || confirmed) show(index, normalized);
 }
 // Soundtoys applies an automatic trim only after it has processed audio with AutoGain on.
 // While a Set opens, the scheduler runs before Live processes the new devices, so the
@@ -132,7 +154,7 @@ function syncPlugin() {
     if (phase !== "ready") return;
     forgetPluginValues();
     const origin = Number(patch.getnamed("trimOrigin").getvalueof());
-    if (desired[autoSlot] >= 0.5 || origin < 1) { sendLiveValues(); return; }
+    if (desired[autoSlot] >= 0.5 || origin < 1 || trimAutomated()) { sendLiveValues(); return; }
     // Recreate the automatic trim that remained when AutoGain was turned off.
     restoringTrim = true;
     outlet(0, "holdWet", 1);
@@ -146,9 +168,9 @@ function sendLiveValues() {
     const desired = liveValues();
     sendToPlugin(autoSlot, desired[autoSlot]);
     desired.forEach((v, i) => { if (i !== autoSlot && i !== trimSlot) sendToPlugin(i, v); });
-    // Live's OutputTrim is only current after a manual trim. Otherwise Soundtoys keeps
-    // its own automatic trim.
-    if (Number(patch.getnamed("trimOrigin").getvalueof()) < 0) sendToPlugin(trimSlot, desired[trimSlot]);
+    // Send manual or automated trim last. Otherwise Soundtoys keeps its own trim.
+    if (Number(patch.getnamed("trimOrigin").getvalueof()) < 0 || trimAutomated())
+        sendToPlugin(trimSlot, desired[trimSlot]);
     if (restoringTrim) { restoringTrim = false; outlet(0, "holdWet", 0); }
 }
 function panelCleanup() {

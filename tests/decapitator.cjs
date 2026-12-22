@@ -5,8 +5,8 @@ const frozen = require('./frozen.cjs')('decapitator');
 const source = frozen.boxes.ctrl.code;
 const close = (a,b) => Math.abs(a-b) < 1e-6;
 
-function instance(trimSource, auto, drive, trim, audioRunning=true) {
-    const values = {trimOrigin:trimSource};
+function instance(trimSource, auto, drive, trim, audioRunning=true, trimAutomation=0) {
+    const values = {trimOrigin:trimSource,trimAutomation};
     parameters.forEach((p,i) => { values['param'+i] = p.initial; });
     Object.assign(values,{param1:drive,param7:auto,param10:trim});
     const emitted=[],messages=[],scheduled=new Map(),hidden={},writes=[];
@@ -19,7 +19,7 @@ function instance(trimSource, auto, drive, trim, audioRunning=true) {
             if(k==='name')return parameters[i].name;
             if(k==='value')return values['param'+i];
             if(k==='is_enabled')return values.macro===i?0:1;
-            if(k==='automation_state')return 0;
+            if(k==='automation_state')return i===10 ? values.trimAutomation : 0;
         }
         set(k,v){assert.equal(k,'value');values['param'+(this.id-100)]=v;writes.push(this.id-100);}
     }
@@ -204,22 +204,67 @@ for(const origin of [0,-1,1.81,3.81]){
     assert.equal(scheduled.size,0,'a panel edit used the audio clock');
 }
 
-// While Soundtoys derives the trim, Live's OutputTrim is not what the plug-in holds.
-// Choosing that same value on the panel or from automation must still set it.
-{
-    const {ctx,plugin,emitted,messages}=instance(1.5,1,5,-8);
-    ctx.autoTrim(1);
-    assert.deepEqual(messages.at(-1),['face','autoTrim',1]);
-    const trim=(24-8)/24;
-    emitted.length=0;
-    ctx.param(10,trim);
-    assert.deepEqual(emitted.filter(e=>e[1]==='param'),[[0,'param',10,trim]]);
-    ctx.autoTrim(2);
-    ctx.control(10,-8);
-    ctx.liveTurnEnded();
-    assert.equal(emitted.filter(e=>e[1]==='param').length,2);
-    assert.equal(plugin.get(10),trim);
+// A and the dash protect both the native slider and the painted panel. The
+// underlying Live parameter must still accept a deliberate external change.
+assert.match(frozen.boxes.param10.annotation,/read-only/);
+for(const mode of [1,2]) {
+    const {ctx,values,messages,writes,sent,hidden}=instance(-1,mode===1?1:0,5,-8);
+    ctx.autoTrim(mode);
+    assert.deepEqual(messages.at(-1),['face','autoTrim',mode]);
+    ctx.applyView(true);ctx.applyView(false);
+    assert.equal(hidden.param10,true);
+    assert.equal(hidden.param7,false);
+    const before=sent().length;
+    ctx.param(10,16/24);ctx.param(10,0.5);ctx.param(10,1);
+    assert.equal(sent().length,before);
+    assert.deepEqual(writes,[]);
+    assert.equal(values.param10,-8);
+    // Live may retain a reference to the former slider until a track change.
+    // Its accessibility step and Undo must not change the audio or trim source.
+    values.trimOrigin=1.5;
+    for (const db of [-9,-8]) {
+        values.param10=db;
+        ctx.control(10,db);ctx.liveTurnEnded();
+    }
+    assert.equal(values.trimOrigin,1.5);
+    assert.equal(sent().length,before);
+    assert.deepEqual(writes,[]);
+    // AutoGain may have changed the effective trim even if Live repeats -8 dB.
+    values.macro=10;
+    ctx.control(10,-8);ctx.liveTurnEnded();
+    assert.deepEqual(sent().slice(before),[[10,16/24]]);
+    assert.deepEqual(writes,[]);
+    delete values.macro;
+    ctx.applyView(true);
+    ctx.autoTrim(0);ctx.edited(10,0.5);
+    assert.equal(hidden.param10,true);
+    ctx.applyView(false);
+    assert.equal(hidden.param10,false);
+    assert.equal(values.param10,-12);
+    ctx.param(10,0.75);
+    assert.deepEqual(sent().at(-1),[10,0.75]);
+    assert.equal(values.param10,-6);
 }
+{
+    const {ctx,values,writes}=instance(1.88,1,8.8,-10.5);
+    ctx.autoTrim(1);ctx.autoTrim(0);ctx.edited(10,0.5625);
+    assert.equal(values.trimOrigin,-1,'an editor edit matching the old Live value is still manual');
+    assert.deepEqual(writes,[]);
+}
+for(const auto of [0,1]){
+    for(const source of ['macro','curve','overridden']){
+        const {ctx,values,sent,writes}=instance(-1,auto,5,-8);
+        const before=sent().length;
+        ctx.autoTrim(auto?1:2);
+        if(source==='macro')values.macro=10;
+        else values.trimAutomation=source==='curve'?1:2;
+        ctx.control(1,8);ctx.control(10,-6);ctx.liveTurnEnded();
+        const expected=source==='overridden'?[[1,.8]]:[[1,.8],[10,.75]];
+        assert.deepEqual(sent().slice(before),expected);
+        assert.deepEqual(writes,[]);
+    }
+}
+console.log('Decapitator trim locks, stale accessibility steps, editor confirmation and external control passed.');
 
 // Live changed Drive with AutoGain on, so Live's OutputTrim of 0 dB is older than the trim
 // Soundtoys applies. Undo and Redo of a later window drag restore trim and Drive in one
@@ -245,6 +290,35 @@ for(const origin of [0,-1,1.81,3.81]){
     ctx.liveTurnEnded();
     assert.ok(close(plugin.get(10),22/24));
     assert.equal(values.trimOrigin,-1);
+}
+
+// A playing OutputTrim envelope wins over AutoGain on recall and during a
+// simultaneous Drive or Punish gesture. Overridden automation must not bypass Undo protection.
+for (const state of [0,1,2]) {
+    const {ctx,values,sent,writes}=instance(1.2,1,2,-3,true,state);
+    assert.equal(sent().some(([i])=>i===10),state===1);
+    for (const [i,v,db] of [[1,8,-9],[2,1,-7]]) {
+        const before=sent().length;
+        if(i===1)ctx.control(10,db);
+        ctx.control(i,v);
+        if(i===2)ctx.control(10,db);
+        ctx.liveTurnEnded();
+        const events=sent().slice(before);
+        assert.deepEqual(events.map(([slot])=>slot),state===1?[i,10]:[i]);
+        if(state===1)assert.ok(close(events.at(-1)[1],1+db/24));
+    }
+    assert.deepEqual(writes,[]);
+    values.trimAutomation=0;
+    const before=sent().length;
+    ctx.control(1,5);
+    ctx.control(10,0);
+    ctx.liveTurnEnded();
+    assert.deepEqual(sent().slice(before).map(([i])=>i),[1]);
+}
+{
+    const {sent,emitted}=instance(1.88,0,4,-9,true,1);
+    assert.deepEqual(sent().at(-1),[10,0.625]);
+    assert.ok(!emitted.some(e=>e[1]==='holdWet'));
 }
 
 // A Macro or MIDI controller moves Drive in many steps. Any other parameter write between
@@ -275,6 +349,40 @@ ctx.control(7,0);ctx.control(1,2);
 assert.ok(Math.abs(values.trimOrigin-3.81)<1e-6);
 assert.ok(messages.filter(m=>m[0]==='trimOrigin').every(m=>m[1]==='float'));
 console.log('Decapitator restore ordering, direct editor and panel paths, manual trim and automatic compensation provenance passed.');
+
+// The v8ui can receive gestures around the live.slider, including a double
+// click. A drag interrupted by AutoGain must not resume after it unlocks.
+{
+    const events=[],labels=[];
+    const graphics=new Proxy({size:[506,169],text_measure:s=>[s.length*5],show_text:s=>labels.push(s)}, {
+        get:(o,k)=>k in o?o[k]:(()=>{})
+    });
+    const panel=vm.createContext({mgraphics:graphics,outlet:(...args)=>events.push(args)});
+    vm.runInContext(frozen.entries.get(frozen.boxes.face.filename).toString(),panel);
+    panel.status('ready');
+    panel.values(0,.88,0,0,.5,1,1,1,0,0,.5625);
+    for (const mode of [1,2]) {
+        panel.onclick(393,48,1);
+        panel.autoTrim(mode);
+        panel.paint();
+        assert.ok(labels.includes(mode===1?'Auto':'—'));
+        assert.ok(!labels.includes('-10.5 dB'));
+        panel.autoTrim(0);panel.ondrag(393,60,1);
+        panel.autoTrim(mode);
+        panel.onclick(393,48,1);panel.ondrag(393,72,1);
+        panel.autoTrim(0);panel.ondrag(393,60,1);
+        panel.autoTrim(mode);panel.ondblclick(393,48);
+        assert.deepEqual(events,[]);
+        panel.onclick(433,50,1);
+        assert.equal(events.pop()[2],7);
+        panel.autoTrim(0);
+        labels.length=0;
+    }
+    panel.paint();
+    assert.ok(labels.includes('-10.5 dB'));
+    panel.onclick(393,48,1);panel.ondrag(393,61,1);panel.ondblclick(393,48);
+    assert.deepEqual(events,[[0,'param',10,.4625],[0,'param',10,1]]);
+}
 
 // A compact face is a read-only overview, including drag and reset gestures.
 {

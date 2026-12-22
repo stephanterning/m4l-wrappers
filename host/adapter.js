@@ -32,7 +32,7 @@ let attempts, reportedLatency = -1;
 const bypassStates = new Map();
 let bypassActive = false, powerIndex = 0;
 let zeroLatencyBypass = false;
-let autoGainEnabled = false, lastDrive, trimDisplay;
+let autoGainEnabled = false, lastDrive, lastPunish, trimDisplay;
 let wetHeld = false;
 const inspectTask = new Task(inspect, this);
 let latencyCheckPending = false;
@@ -144,11 +144,15 @@ function observeAutoGain(slot, value) {
     if (!gainParameters) return;
     if (slot === gainParameters.drive) {
         lastDrive = value;
+    } else if (slot === gainParameters.punish) {
+        // Soundtoys can also recalculate silently from its own editor.
+        if (autoGainEnabled && value !== lastPunish) showTrim(automaticTrim);
+        lastPunish = value;
     } else if (slot === gainParameters.enabled) {
+        if (value >= 0.5 && !autoGainEnabled) showTrim(automaticTrim);
         autoGainEnabled = value >= 0.5;
         // Turning AutoGain off does not verify an unreported trim value.
-        if (trimDisplay === automaticTrim || trimDisplay === unknownTrim)
-            showTrim(autoGainEnabled ? automaticTrim : unknownTrim);
+        if (!autoGainEnabled && trimDisplay === automaticTrim) showTrim(unknownTrim);
     } else if (slot === gainParameters.trim) {
         showTrim(knownTrim);
     }
@@ -182,13 +186,11 @@ function list(index, value) {
 function param(slot, value) {
     if (phase !== "ready" || !mapping[slot]) return;
     if (gainParameters) {
-        const driveEdit = slot === gainParameters.drive;
-        const enablesAutoGain = slot === gainParameters.enabled && !autoGainEnabled && value >= 0.5;
-        const linkedEdit = autoGainEnabled && (driveEdit || slot === gainParameters.punish);
-        // A repeated Drive write could reapply the plug-in's compensation over a manual trim.
-        if (linkedEdit && driveEdit && value === lastDrive) return;
-        // These writes can change the audible trim without vst~ reporting its new value.
-        if (enablesAutoGain || linkedEdit) showTrim(automaticTrim);
+        // A Drive edit in the editor reports trim first. A host write does not.
+        if (autoGainEnabled && slot === gainParameters.drive) {
+            if (value === lastDrive) return;
+            showTrim(automaticTrim);
+        }
         observeAutoGain(slot, value);
     }
     outlet(0, [mapping[slot], value]);

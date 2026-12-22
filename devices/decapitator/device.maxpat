@@ -287,7 +287,7 @@
           "jspainterfile": "wrapper-transparent.js",
           "shownumber": 0,
           "showname": 0,
-          "annotation": "Adjusts Decapitator's internal output trim. With AutoGain active, the plug-in can adjust this trim as Drive or Punish changes.",
+          "annotation": "Adjusts Decapitator's internal output trim. A (AutoGain) or — (unconfirmed trim) means the dial is read-only. Set Output in the Soundtoys editor to restore a confirmed value, or use Post Gain for the final level. Automation and Rack Macros still work.",
           "annotation_name": "Output Trim",
           "relative": 1
         }
@@ -318,7 +318,7 @@
             169.0
           ],
           "varname": "face",
-          "annotation": "Choose style A (Ampex 350 tape preamp), E (Chandler/EMI TG Channel), N (Neve 1057), T (Culture Vulture triode) or P (Culture Vulture pentode). Use Drive and Punish to shape saturation. Auto controls the internal output trim. Open plug-in shows the original editor.",
+          "annotation": "Output is read-only while it shows A (AutoGain) or — (unconfirmed trim). Use Open plug-in to set Output in Soundtoys, or adjust the final level with Post Gain. Automation and Rack Macros still work. Choose style A (Ampex 350 tape preamp), E (Chandler/EMI TG Channel), N (Neve 1057), T (Culture Vulture triode) or P (Culture Vulture pentode).",
           "annotation_name": "Decapitator"
         }
       },
