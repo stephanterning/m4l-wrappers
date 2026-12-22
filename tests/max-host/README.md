@@ -36,6 +36,6 @@ Run the following from the repository root. Use a temporary working area, a scra
    ```
 
 2. To test precision negotiation independently of a commercial VST3, configure `tests/max-host/precision` with `-DVST3_SDK=/path/to/full/vst3sdk`, and build the `MaxHostPrecision` target. Run the probe with `--precision --plugin-path /path/to/MaxHostPrecision.vst3`. A unit impulse becomes +0.5 for 64-bit processing and -0.5 for 32-bit. A dry +1 pulse is a failed test.
-3. Run adapter checks with `node tests/max-host/adapter.cjs`. Run `python3 tests/package.py dist` after building the current devices to check their frozen resources and v1.4 parameter identities.
+3. Build the current devices with `python3 build.py`. Run `node tests/max-host/adapter.cjs` to exercise the shared adapter and the latency refresh in each frozen device. Run `python3 tests/package.py dist/v2` to check frozen resources and parameter identities. Compare actual audio separately using the [five-wrapper Live 12 procedure](../portable/v2-parity-live12.md).
 
 The Max interfaces used here are documented in [Cycling ’74’s vst~ reference](https://docs.cycling74.com/reference/vst~/). The binary preset layout follows [Steinberg’s VST3 preset format](https://steinbergmedia.github.io/vst3_dev_portal/pages/Technical+Documentation/Locations+Format/Preset+Format.html).

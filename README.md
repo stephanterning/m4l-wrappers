@@ -129,6 +129,7 @@ When editing a panel, update the painted bounds in `tests/hit_areas.py`. Max can
 
 Preserve Live parameter identifiers when updating a wrapper. Check recall with two differently configured instances, including automation, Macro mappings and edits in the VST3 window. For supported upgrades, reopen Sets saved with the previous version after replacing the device at the same path. Test missing-plug-in recovery and compare CPU time and sample alignment against the VST3 loaded directly in Live, including modes that change latency.
 
+- [Direct VST3 comparisons in Live 12](tests/portable/v2-parity-live12.md) cover all five wrappers at 44.1, 48 and 96 kHz. See the [Decapitator notes](docs/technical-notes.md#decapitator-at-48-and-96-khz) before using it at 48 or 96 kHz.
 - [b8 Delta Listen and latency tests](tests/portable/delta-live12.md) cover all five wrappers at 48 and 96 kHz, with separate measurements of the shared audio stages.
 - [Studer A800 panel guide](docs/studer.md) and [final Live 12 QA report](tests/portable/studer-final-live12.md) cover the three views, Auto Cal, manual trims and recall across eight tracks.
 - [HG-2 panel and test notes](docs/hg2.md) and the [Live 12 QA report](tests/portable/hg2-live12-qa.md) cover recall, editor sync, CPU time, latency and audio comparisons.

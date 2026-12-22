@@ -18,6 +18,8 @@ Utgå från aktuell V2-kod i det här projektet. Alla wrappers utgår från samm
 ## Beteende och verifiering
 
 - Använd samma VST3 direkt i Live som referens. Beskriv bara försämringar jämfört med den som begränsningar i wrappern. När beteendet överensstämmer, redovisa det som ett godkänt jämförelseprov i QA.
+- Målet för V2 är att återge samma ljud och reglagebeteende som direkt VST3. Vid en avvikelse, jämför med direkt VST3 och ett minimalt `vst~` utan V2-kod. Rätta gemensamma fel i ramverket på ett ställe. Dokumentera reproducerbara fel i plugin eller värd och skriv ett felunderlag till leverantören. Undvik att gissa kompensation utifrån produktnamn, buffertstorlek eller samplingsfrekvens. Efterlikna inte fel som varierar mellan körningar.
+- Följ [jämförelseprovet i Live](tests/portable/v2-parity-live12.md) för alla wrappers. Mät både faktisk fördröjning och rapporterad latens med nya instanser vid varje frekvens. Kontrollera automatiserade parametrar mot ljudet. Vid motstridiga kurvor, prova samma slutvärden med flyttad tidsposition, annan buffert och enbart direkt VST3.
 - Använd dokumenterade gränssnitt för Live, Max for Live och VST3. Ladda med Max `vst~`, verifiera klass-ID och entydiga parameternamn och mappa reglagen direkt mot pluginens egna parametrar.
 - Låt Live återställa mappade värden och automation. Synka editorändringar i båda riktningarna med gemensam ekohantering. Håll vyläge utanför Undo. Använd ingen separat presetbank för återställning.
 - Vid laddningsfel ska rå stereo passera med oförändrad nivå. Visa engelsk felstatus och en samlad engelsk varning med berörda spårnamn. Användaren åtgärdar installationen och öppnar Live-setet igen. Ingen Retry-knapp eller global omskanning.

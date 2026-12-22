@@ -106,7 +106,7 @@ When hosted directly in Live, the reported latency stays at the value from when 
 | 96 kHz | 176.4 or 192 kHz | 110 | 95 samples late |
 | 44.1 kHz | export at 96 kHz | 62 | 48 samples late |
 
-In the Max host, the latency read after the sample-rate change was correct. Decapitator may not call `IComponentHandler::restartComponent(kLatencyChanged)` after `setupProcessing` with a new sample rate.
+The earlier host test concerned changing the rate of an existing instance. The [22 December fresh-instance comparison](decapitator-max-rate-report.md) also found a separate problem with Decapitator loaded by Max’s `vst~` into a Set already running at 48 or 96 kHz. The current measurements cannot establish which latency notifications the plug-in sent.
 
 ## 6. AutoGain depends on audio processing and on parameter order within a block
 
@@ -119,6 +119,30 @@ A host that restores a project sends all parameters at once. The resulting sound
 ## 7. Editor knob does not follow a host Undo with the audio engine off
 
 With Live's audio engine off, Tone was moved in the editor and then undone in Live. Live showed the restored value (+5.2 dB). The editor's Tone knob still pointed toward Dark 4.8 s later.
+
+## 8. Simultaneous Drive and Output Trim automation
+
+Follow-up on 22 December 2026 with Decapitator VST3 5.5.5.19885, macOS 27.3 and Live 12.4.17 Suite. Reproduced on direct VST3 tracks with no V2 wrappers in the Set.
+
+1. Start playback at beat 0 at 120 BPM, 48 kHz, 2,048-sample buffer. Use the factory settings with AutoGain on. Feed a 997 Hz sine at amplitude 0.025 on the left and 1,209 Hz at the same amplitude on the right. Mute downstream of the meter.
+2. Automate Drive from 2 to 8 and Output Trim from −3 to −9 dB between beats 4 and 8. Hold through beat 16 and return between beats 16 and 20. On a control track automate Drive alone.
+3. Compare left peak levels during beats 10–15. Move both ramps together by +0.04 beats (20 ms), keeping the two controls exactly synchronized with each other, and repeat. Also try the original timing with a 512-sample buffer.
+
+| Direct VST3 at 48 kHz | Drive only | Both envelopes | Difference |
+|---|---:|---:|---:|
+| 2,048 samples | −20.203 dBFS | −20.203 dBFS | 0.00 dB |
+| 2,048 samples, both curves 20 ms later | −20.203 dBFS | −16.503 dBFS | +3.70 dB |
+| 512 samples | −20.203 dBFS | −16.503 dBFS | +3.70 dB |
+
+Live showed Drive 8 and Output Trim −9 dB with both envelopes active in every case. The first two results also occurred in a separate Set containing only the direct test paths. Disabling AutoGain gave the manually specified trim in the tested runs. See the [Live measurements](../tests/portable/v2-parity-automation.tsv).
+
+### Independent VST3 reproduction
+
+In a Steinberg SDK host, process stereo float32 in real time, 64 samples per block. Prime AutoGain, Drive 2 and Output Trim −3 dB in separate processing intervals. For the test block, send two parameter queues through `ProcessData.inputParameterChanges`, each with one point at sample offset 0. Drive is ID 2, value 0.8. OutputTrim is ID 11, value 0.625. Reverse only the order of the queues and repeat. Independently swap the order of the two controller updates.
+
+With AutoGain on, Drive then OutputTrim gave −9.0 dB trim. OutputTrim then Drive gave −12.7 dB. The controller update order had no effect. With AutoGain off both queue orders gave −9.0 dB. This reproduced at 44.1, 48 and 96 kHz with no Live or Max code involved. The [SDK measurements](../tests/portable/v2-parity-queues.tsv) use a 997 Hz sine at amplitude 0.0125 on both channels and measure RMS over the final 200 of 900 blocks. D denotes Drive and T denotes OutputTrim.
+
+Queue order alone is sufficient to explain a 3.70 dB difference. We did not observe Live’s internal event stream. Please verify how Decapitator resolves simultaneous edits and whether the same time-stamped changes can yield a consistent result across buffer sizes.
 
 ## Suggested fixes
 

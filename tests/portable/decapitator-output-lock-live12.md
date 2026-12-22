@@ -1,5 +1,7 @@
 # Decapitator V2 i Live 12 – Output och AutoGain efter b8
 
+Uppföljning finns i [jämförelsen av alla fem wrappers](v2-parity-live12.md). Där prövas även direkt VST3 med flyttade kurvor och en annan ljudbuffert samt omvänd ordning på VST3-parametrarna i en separat SDK-värd.
+
 22 december 2026 · macOS 27.3 · Live 12.4.17 Suite · Max 9.1.5 · Soundtoys Decapitator VST3 5.5.5.19885 · Lives ljudbuffert 2 048 sampel · Max signalvektor 64 sampel
 
 **Resultat.** Med Output i läge **A** eller **—** låg ljudnivån kvar genom ändring, Undo och Redo vid 48 och 96 kHz. Med bekräftat trim fungerade manuell ändring och Undo. Även Rack Macro och aktiv automation kunde styra OutputTrim. Vid 48 kHz skilde sig resultatet med två samtidiga automationskurvor från direkt VST3. Den skillnaden och [samplingsfrekvensfrågan](decapitator-b8-live12.md#samplingsfrekvens) är öppna inför 2.0.

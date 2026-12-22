@@ -32,7 +32,7 @@ Delta Listen subtracts the delayed input before Pre Gain from the normal output 
 
 The host sends the same delay in samples to Live, Delta, the input meter and the Pre Gain multiplier used for compensation. The three [MSP delay lines](https://docs.cycling74.com/reference/delay~/) grow together when needed. The meters discard old readings on a latency change and wait for valid input history before starting a fresh window. Gain Match is unavailable during audition. The output meter follows what you hear.
 
-Live device activation triggers a fresh latency query via [live.thisdevice](https://docs.cycling74.com/reference/live.thisdevice/). Spectre passes audio through immediately in its own Bypass while reporting the active Quality delay. Its host configuration specifies this exception. Turning Bypass off queries the current delay again. See the [five-wrapper Live 12 tests](../tests/portable/delta-live12.md).
+Live device activation triggers a fresh latency query via [live.thisdevice](https://docs.cycling74.com/reference/live.thisdevice/). Spectre passes audio through immediately in its own Bypass. Direct VST3 still reports 60 samples in Good and 64 in Best. V2 uses the measured zero delay while bypassed and queries the current delay again when Bypass is released. See the [separate-track measurements](spectre-bypass-report.md).
 
 ### Earlier behavior in 2.0-b7
 
@@ -40,7 +40,7 @@ The b7 downloads compare the plug-in input and output, then apply output gain to
 
 ## Decapitator at 48 and 96 kHz
 
-With Soundtoys 5.5.5.19885 on this Mac, Decapitator hosted by Max’s `vst~` produced a response matching a separate 44.1 kHz reference at both 48 and 96 kHz. The VST3 loaded directly in Live matched the session rate. Four minimal Max devices reproduced the difference at 96 kHz. The dry path aligned at all three rates. Use the direct VST3 at 48 or 96 kHz if matching its processing is important. See the [rate comparisons](../tests/portable/decapitator-b8-live12.md).
+With Soundtoys 5.5.5.19885 on this Mac, Decapitator hosted by Max’s `vst~` produced a response matching a separate 44.1 kHz reference at both 48 and 96 kHz. The VST3 loaded directly in Live matched the session rate. A minimal Max device reproduced the difference at both rates with either loading method. The dry path aligned at all three rates. Use the direct VST3 at 48 or 96 kHz if matching its processing is important. See the [rate report](decapitator-max-rate-report.md) and [all five comparisons](../tests/portable/v2-parity-live12.md).
 
 ## Decapitator AutoGain
 
@@ -54,4 +54,4 @@ With Soundtoys 5.5.5.19885 on this Mac, Decapitator hosted by Max’s `vst~` pro
 
 **Control from Live.** Active automation and existing Rack Macros can set OutputTrim while the dial is locked. To create a mapping from the dial, first obtain a numeric readout. Live can retain a previous accessibility control until you switch tracks. An edit through it can change Live’s number and add an Undo step. The wrapper keeps the audible trim unchanged. Direct MIDI and Live API changes without active automation or external ownership are subject to the same guard. See the [Live 12 test report](../tests/portable/decapitator-output-lock-live12.md).
 
-**Simultaneous automation.** With AutoGain on, [b8 can ignore an OutputTrim envelope](../tests/portable/decapitator-b8-live12.md#två-samtidiga-automationskurvor) when Drive changes at the same time. Source builds after b8 give active OutputTrim automation priority. In the [Live 12 comparison](../tests/portable/decapitator-output-lock-live12.md#rack-macro-och-automation), adding that envelope at Drive 8 raised the level by 3.70 dB for both the wrapper and direct VST3 at 96 kHz. At 48 kHz the wrapper gave the same increase while the direct VST3 level stayed unchanged. The cause is still open.
+**Simultaneous automation.** With AutoGain on, [b8 can ignore an OutputTrim envelope](../tests/portable/decapitator-b8-live12.md#två-samtidiga-automationskurvor) when Drive changes at the same time. Source builds after b8 pass active OutputTrim automation through. Direct VST3 also gave two different output levels with the same final values. Moving both curves together by 20 ms or changing the Live buffer changed the result by 3.70 dB in the [48 kHz test](soundtoys-decapitator-bug-report.md#8-simultaneous-drive-and-output-trim-automation). For predictable manual trim automation, turn AutoGain off before automating both controls.

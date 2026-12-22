@@ -22,8 +22,8 @@ const product = {id: 17, cid:"0123456789ABCDEF0123456789ABCDEF", name:"Fixture",
     latencyParameters:["Quality"]};
 let pluginLatency = 60;
 let installed = true, wrong = false, missingParameter = false;
-function exportHeader() {
-    return [...Buffer.from("VST3"),1,0,0,0,...Buffer.from(wrong ? "X".repeat(32) : product.cid),...Array(8).fill(0)];
+function exportHeader(cid = product.cid) {
+    return [...Buffer.from("VST3"),1,0,0,0,...Buffer.from(wrong ? "X".repeat(32) : cid),...Array(8).fill(0)];
 }
 const turns=[];
 const globals = {Task, File, product, patcher:{getnamed(name){
@@ -406,3 +406,57 @@ peer.notifydeleted();
 assert(!jobs.length && !pool.owner);
 assert([...files.values()].every(f=>!f.length));
 console.log("Studer combined bypass, shared reader, cleanup and recovery passed.");
+
+// Exercise the actual adapter from every frozen device. A sample-rate change
+// may leave the latency untouched, or the processor may update it a block later.
+// The host cannot infer which from the rate, the plug-in name or the last value.
+function checkPackagedLatency(device) {
+    const {boxes} = require("../frozen.cjs")(device);
+    const {product:config} = require("../../devices/"+device+"/device.json");
+    const code = boxes.maxHostControl.code;
+    const names = config.parameters ? [...config.parameters] :
+        require("../../devices/"+device+"/parameters.json").map(p=>p.vst);
+    if (config.observeBypass) names.push(config.observeBypass);
+    if (config.observePower) names.push(config.observePower);
+    const calls = [], pending = [];
+    let delay = 62;
+    const host = vm.createContext({Task, File, Global:class {},
+        patcher:{getnamed(name) {
+            if (name==="hostTurn") return {message:method=>pending.push(method)};
+            return {getattr:()=>["C74_VST3:/"+config.name]};
+        }},
+        outlet(port, op, ...args) {
+            calls.push([port,op,...args]);
+            if (port!==0) return;
+            if (op==="write") files.set(args[0],exportHeader(config.cid));
+            if (op==="get" && args[0]===-10) host.parameterChanged(-10,delay);
+            if (op==="params") {
+                host.inlet=1;
+                for (const name of names) { host.messagename=name; host.anything(); }
+                host.inlet=0;
+            }
+        }});
+    vm.runInContext(code,host);
+    host.load();
+    while (pending.length) host[pending.shift()]();
+    drain();
+    assert.ok(calls.some(([p,m,v])=>p===3 && m==="latency" && v===62),device);
+    // Include an arbitrary delay so a hard-coded rate table cannot pass.
+    for (const [first,settled,expected] of [[62,62,[]],[62,110,[110]],[73,73,[73]],[0,0,[0]]]) {
+        calls.length=0;
+        delay=first;
+        host.refreshLatency();
+        delay=settled;
+        drain();
+        assert.deepEqual(calls.filter(([p])=>p===0),[[0,"get",-10],[0,"get",-10]],device);
+        assert.deepEqual(calls.filter(([p])=>p!==0),
+            expected.flatMap(n=>[[3,"latency",n],[1,"latency",n]]),device);
+    }
+    host.notifydeleted();
+    assert.equal(jobs.length,0);
+    console.log(device+" packaged latency refresh and unchanged plug-in state passed.");
+}
+const deviceRoot=path.join(__dirname,"../../devices");
+for (const name of fs.readdirSync(deviceRoot)) {
+    if (fs.existsSync(path.join(deviceRoot,name,"device.json"))) checkPackagedLatency(name);
+}
